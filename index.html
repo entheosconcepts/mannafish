@@ -740,7 +740,10 @@ html.card{overflow:hidden}html.card body{overflow:hidden}
 .stb{pointer-events:auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.6);color:#eaf0f0;font:700 .95rem 'Archivo',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;opacity:.7;transition:opacity .2s}
 .stb:hover,.stb:focus-visible{opacity:1}.stb b{font-size:.7rem;margin-left:-2px;margin-top:-10px;color:#f5d76e}
 /* full screen: the card fills the screen */
-.fsback.half{background:rgba(0,0,0,.72)}.stage.fs.half{width:min(50vw,calc((100vh - 120px) * 1.55),900px) !important}
+.fsback.half{background:rgba(0,0,0,.72)}
+/* Ken, 29 Nov: a zoom that is not full size: 125% or 150% of the card's width (the words grow with it) */
+html.zm125 .hero .wrap.today{max-width:min(1075px,98vw)}html.zm150 .hero .wrap.today{max-width:min(1290px,98vw)}
+@media(min-width:901px){html.zm125 #stage{width:min(800px,100%)}html.zm150 #stage{width:min(960px,100%)}}.stage.fs.half{width:min(50vw,calc((100vh - 120px) * 1.55),900px) !important}
 /* Ken, 29 Nov: a discreet arrow in the card's top right corner (desktop): half screen or full screen */
 .xpd{display:none}.xpdm{display:none}
 @media(min-width:861px) and (hover:hover){.xpd{display:flex;position:absolute;top:6px;right:6px;z-index:6;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:.8rem;line-height:1;align-items:center;justify-content:center;cursor:pointer;opacity:.3;transition:opacity .2s;padding:0}.xpd:hover,.xpd:focus-visible,.xpd[aria-expanded=true]{opacity:.95}.stage:hover .xpd{opacity:.6}.stage.fs .xpd{display:none}
@@ -1843,7 +1846,7 @@ select option{background:#0b1620;color:#eaf0f0}
 @media(max-width:900px){.cmp figure{max-width:100%}}
 
 /* Ken, 7 Oct: one fish on its own is the same size as each fish in the side-by-side view (computers only) */
-@media(min-width:901px){ #stage{width:min(640px,100%);margin-left:auto;margin-right:auto} }   /* Ken, 16 Oct: on a computer the fish bigger (was the size of one of two) */
+@media(min-width:901px){ #stage{width:min(640px,100%);margin-left:auto;margin-right:auto} html.zm125 #stage{width:min(800px,100%)} html.zm150 #stage{width:min(960px,100%)} }   /* Ken, 16 Oct: on a computer the fish bigger (was the size of one of two) */
 
 /* Ken, 8 Oct: the fish in the side-by-side view flip to the word study too (tap the fish) */
 .cmp .cmpf{cursor:pointer}
@@ -5511,12 +5514,17 @@ window.MF=(function(){
     Promise.all([gfPool(),netLoad()]).then(function(){ d._deal=gfDeck(); gfCards(d); }); }
   function spkLangUI(){ var e=$('spkLang'); if(e) e.innerHTML=fishLang(MF.lang); }
   spkLangUI(); MF.onChange(spkLangUI);
-  function ftUI(){ var two=cmpShown(), mine=false; try{ mine=cur===planFish(); }catch(e){} $('ftOne').setAttribute('aria-pressed',String(!two&&mine)); $('ftTwo').setAttribute('aria-pressed','false'); ftPlace(); }
+  /* Ken, 29 Nov: "Today's catch" is the word of the day (the one the site picked for today), not the person's plan fish: it went from Enquire to Pray */
+  function catchKey(){ try{ var c=JSON.parse(localStorage.getItem('mf-catch-today')||'null'); if(c&&c.d===new Date().toDateString()&&c.k) return c.k; }catch(e){} return null; }
+  function ftUI(){ var two=cmpShown(), mine=false; try{ mine=cur===(catchKey()||planFish()); }catch(e){} $('ftOne').setAttribute('aria-pressed',String(!two&&mine)); $('ftTwo').setAttribute('aria-pressed','false'); ftPlace(); }
   // Ken, 12 Oct: the two pills sit just above the fish card, not inside it
   function ftPlace(){ var t=$('fishTog'), card=cmpShown()?$('cmp'):$('stage'); if(!card||!card.offsetWidth){ t.style.visibility='hidden'; return; }
     var cr=card.getBoundingClientRect(); t.style.visibility=''; if(!cmpShown()) $('spkMain').style.maxWidth=cr.width+'px'; t.style.width=cr.width+'px'; }
   window.addEventListener('resize',function(){ setTimeout(ftPlace,200); });
-  $('ftOne').addEventListener('click',function(e){ e.stopPropagation(); if(cmpShown()) $('cmpClear').click(); var k=planFish(); if(k&&k!==cur) pick(k,false); ftUI(); });
+  $('ftOne').addEventListener('click',function(e){ e.stopPropagation(); if(cmpShown()) $('cmpClear').click(); var go=function(k){ if(k&&k!==cur) pick(k,false); ftUI(); }, k=catchKey();
+    if(k) (DATA[k]?Promise.resolve(k):loadExtra(k)).then(go,function(){ go(planFish()); });
+    else if(window.XF&&XF.then) XF.then(function(kk){ if(kk&&!DATA[kk]) return loadExtra(kk); return kk; }).then(function(kk){ go(kk||planFish()); },function(){ go(planFish()); });
+    else go(planFish()); });
   $('ftTwo').addEventListener('click',function(e){ e.stopPropagation(); goFish(); });
   gpLabels(); MF.onChange(gpLabels);
   // Ken, 9 Oct: with fish side by side, a verse opens right under its own fish, in that fish's language -- so two
@@ -5790,10 +5798,12 @@ window.MF=(function(){
     document.documentElement.style.overflow=on?'hidden':''; setTimeout(function(){ sizeStage(); window.dispatchEvent(new Event('resize')); },30); }
   $('fsBtn').addEventListener('click',function(e){ e.stopPropagation(); fsSet(!$('stage').classList.contains('fs')); });
   (function(){ var st=$('stage'); if(!st||$('xpd')) return; var b=document.createElement('button'); b.type='button'; b.className='xpd'; b.id='xpd'; b.setAttribute('aria-label','Make the card bigger'); b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false'); b.title='Bigger'; b.innerHTML='&#8599;&#xFE0E;';
-    var m=document.createElement('div'); m.className='xpdm'; m.id='xpdM'; m.hidden=true; m.setAttribute('role','menu'); m.innerHTML='<button type="button" role="menuitem" data-xs="half">Half screen</button><button type="button" role="menuitem" data-xs="full">Full screen</button>';
+    var m=document.createElement('div'); m.className='xpdm'; m.id='xpdM'; m.hidden=true; m.setAttribute('role','menu'); m.innerHTML='<button type="button" role="menuitem" data-xs="half">Half screen</button><button type="button" role="menuitem" data-xs="full">Full screen</button>'+(window.top===window.self?'<button type="button" role="menuitem" data-zm="1">Normal size</button><button type="button" role="menuitem" data-zm="1.25">Zoom 125%</button><button type="button" role="menuitem" data-zm="1.5">Zoom 150%</button>':'');
     st.appendChild(b); st.appendChild(m);
     b.addEventListener('click',function(e){ e.stopPropagation(); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); });
-    m.addEventListener('click',function(e){ e.stopPropagation(); var x=e.target.closest('[data-xs]'); if(!x) return; fsSet(true,x.dataset.xs==='half'); b.setAttribute('aria-expanded','false'); });
+    function zmSet(z){ document.documentElement.classList.toggle('zm125',z===1.25); document.documentElement.classList.toggle('zm150',z===1.5); try{ localStorage.setItem('mf-card-zoom',String(z)); }catch(er){} setTimeout(function(){ sizeStage(); window.dispatchEvent(new Event('resize')); },60); }
+    if(window.top===window.self){ var z0=1; try{ z0=+localStorage.getItem('mf-card-zoom')||1; }catch(er){} if(z0===1.25||z0===1.5) zmSet(z0); }
+    m.addEventListener('click',function(e){ e.stopPropagation(); var zb=e.target.closest('[data-zm]'); if(zb){ zmSet(+zb.dataset.zm); m.hidden=true; b.setAttribute('aria-expanded','false'); return; } var x=e.target.closest('[data-xs]'); if(!x) return; fsSet(true,x.dataset.xs==='half'); b.setAttribute('aria-expanded','false'); });
     document.addEventListener('click',function(e){ if(!m.hidden&&!m.contains(e.target)&&e.target!==b){ m.hidden=true; b.setAttribute('aria-expanded','false'); } }); })();
   $('fsBack').addEventListener('click',function(){ fsSet(false); }); $('fsX').addEventListener('click',function(){ fsSet(false); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('stage').classList.contains('fs')) fsSet(false); });
