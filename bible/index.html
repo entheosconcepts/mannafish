@@ -74,8 +74,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .htmore summary{list-style:none;cursor:pointer;padding:9px 10px;font-weight:700;font-size:.9rem;color:var(--dim)}.htmore summary::-webkit-details-marker{display:none}#main>.hlm{display:block;margin:0 auto 10px}
 .txt{font-family:var(--ff,'Spectral',Georgia,serif);font-size:var(--fs,1.18rem);line-height:var(--lh,1.85)}
 .novn .txt .v .vn{display:none}.lines .txt .v{display:block;margin:0 0 .45em}.lines .txt .nis{display:block;margin-top:-.4em}.nomarks .txt .nis{display:none}
-.tile.prem{opacity:.55}.mi[data-site=card]:not(.on){}.hearRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 6px}.hearC{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2,#16171b);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.hearC[aria-pressed=true]{background:var(--blue,#2a5fb0);border-color:var(--blue,#2a5fb0);color:#fff}.hearT{font:700 .85rem 'Archivo',sans-serif;color:var(--dim)}
-.ps119{display:block;margin:1.2em 0 .4em;font:800 .8rem/1 Archivo,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2,#6f9bff)}.ps119 span{font-size:1rem;letter-spacing:0;margin-left:4px}
+.tile.prem{opacity:.55}.mi[data-site=card]:not(.on){}.ps119{display:block;margin:1.2em 0 .4em;font:800 .8rem/1 Archivo,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2,#6f9bff)}.ps119 span{font-size:1rem;letter-spacing:0;margin-left:4px}
 .txt .v{cursor:pointer;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background .15s}
 .txt .v.hl{color:#14181c}
 .txt .v.say{outline:2px solid var(--blue2);outline-offset:1px}
@@ -437,8 +436,6 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     <p>All 66 books, in any translation. Read it or listen to it, and put two, three or four translations side by side.</p>
   </section>
   <div class="th"><button type="button" class="chv" id="prevT" aria-label="Previous chapter">&lsaquo;</button><h1><button type="button" class="tbtn" id="titleB" aria-haspopup="true" aria-expanded="false" aria-controls="bkDrop" aria-label="Choose a book and chapter"><span id="title"></span><span class="ar" aria-hidden="true">▾</span></button></h1><button type="button" class="chv" id="nextT" aria-label="Next chapter">&rsaquo;</button></div><div class="bkdrop" id="bkDrop" hidden></div><p class="sub" id="sub"></p><div class="ht"><button type="button" class="htb" id="htB" aria-expanded="false">&#129520;&#xFE0E; Bible tools <span class="ar" aria-hidden="true">&#9662;</span></button> <button type="button" class="padd1" id="add2" aria-label="Add a second column to read side by side">&#65291; 2nd</button><div class="htp" id="htP" hidden></div></div><button type="button" class="cn" id="cnote" hidden></button><div class="stb" id="stb" hidden></div><button type="button" class="hlm" id="hlmBtn" aria-expanded="false" hidden></button><div class="hlopts" id="hlOpts" hidden></div>
-  <!-- Ken, 29 Nov: a speaker circle right under the chapter title, to hear the Bible (it does what the speaker in the top bar does) -->
-  <div class="hearRow"><button type="button" class="hearC" id="hearCh" aria-pressed="false" aria-label="Hear this chapter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><span class="hearT" id="hearT">Hear this chapter</span></div>
   <div class="txt" id="txt"><p class="msg">Opening…</p></div>
   <p class="pace" id="paceRow" hidden><button type="button" class="hlm" id="paceBtn" aria-pressed="false"></button></p>
   <div class="pn"><button type="button" id="prev"></button><button type="button" id="next"></button></div>
@@ -537,7 +534,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       if(e.data.full){ f.classList.add('full'); document.body.classList.add('tffull'); document.documentElement.style.overflow='hidden'; } else { f.classList.remove('full'); document.body.classList.remove('tffull'); document.documentElement.style.overflow=''; if(e.data.h>60) f.style.height=e.data.h+'px'; } });
     var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
     fetch('/api/today-fish?id='+encodeURIComponent(fq||'today')+'&tz='+encodeURIComponent(tz)+'&lang='+lang).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(!j) return; $('tfW').textContent=j.title; /* Ken, 17 Nov: the Bible opens to the passage of the fish on the front, unless a verse was asked for or the person has already moved */ if(!qq.get('r')&&!touched&&j.ref&&window.MFbible) MFbible.go(j.ref,true); }).catch(function(){});
-    set(true);   /* Ken, 19 Nov: a link for a fish (the email, a text, the menu) always opens the card; an old 'closed' choice from an earlier visit kept the fish hidden */
+    set(fq==='today');   /* Ken, 29 Nov: a link from the email, a text or a share opens the Bible with Today's MannaFish minimized (tap the title to open it); the menu's Today's MannaFish (fish=today) opens it */
     /* Ken, 14 Nov: opening the Bible app shows the fish for about 2 seconds, then it slowly folds away so the reader is not kept waiting behind it, and the ▾ pulses
        so people can see where to open it again. Not on the devotional (that is the home page), and not when the card is open on purpose (a fish link, from a verse on a fish);
        a tap on the card or its title in the first 2 seconds keeps it open. The saved open or closed choice is not changed by this. */
@@ -1723,10 +1720,6 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   $('exTabs').addEventListener('click',function(e){ var b=e.target.closest('[data-xt]'); if(!b) return; EX.tab=b.dataset.xt; if(EX.tab==='voices') exDraw(); else { exDraw(); if(!EX.data) exFetch(); } });
   $('exBody').addEventListener('click',function(e){ if(e.target.closest('#exAsk')) exAsk(); else if(e.target.closest('#exHear')) exHearToggle(); else if(e.target.closest('#exKeepP')) exKeepP(); else if(e.target.closest('#exKeep')) exKeep(); else if(e.target.closest('[data-retry]')) exFetch(); else if(e.target.closest('[data-vmore]')){ EX.showN+=12; exVoices(); } });
   /* Ken, 26 Nov: on a highlighted verse, "Make a card": a birthday, anniversary or Christmas card with this verse in it (/card/) */
-  /* the speaker circle under the title does what the speaker in the top bar does, and shows when it is playing */
-  (function(){ var h=$('hearCh'), s=$('say'); if(!h||!s) return; h.addEventListener('click',function(){ s.click(); });
-    function sync(){ var on=s.getAttribute('aria-pressed')==='true'; h.setAttribute('aria-pressed',String(on)); $('hearT').textContent=on?'Stop':'Hear this chapter'; }
-    try{ new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['aria-pressed']}); }catch(e){} sync(); })();
   function premium(){ try{ return !!localStorage.getItem('mf-admin-key'); }catch(e){ return false; } }   /* Ken, 26 Nov: the card maker is a premium (sponsor) feature; for now only the admin key opens it */
   function premNo(){ toast('🔒 Premium · coming soon. Sponsors of MannaFish will get this.'); }
   $('aCard').classList.toggle('prem',!premium()); if(!premium()) $('aCard').querySelector('.ogi').innerHTML='&#128274;&#xFE0E;';
