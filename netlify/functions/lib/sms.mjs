@@ -5,6 +5,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const hasSms = () => !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && (process.env.TWILIO_MESSAGING_SERVICE_SID || process.env.TWILIO_FROM));
 
+// Pilot switch (Ken, 29 Nov: "live, but only to a handful of people"): MF_SMS_ONLY="+19105551234, +19105555678". When it is set, ONLY those
+// numbers are ever texted (the YES question and the daily text); every other sign-up is kept and waits. Leave it empty to text everyone who said yes.
+export const pilotList = () => String(process.env.MF_SMS_ONLY || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).map((x) => e164(x)).filter(Boolean);
+export const smsAllowed = (phone) => { const L = pilotList(); return !L.length || L.includes(e164(phone)); };
+
 // a phone number the way the phone companies write it: +19105551234 (a 10-digit number is taken as US/Canada)
 export function e164(p) {
   const s = String(p || '').trim(), d = s.replace(/\D/g, '');

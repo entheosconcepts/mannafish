@@ -5,7 +5,7 @@
 // on the Sabbath. STOP ends it; anything else they text back (a prayer request) is emailed to MannaFish.
 import { store, dueToday } from './devo.mjs';
 import { localNow, todaysManna, welcomeManna, todaysCatch, welcomeCatch, sabbathRest, SEND_HOUR, DEFAULT_TZ, fishInfo } from './manna.mjs';
-import { sendSms, e164, DEAD } from './sms.mjs';
+import { sendSms, e164, DEAD, smsAllowed } from './sms.mjs';
 import WORDS from './words.json';
 import FISH from './fishlines.json';
 import ES from './es.json';
@@ -102,6 +102,7 @@ export async function sendDueTexts(now = new Date()) {
     }
     if (group.length > 1) await s.setJSON(k.key, k.rec);
     let { key, rec } = k;
+    if (!smsAllowed(rec.phone)) { skipped++; continue; }   // the pilot: only the listed numbers are texted
     const tz = rec.tz || DEFAULT_TZ, here = localNow(now, tz), rest = sabbathRest(now, tz);
     const fail = async (e, what) => { failed++; console.log('devo text failed', what, key, e.code || '', String(e.message || e).slice(0, 160));
       if (DEAD.has(+e.code)) { await s.setJSON(key, { ...rec, unsub: true, unsubAt: now.toISOString(), unsubWhy: 'twilio ' + e.code }); stopped++; } };
