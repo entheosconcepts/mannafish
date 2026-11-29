@@ -1,7 +1,7 @@
 // Texts sent back to the MannaFish number (Twilio calls this; in Twilio, the number's "A message comes in" webhook is
 // https://manna-fish.com/api/sms-in, HTTP POST). YES starts the devotional; STOP ends it (Twilio also stops sending and
 // replies itself, as it does to HELP and START); anything else, a prayer request or a thank-you, is emailed to MannaFish.
-import { e164, fromTwilio, smsAllowed } from './lib/sms.mjs';
+import { e164, fromTwilio, smsAllowed, smsOff } from './lib/sms.mjs';
 import { findByPhone, confirm, stopAll } from './lib/devotext.mjs';
 import { store } from './lib/devo.mjs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
@@ -25,7 +25,7 @@ export default async (req) => {
   if (STOP.has(w)) { await stopAll(from, 'replied ' + w, now); return twiml(''); }
   if (HELP.has(w)) return twiml('');   // Twilio answers HELP with the message set in its Advanced Opt-Out
   const all = await findByPhone(from);
-  if ((YES.has(w) || START.has(w)) && !smsAllowed(from)) return twiml('');   // the pilot: no one outside the list is started
+  if ((YES.has(w) || START.has(w)) && (smsOff() || !smsAllowed(from))) return twiml('');   // the pilot: no one outside the list is started
   if (START.has(w)) {   // back after a STOP: Twilio lets texts through again; start where they were
     if (all.length) await store().setJSON(all[0].key, { ...all[0].rec, unsub: false, smsOk: now.toISOString(), updated: now.toISOString() });
     return twiml('');

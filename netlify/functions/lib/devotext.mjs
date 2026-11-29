@@ -54,6 +54,16 @@ export async function askConfirm(key, rec, now = new Date()) {
   const r = { ...rec, smsAsked: now.toISOString() }; await store().setJSON(key, r); return r;
 }
 
+// how many text sign-ups there are, and the cap (Ken, 29 Nov: "a minimum number of text sign-ups ... maybe 100 ... check how many signed up ... always able to turn it off")
+export const smsMax = () => Math.max(0, parseInt(process.env.MF_SMS_MAX, 10) || 0);
+export async function smsCounts() {
+  const s = store(), { blobs } = await s.list({ prefix: 'text/' }), c = { total: 0, waiting: 0, asked: 0, active: 0, daily: 0, weekly: 0, stopped: 0 };
+  for (const b of blobs) { const r = await s.get(b.key, { type: 'json' }); if (!r || r.by !== 'Text' || r.merged) continue; c.total++;
+    if (r.unsub) c.stopped++; else if (r.smsOk) { c.active++; if (weekly(r.freq)) c.weekly++; else c.daily++; } else if (r.smsAsked) c.asked++; else c.waiting++; }
+  return c;
+}
+export async function smsRoom() { const mx = smsMax(); if (!mx) return true; const c = await smsCounts(); return c.active + c.asked < mx; }
+
 // every text sign-up for this number (one person may have signed up more than once)
 export async function findByPhone(phone) {
   const want = e164(phone), s = store(), out = [];
@@ -87,6 +97,7 @@ export async function sendDueTexts(now = new Date()) {
   const s = store(); const { blobs } = await s.list({ prefix: 'text/' });
   let sent = 0, asked = 0, failed = 0, skipped = 0, stopped = 0, merged = 0;
   const recs = [];
+  const cap = smsMax(); let used = 0; if (cap) { const c0 = await smsCounts(); used = c0.active + c0.asked; }
   for (const b of blobs) { const rec = await s.get(b.key, { type: 'json' }); if (rec && !rec.unsub && rec.by === 'Text' && e164(rec.phone)) recs.push({ key: b.key, rec }); else skipped++; }
   // one number, one text: the newest sign-up for each number is the one
   const byNum = new Map();
@@ -108,7 +119,7 @@ export async function sendDueTexts(now = new Date()) {
       if (DEAD.has(+e.code)) { await s.setJSON(key, { ...rec, unsub: true, unsubAt: now.toISOString(), unsubWhy: 'twilio ' + e.code }); stopped++; } };
     try {
       if (!rec.smsOk) {   // not said yes yet: ask once, in the daytime and not on the Sabbath
-        if (!rec.smsAsked && here.hour >= 9 && here.hour < 20 && !rest) { rec = await askConfirm(key, rec, now); asked++; } else skipped++;
+        if (!rec.smsAsked && here.hour >= 9 && here.hour < 20 && !rest && (!cap || used < cap)) { rec = await askConfirm(key, rec, now); asked++; used++; } else skipped++;
         continue;
       }
       if (rec.welcomeDue && !rest) {

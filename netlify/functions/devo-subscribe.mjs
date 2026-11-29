@@ -5,6 +5,7 @@ import { subscribe, deliver, siteOf, store, welcomeFor } from './lib/devo.mjs';
 import { hasMail } from './lib/mail.mjs';
 import { sabbathRest } from './lib/manna.mjs';
 import { hasSms, smsAllowed } from './lib/sms.mjs';
+import { smsRoom } from './lib/devotext.mjs';
 import { askConfirm } from './lib/devotext.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
@@ -22,9 +23,9 @@ export default async (req) => {
   let text = null;
   if (r.rec.by === 'Text') {
     if (r.rec.smsOk && !r.rec.unsub) text = 'on';
-    else if (hasSms() && smsAllowed(r.rec.phone) && !(r.rec.smsAsked && Date.now() - Date.parse(r.rec.smsAsked) < 10 * 60 * 1000)) {
+    else if (hasSms() && smsAllowed(r.rec.phone) && (await smsRoom()) && !(r.rec.smsAsked && Date.now() - Date.parse(r.rec.smsAsked) < 10 * 60 * 1000)) {
       try { await askConfirm(r.key, r.rec); text = 'asked'; } catch (e) { console.log('confirm text failed', e.code || '', String(e.message || e).slice(0, 200)); text = 'bad'; }
-    } else text = hasSms() && smsAllowed(r.rec.phone) ? 'asked' : 'later';
+    } else text = hasSms() && smsAllowed(r.rec.phone) && (await smsRoom()) ? 'asked' : 'later';
   }
   return Response.json({ ok: true, welcomed, held, text, already: !r.isNew, was: r.was, freq: r.rec.freq });
 };

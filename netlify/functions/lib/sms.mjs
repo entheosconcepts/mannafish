@@ -3,7 +3,9 @@
 // the MannaFish number as +1...). Until they are set, text sign-ups are kept and nothing is sent.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export const hasSms = () => !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && (process.env.TWILIO_MESSAGING_SERVICE_SID || process.env.TWILIO_FROM));
+// MF_SMS_OFF=1 is the kill switch: no text of any kind goes out (STOP still works)
+export const smsOff = () => process.env.MF_SMS_OFF === '1';
+export const hasSms = () => !smsOff() && !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && (process.env.TWILIO_MESSAGING_SERVICE_SID || process.env.TWILIO_FROM));
 
 // Pilot switch (Ken, 29 Nov: "live, but only to a handful of people"): MF_SMS_ONLY="+19105551234, +19105555678". When it is set, ONLY those
 // numbers are ever texted (the YES question and the daily text); every other sign-up is kept and waits. Leave it empty to text everyone who said yes.
