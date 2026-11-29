@@ -9,8 +9,8 @@ export default async (req) => {
   const k = new URL(req.url).searchParams.get('k') || req.headers.get('x-mf-key') || '';
   if (!KEY() || k !== KEY()) return Response.json({ error: 'no' }, { status: 403 });
   const c = await smsCounts();
-  // rough cost: about 56 text parts a month for a daily person (13 a week), about 5 for a weekly person, at about 1.2 cents a part, plus the number
-  const month = Math.round((c.daily * 56 + c.weekly * 5) * 1.2) / 100;
+  // rough cost: about 56 text parts a month for a daily person (13 a week), about 5 for a weekly person, at about 1.25 cents a part, plus the number
+  const month = Math.round((c.daily * 56 + c.weekly * 5) * 1.25) / 100;
   return Response.json({ off: smsOff(), twilio: !!process.env.TWILIO_ACCOUNT_SID, sending: hasSms(), cap: smsMax() || null, pilot: pilotList().length || null, counts: c, estimateMonthUsd: month }, { headers: { 'cache-control': 'no-store' } });
 };
 export const config = { path: '/api/sms-status' };

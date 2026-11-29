@@ -9,7 +9,7 @@ input,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid 
 <div id="out" hidden>
  <div class="box"><div class="row"><div><span class="n" id="active">0</span><small>texting now (said YES)</small></div><div><span class="n" id="asked">0</span><small>asked, no YES yet</small></div><div><span class="n" id="waiting">0</span><small>waiting (not asked)</small></div><div><span class="n" id="stopped">0</span><small>stopped</small></div></div></div>
  <div class="box" id="state"></div>
- <div class="box"><b>About what it costs a month</b><p id="cost"></p><small>A rough guess: about 1.2 cents for each 160-letter text part. A daily person is about 56 parts a month, a weekly person about 5, plus the number's own monthly fee. Check Twilio's price page.</small></div>
+ <div class="box"><b>About what it costs a month</b><p id="cost"></p><small>A rough guess: about 1.25 cents for each 160-letter text part (Twilio $0.0083 plus carrier fees of about $0.004). A daily person is about 56 parts a month, a weekly person about 5, plus the number's own monthly fee. Check Twilio's price page.</small></div>
  <div class="box"><b>To change things</b><small>In Netlify (Site settings, Environment variables): <code>MF_SMS_MAX</code> the most people to ask (like 100), <code>MF_SMS_OFF=1</code> stops every text at once, <code>MF_SMS_ONLY</code> a list of numbers (a pilot).</small></div>
 </div></main>
 <script>
