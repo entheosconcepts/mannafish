@@ -5516,15 +5516,16 @@ window.MF=(function(){
   spkLangUI(); MF.onChange(spkLangUI);
   /* Ken, 29 Nov: "Today's catch" is the word of the day (the one the site picked for today), not the person's plan fish: it went from Enquire to Pray */
   function catchKey(){ try{ var c=JSON.parse(localStorage.getItem('mf-catch-today')||'null'); if(c&&c.d===new Date().toDateString()&&c.k) return c.k; }catch(e){} return null; }
+  function todayCatchP(){ var k=catchKey(); if(k) return Promise.resolve(k); var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
+    return fetch('/api/today-fish?tz='+encodeURIComponent(tz)+'&lang='+((window.MF&&MF.lang==='es')?'es':'en')).then(function(r){ return r.ok?r.json():null; }).then(function(j){ var K=j&&j.key; if(K){ try{ localStorage.setItem('mf-catch-today',JSON.stringify({d:new Date().toDateString(),k:K})); }catch(e){} return K; } return null; }).catch(function(){ return null; }); }
   function ftUI(){ var two=cmpShown(), mine=false; try{ mine=cur===(catchKey()||planFish()); }catch(e){} $('ftOne').setAttribute('aria-pressed',String(!two&&mine)); $('ftTwo').setAttribute('aria-pressed','false'); ftPlace(); }
   // Ken, 12 Oct: the two pills sit just above the fish card, not inside it
   function ftPlace(){ var t=$('fishTog'), card=cmpShown()?$('cmp'):$('stage'); if(!card||!card.offsetWidth){ t.style.visibility='hidden'; return; }
     var cr=card.getBoundingClientRect(); t.style.visibility=''; if(!cmpShown()) $('spkMain').style.maxWidth=cr.width+'px'; t.style.width=cr.width+'px'; }
   window.addEventListener('resize',function(){ setTimeout(ftPlace,200); });
-  $('ftOne').addEventListener('click',function(e){ e.stopPropagation(); if(cmpShown()) $('cmpClear').click(); var go=function(k){ if(k&&k!==cur) pick(k,false); ftUI(); }, k=catchKey();
-    if(k) (DATA[k]?Promise.resolve(k):loadExtra(k)).then(go,function(){ go(planFish()); });
-    else if(window.XF&&XF.then) XF.then(function(kk){ if(kk&&!DATA[kk]) return loadExtra(kk); return kk; }).then(function(kk){ go(kk||planFish()); },function(){ go(planFish()); });
-    else go(planFish()); });
+  $('ftOne').addEventListener('click',function(e){ e.stopPropagation(); if(cmpShown()) $('cmpClear').click(); var go=function(k){ if(k&&k!==cur) pick(k,false); ftUI(); };
+    /* Ken, 29 Nov: it must be today's word even when the page was opened from an email link (then no 'today' was saved yet): ask for it, then go there */
+    todayCatchP().then(function(k){ k=k||planFish(); (DATA[k]?Promise.resolve(k):loadExtra(k)).then(go,function(){ go(planFish()); }); }); });
   $('ftTwo').addEventListener('click',function(e){ e.stopPropagation(); goFish(); });
   gpLabels(); MF.onChange(gpLabels);
   // Ken, 9 Oct: with fish side by side, a verse opens right under its own fish, in that fish's language -- so two
