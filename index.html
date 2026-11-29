@@ -3,7 +3,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MannaFish</title>
-<script>/* Ken, 17 Nov: coming from the inbox the page showed a wrong fish for a split second, then today's. The fish stays hidden until today's fish is known (or 3 seconds pass). */(function(){ try{ var q=location.search+location.hash, today=new Date().toDateString(), c=JSON.parse(localStorage.getItem('mf-catch-today')||'null'), cached=c&&c.d===today; if(/[?&#]fish=/.test(q)||(!/[?&#]w=/.test(q)&&!cached)){ document.documentElement.classList.add('fishwait'); setTimeout(function(){ document.documentElement.classList.remove('fishwait'); },3000); } }catch(e){} })();</script>
+<script>/* Ken, 17 Nov: coming from the inbox the page showed a wrong fish for a split second, then today's. The fish stays hidden until today's fish is known (or 3 seconds pass). */(function(){ try{ var q=location.search+location.hash, today=new Date().toDateString(), c=JSON.parse(localStorage.getItem('mf-catch-today')||'null'), cached=c&&c.d===today; if(/[?&#]fish=/.test(q)||!/[?&#]w=/.test(q)){ document.documentElement.classList.add('fishwait'); setTimeout(function(){ document.documentElement.classList.remove('fishwait'); },cached?1500:3000); }   /* Ken, 29 Nov: "Pray showed, then it changed to Enquire": a saved fish from earlier today can be out of date, so the fish waits for today's (1.5 s at most) */ }catch(e){} })();</script>
 <style>html.fishwait #stage,html.fishwait #fishbox{visibility:hidden}</style>
 <script>document.documentElement.setAttribute("translate","no");document.documentElement.classList.add("notranslate");</script>
 <script>try{if(localStorage.getItem("mf-mode")==="light")document.documentElement.setAttribute("data-mode","light");}catch(e){}</script>
@@ -1124,7 +1124,8 @@ body.mftabbed .bkfab{bottom:calc(92px + env(safe-area-inset-bottom));right:12px;
 .mfplayer.mini .mpctl,.mfplayer.mini .mpbar,.mfplayer.mini .mpfoot,.mfplayer.mini .mpspd{display:none}
 .mpspd{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.mpspd button{border:1px solid #3a3a3e;background:none;color:#fff;border-radius:999px;padding:6px 11px;font:800 .85rem 'Archivo',sans-serif;cursor:pointer}
 .mpspd button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
-.mfplayer.mini{display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:4px}
+.mfplayer.mini{display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:4px;background:rgba(28,28,30,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}   /* Ken, 29 Nov: a little see-through, so it does not hide the page */
+.frspk.plon svg,#rSpk.plon svg{display:none}.frspk.plon::after,#rSpk.plon::after{content:'';display:inline-block;width:14px;height:16px;border-left:5px solid currentColor;border-right:5px solid currentColor;box-sizing:border-box}
 .mfplayer.mini .mpgrab{grid-column:1/-1}
 .mfplayer.mini .mphead{text-align:left}
 .mfplayer.mini .mpmini{display:flex}
@@ -2993,7 +2994,7 @@ window.MF=(function(){
     $('mpLearnL').hidden=!PL.learnOn;
     // paused on a word: what does it mean?
     var w=plPaused()&&PL.ctx&&PL.ctx.root.querySelector('.rw.on'); $('mpWord').hidden=!w; if(w) $('mpWord').textContent='“'+w.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu,'')+'” · '+(WPT[MF.lang]||WPT.en)[0]+' ›';
-    if(PL.src) PL.src.setAttribute('aria-pressed',plMine()?'true':'false'); if(window.MFvsSync) MFvsSync(); if(window.MFsecSync) MFsecSync(); if(window.MFdvSync) MFdvSync(); }
+    if(PL.src){ PL.src.setAttribute('aria-pressed',plMine()?'true':'false'); PL.src.classList.toggle('plon',plPlaying()); } if(window.MFvsSync) MFvsSync(); if(window.MFsecSync) MFsecSync(); if(window.MFdvSync) MFdvSync(); }
   window.MFplUI=plUI;
   function openPlayer(o){ if(PL.src&&PL.src!==o.src) PL.src.setAttribute('aria-pressed','false'); if(plMine()) stopSpeak();
     PL={ctx:o.ctx,n:Math.max(1,o.start||1),N:o.ctx.data.t.length,intro:o.intro||'',title:o.title||'',src:o.src,unit:o.unit||'verse',fresh:true,ref:o.ref||null,loop:null,learnOn:false,learn:null};
@@ -4322,10 +4323,10 @@ window.MF=(function(){
   MF.onChange(ptUI); ptUI();
   // the big reader's 🔊: the chapter from the day's verse (a Strong's card from the top)
   $('rSpk').addEventListener('click',function(){ var r=window.MFreader; if(!RD||!r) return;
-    if(PL.src===this && !$('mfPlayer').hidden){ $('mfPlayer').classList.remove('mini'); return; }
+    if(PL.src===this && !$('mfPlayer').hidden){ plToggle(); return; }   /* Ken, 29 Nov: press again to pause or play */
     var lx=r.kind==='strongs', ref=$('rRef').innerText.trim(), l=r.l||MF.lang;
     var ver=RO?(NTC[USFM[(parseRef(DATA[r.k].refs[r.i][0])||{}).book]]?'Greek':'Hebrew'):(l==='en'?curVer().s:(RBIB[l]||''));
-    openPlayer({ctx:readerCtx(),src:this,ref:lx?null:parseRef(DATA[r.k].refs[r.i][0]),start:lx?1:RD.vs,unit:lx?'part':'verse',title:lx?$('rKicker').textContent:chapterOf(ref)+(ver?' · '+ver:''),intro:lx?rIntro(true):rIntro(false)}); });
+    openPlayer({ctx:readerCtx(),src:this,ref:lx?null:parseRef(DATA[r.k].refs[r.i][0]),start:lx?1:RD.vs,unit:lx?'part':'verse',title:lx?$('rKicker').textContent:chapterOf(ref)+(ver?' · '+ver:''),intro:lx?rIntro(true):rIntro(false)}); $('mfPlayer').classList.add('mini'); plStart(PL.n); });
   function readerCtx(){ return {root:$('rChapter'),data:RD,box:reader.classList.contains('inline')?null:reader.querySelector('.reader-body')}; }
   $('rOrig').addEventListener('click',function(){ var r=window.MFreader; if(!r||r.kind!=='ref') return; rStop();
     if(RO){ openReader(r.k,r.i,r.l); return; }
@@ -5559,10 +5560,11 @@ window.MF=(function(){
     fitExp(fr.querySelector('.lxexp'),fr.querySelector('.frbody'),false);
     f.scrollIntoView({block:'nearest',behavior:'smooth'}); }
   function figReaderClick(e){ var fr=e.target.closest('.fr'); if(!fr) return false;
-    var sk=e.target.closest('.frspk'); if(sk){ if(!fr._rd) return true; var lx=fr.classList.contains('lex'), rr=fr.querySelector('.rref'), ref=rr?rr.innerText.trim():'', lt=fr.querySelector('.rref .lx-t');
+    var sk=e.target.closest('.frspk'); if(sk){ if(!fr._rd) return true; if(PL.src===sk&&!$('mfPlayer').hidden){ plToggle(); return true; }   /* Ken, 29 Nov: pressing it again pauses or plays */
+      var lx=fr.classList.contains('lex'), rr=fr.querySelector('.rref'), ref=rr?rr.innerText.trim():'', lt=fr.querySelector('.rref .lx-t');
       var c=fr._ctx||{}, ver=c.orig?'':(c.l==='en'?curVer().s:(RBIB[c.l]||''));
       openPlayer({ctx:{root:fr.querySelector('.chapter'),data:fr._rd,box:fr.querySelector('.frbody')},src:sk,ref:!lx&&c.k&&DATA[c.k]?parseRef(DATA[c.k].refs[c.i][0]):null,start:lx?1:fr._rd.vs,unit:lx?'part':'verse',
-        title:lx?fr.querySelector('.rk').textContent:chapterOf(ref)+(ver?' · '+ver:''),intro:c.orig?'':lx?headOf(fr.querySelector('.rk').textContent,lt?lt.textContent:''):ref}); return true; }
+        title:lx?fr.querySelector('.rk').textContent:chapterOf(ref)+(ver?' · '+ver:''),intro:c.orig?'':lx?headOf(fr.querySelector('.rk').textContent,lt?lt.textContent:''):ref}); $('mfPlayer').classList.add('mini'); plStart(PL.n); return true; }   /* it starts reading at once, in the small player at the bottom */
     if(e.target.closest('.frx')){ if(window.MFplSource&&MFplSource()&&fr.contains(MFplSource())) MFplClose(); if(sp.on && sp.btn && fr.contains(sp.btn)) stopSpeak(); fr.hidden=true; fr.innerHTML=''; fr.classList.remove('big'); fr.parentNode.style.paddingBottom=''; return true; }
     var o=e.target.closest('.rorig'); if(o && fr._ctx){ var c=fr._ctx; if(sp.on && sp.btn && fr.contains(sp.btn)) stopSpeak(); openFigReader(fr.parentNode,c.k,c.i,c.l,!c.orig); return true; }
     if(e.target.closest('select')) return true;
