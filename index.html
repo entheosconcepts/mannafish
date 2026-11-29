@@ -740,6 +740,11 @@ html.card{overflow:hidden}html.card body{overflow:hidden}
 .stb{pointer-events:auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.6);color:#eaf0f0;font:700 .95rem 'Archivo',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;opacity:.7;transition:opacity .2s}
 .stb:hover,.stb:focus-visible{opacity:1}.stb b{font-size:.7rem;margin-left:-2px;margin-top:-10px;color:#f5d76e}
 /* full screen: the card fills the screen */
+.fsback.half{background:rgba(0,0,0,.72)}.stage.fs.half{width:min(50vw,calc((100vh - 120px) * 1.55),900px) !important}
+/* Ken, 29 Nov: a discreet arrow in the card's top right corner (desktop): half screen or full screen */
+.xpd{display:none}.xpdm{display:none}
+@media(min-width:861px) and (hover:hover){.xpd{display:flex;position:absolute;top:6px;right:6px;z-index:6;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:.8rem;line-height:1;align-items:center;justify-content:center;cursor:pointer;opacity:.3;transition:opacity .2s;padding:0}.xpd:hover,.xpd:focus-visible,.xpd[aria-expanded=true]{opacity:.95}.stage:hover .xpd{opacity:.6}.stage.fs .xpd{display:none}
+.xpdm{position:absolute;top:38px;right:6px;z-index:7;background:rgba(20,22,26,.96);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:4px;min-width:130px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.xpdm[hidden]{display:none}.xpdm:not([hidden]){display:block}.xpdm button{display:block;width:100%;text-align:left;background:none;border:0;color:#eaf0f0;padding:8px 12px;border-radius:8px;font:600 .85rem 'Archivo',sans-serif;cursor:pointer}.xpdm button:hover{background:rgba(255,255,255,.1)}}
 .stage.fs{position:fixed !important;z-index:96;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,calc((100vh - 70px) * 1.55),1300px) !important;margin:0 !important}
 .fsback{position:fixed;inset:0;z-index:95;background:#000}
 .hero .stage.fs .back .wtitle{font-size:clamp(2.4rem,6cqw,4.4rem)}.hero .stage.fs .lang .w{font-size:clamp(1.5rem,3.6cqw,2.6rem)}.hero .stage.fs .lang .mean{font-size:clamp(.95rem,1.7cqw,1.35rem)}
@@ -5781,9 +5786,15 @@ window.MF=(function(){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('bkBox').hidden) $('bkBox').hidden=true; });
   bkFab();
   // full screen: the fish card fills the screen (Esc, ⤢ or the dark around it goes back)
-  function fsSet(on){ var st=$('stage'); st.classList.toggle('fs',on); $('fsBack').hidden=!on; $('fsX').hidden=!on;
+  function fsSet(on,half){ var st=$('stage'); st.classList.toggle('fs',on); st.classList.toggle('half',!!on&&!!half); $('fsBack').classList.toggle('half',!!on&&!!half); $('fsBack').hidden=!on; $('fsX').hidden=!on; var xm=$('xpdM'); if(xm) xm.hidden=true;
     document.documentElement.style.overflow=on?'hidden':''; setTimeout(function(){ sizeStage(); window.dispatchEvent(new Event('resize')); },30); }
   $('fsBtn').addEventListener('click',function(e){ e.stopPropagation(); fsSet(!$('stage').classList.contains('fs')); });
+  (function(){ var st=$('stage'); if(!st||$('xpd')) return; var b=document.createElement('button'); b.type='button'; b.className='xpd'; b.id='xpd'; b.setAttribute('aria-label','Make the card bigger'); b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false'); b.title='Bigger'; b.innerHTML='&#8599;&#xFE0E;';
+    var m=document.createElement('div'); m.className='xpdm'; m.id='xpdM'; m.hidden=true; m.setAttribute('role','menu'); m.innerHTML='<button type="button" role="menuitem" data-xs="half">Half screen</button><button type="button" role="menuitem" data-xs="full">Full screen</button>';
+    st.appendChild(b); st.appendChild(m);
+    b.addEventListener('click',function(e){ e.stopPropagation(); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); });
+    m.addEventListener('click',function(e){ e.stopPropagation(); var x=e.target.closest('[data-xs]'); if(!x) return; fsSet(true,x.dataset.xs==='half'); b.setAttribute('aria-expanded','false'); });
+    document.addEventListener('click',function(e){ if(!m.hidden&&!m.contains(e.target)&&e.target!==b){ m.hidden=true; b.setAttribute('aria-expanded','false'); } }); })();
   $('fsBack').addEventListener('click',function(){ fsSet(false); }); $('fsX').addEventListener('click',function(){ fsSet(false); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('stage').classList.contains('fs')) fsSet(false); });
   // Ken, 16 Oct: "I would like that image to stay on the screen for a second so it makes an impression" -- "This week's

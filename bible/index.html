@@ -920,20 +920,21 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       return t?{v:v,s:t.s,e:t.e,w:t.w}:null; }catch(er){ return null; } }
   function wlWord(){ if(PHS&&PHS.length===1){ var p=PHS[0], t=(VT[p.v]||'').slice(p.s,p.e).trim(); if(t&&t.length<=40) return {v:p.v,s:p.s,e:p.e,w:t}; }
     if(!PHS&&TAPW&&SEL.length===1&&SEL[0]===TAPW.v) return TAPW; return null; }
-  function wlUI(){ var W=wlWord(), sel=$('aWlL'); $('aWl').hidden=!W; if(!W) return; $('aWlDict').hidden=vlang()!=='en'; $('aWlW').textContent=W.w; $('aWlHl').hidden=!!PHS; $('aWlMk').hidden=!(window.MFmake&&MFmake.latin(VT[W.v]||'')); var L=ogLang(), cur=ls('mf-bw-lang')||'';
+  function wlUI(){ var W=wlWord(), sel=$('aWlL'); $('aWl').hidden=!W; if(!W) return; $('aWlDict').hidden=vlang()!=='en'; $('aWlSay0').hidden=vlang()==='en';   /* Ken, 29 Nov: hearing the English word defeats the purpose; the Hebrew or Greek is what is heard */ $('aWlW').textContent=W.w; $('aWlHl').hidden=!!PHS; $('aWlMk').hidden=!(window.MFmake&&MFmake.latin(VT[W.v]||'')); var L=ogLang(), cur=ls('mf-bw-lang')||'';
     sel.innerHTML='<option value="">🌐 In another language…</option><option value="orig">'+L.n+' (the original)</option>'+WLN.filter(function(x){ return x[0]!==vlang(); }).map(function(x){ return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'; }).join('');
-    sel.value=cur&&sel.querySelector('option[value="'+cur+'"]')?cur:''; $('aWlR').innerHTML=''; $('aWlSay').hidden=true; if(sel.value) wlShow(); }
+    sel.value=cur&&sel.querySelector('option[value="'+cur+'"]')?cur:(vlang()==='en'&&ver().k==='kjv'?'orig':''); $('aWlR').innerHTML=''; $('aWlSay').hidden=true; if(sel.value) wlShow(); }
   function say(t,l){ stopSay(); ogStop(); sayP(t,l); }   // one word in another language: the natural voice, and nothing else playing
   function wlShow(){ var W=wlWord(), to=$('aWlL').value, out=$('aWlR'), sb=$('aWlSay'); ls('mf-bw-lang',to); sb.hidden=true; if(!W||!to){ out.innerHTML=''; return; } out.innerHTML='<small>…</small>';
-    var me=AT.b+':'+AT.c+':'+W.v+':'+W.s+':'+to, done=function(main,sub,l){ if(wlWord()&&AT.b+':'+AT.c+':'+wlWord().v+':'+wlWord().s+':'+$('aWlL').value!==me) return;
-      out.innerHTML=esc(main)+(sub?'<small>'+esc(sub)+'</small>':''); sb.hidden=!main; sb.dataset.t=main; sb.dataset.l=l; };
+    var me=AT.b+':'+AT.c+':'+W.v+':'+W.s+':'+to, done=function(main,sub,l,def){ if(wlWord()&&AT.b+':'+AT.c+':'+wlWord().v+':'+wlWord().s+':'+$('aWlL').value!==me) return;
+      out.innerHTML=esc(main)+(sub?'<small>'+esc(sub)+'</small>':'')+(def?'<small>'+esc(def)+'</small>':''); sb.hidden=!main; sb.dataset.t=main; sb.dataset.l=l; sb.dataset.def=def||''; };
     var fail=function(){ out.innerHTML='<small>Couldn’t find it just now</small>'; };
     if(to==='orig'){ var L=ogLang();
       if(ver().k!=='kjv'){ WLx(W,L.l).then(function(o){ done(o.word,(o.translit?o.translit+' · ':'')+'modern '+L.n,L.l); }).catch(fail); return; }
       ogCh(AT.b,AT.c).then(function(J){ var o=J.v[String(W.v)]; if(!o) throw 0; var T=toks(VT[W.v]||''), i=null;
         T.forEach(function(t,j){ if(i==null&&t.s<W.e&&t.e>W.s&&o.a[j]!=null&&o.a[j]>=0) i=o.a[j]; }); var w=i!=null?o.w[i]:null;
         if(!w){ out.innerHTML='<small>No '+L.n+' word of its own here (the translators added it)</small>'; return; }
-        done(String(w[0]).replace(/[¶,.;:·]+$/,''),[w[1],'“'+String(w[2]).replace(/[<>]/g,'')+'”','Strong’s '+strongN(w[3])].filter(Boolean).join(' · '),L.l); }).catch(fail); return; }
+        var org=String(w[0]).replace(/[¶,.;:·]+$/,''), subt=[w[1],'“'+String(w[2]).replace(/[<>]/g,'')+'”','Strong’s '+strongN(w[3])].filter(Boolean).join(' · ');
+        lexOf(w[3]).catch(function(){ return null; }).then(function(x){ var def=(x&&x.g?x.g:String(w[2]).replace(/[<>]/g,''))+(x&&x.d?'. '+String(x.d).slice(0,260):''); done(org,subt,L.l,def); }); }).catch(fail); return; }
     WLx(W,to).then(function(o){ done(o.word,o.translit||'',to); }).catch(fail); }
   function WLx(W,to){ var k=to+'|'+vlang()+'|'+W.w+'|'+AT.b+':'+AT.c+':'+W.v; return WLC[k]||(WLC[k]=fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({equiv:1,text:W.w,verse:(VT[W.v]||'').slice(0,400),from:vlang(),to:to})}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).catch(function(er){ delete WLC[k]; throw er; })); }
@@ -943,7 +944,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     MFmake.open({word:W.w,verse:VT[W.v]||'',ref:ref,refShort:SHORT[n]?SHORT[n]+' '+AT.c+':'+W.v:'',tag:' ('+ver().s+')',href:'/bible/?r='+encodeURIComponent(ref)}); });
   // Ken, 2 Nov: one word highlighted from the window -- the word tapped, in your colour (tap a colour after to change it)
   $('aWlHl').addEventListener('click',function(){ var W=wlWord(); if(!W) return; PHS=[{v:W.v,s:W.s,e:W.e}]; SEL=[W.v]; var keep=PHS.slice(); applyHl(colour(),true); PHS=keep; SEL=[W.v]; selUI(); });
-  $('aWlSay').addEventListener('click',function(){ say(this.dataset.t,this.dataset.l); });
+  $('aWlSay').addEventListener('click',function(){ var t=this.dataset.t,l=this.dataset.l,df=this.dataset.def; if(!df){ say(t,l); return; } stopSay(); ogStop(); sayP(t,l).then(function(){ sayP(df,vlang()); }); });   /* the original word, then its definition */
   $('aWlSay0').addEventListener('click',function(){ var W=wlWord(); if(W) say(W.w,vlang()); });
   /* Ken, 26 Nov: hold a word and a menu opens beside it (like Blue Letter Bible): Copy, Highlight, hear the Greek or Hebrew and see what it means and how many verses use it, the word study, translate and more, make it a MannaFish */
   var WM=null, WMEL=null;
