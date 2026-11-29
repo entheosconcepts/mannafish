@@ -14,6 +14,11 @@ const SITE = (site) => (process.env.MF_LINK_URL || site || process.env.URL || 'h
 const weekly = (freq) => freq === 'Weekly' || freq === 'Monthly';
 const refEs = (r) => { const m = String(r).match(/^(.*?)\s+(\d+:\d+.*)$/); return m ? (ES.books[m[1]] || m[1]) + ' ' + m[2] : r; };
 
+// the fish picture(s) for a text: the same pictures the email uses
+export function picsFor(m, { lang = 'en', site = null } = {}) {
+  const base = SITE(site), pic = (k) => lang === 'es' ? `${base}/w/img/es/${String(k).toLowerCase()}.jpg` : /^[DW]\d/i.test(k) ? `${base}/api/fish-img?k=${k}&w=800` : `${base}/w/img/${String(k).toLowerCase()}.png`;
+  return [m && m.key && pic(m.key), m && m.second && m.second.key && pic(m.second.key)].filter(Boolean);
+}
 // one devotional text  (m: todaysCatch for Daily, todaysManna for Weekly and Monthly)
 export function textFor(m, { lang = 'en', freq = 'Daily', site = null, welcome = false } = {}) {
   const es = lang === 'es', base = SITE(site), L = es ? '&lang=es' : '';
@@ -123,12 +128,12 @@ export async function sendDueTexts(now = new Date()) {
         continue;
       }
       if (rec.welcomeDue && !rest) {
-        await sendSms(rec.phone, textFor(welcomeFor(rec, now), { lang: rec.lang, freq: rec.freq, site: rec.site, welcome: true }));
+        { const wm = welcomeFor(rec, now); await sendSms(rec.phone, textFor(wm, { lang: rec.lang, freq: rec.freq, site: rec.site, welcome: true }), picsFor(wm, rec)); }
         rec = { ...rec, welcomeDue: false, lastSent: here.date }; await s.setJSON(key, rec); sent++; continue;
       }
       if (here.hour < SEND_HOUR || rec.lastSent === here.date || !dueToday(rec.freq, here)) { skipped++; continue; }
       const m = todayFor(rec, now); if (!m) { skipped++; continue; }
-      await sendSms(rec.phone, textFor(m, { lang: rec.lang, freq: rec.freq, site: rec.site }));
+      await sendSms(rec.phone, textFor(m, { lang: rec.lang, freq: rec.freq, site: rec.site }), picsFor(m, rec));
       await s.setJSON(key, { ...rec, lastSent: here.date }); sent++;
     } catch (e) { await fail(e, rec.smsOk ? 'daily' : 'ask'); }
   }

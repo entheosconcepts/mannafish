@@ -16,7 +16,7 @@ input,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid 
 (function(){var $=function(i){return document.getElementById(i)};var K='';try{K=localStorage.getItem('mf-admin-key')||''}catch(e){}if(K)$('k').value=K;
 function load(){var k=$('k').value.trim();if(!k)return;$('msg').textContent='…';fetch('/api/sms-status?k='+encodeURIComponent(k)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){try{localStorage.setItem('mf-admin-key',k)}catch(e){}
  $('msg').textContent='';$('out').hidden=false;var c=j.counts;['active','asked','waiting','stopped'].forEach(function(x){$(x).textContent=c[x]});
- $('state').innerHTML='<b>'+(j.off?'🔴 OFF (MF_SMS_OFF)':j.sending?'🟢 Sending is on':'⚪ Not sending yet (Twilio is not set up)')+'</b><small>Cap: '+(j.cap?j.cap+' people':'none')+' · Pilot list: '+(j.pilot?j.pilot+' numbers':'none')+' · Daily '+c.daily+', weekly '+c.weekly+'</small>';
+ $('state').innerHTML='<b>'+(j.off?'🔴 OFF (MF_SMS_OFF)':j.sending?'🟢 Sending is on'+(j.pictures?' · with the fish picture':' · text only'):'⚪ Not sending yet (Twilio is not set up)')+'</b><small>Cap: '+(j.cap?j.cap+' people':'none')+' · Pilot list: '+(j.pilot?j.pilot+' numbers':'none')+' · Daily '+c.daily+', weekly '+c.weekly+'</small>';
  $('cost').textContent='About $'+(j.estimateMonthUsd).toFixed(2)+' a month for the people texting now (plus the number).'}).catch(function(){$('msg').textContent='That key did not work.'})}
 $('go').addEventListener('click',load);if(K)load();})();
 </script></body></html>
