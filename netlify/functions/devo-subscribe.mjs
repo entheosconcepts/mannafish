@@ -23,9 +23,9 @@ export default async (req) => {
   let text = null;
   if (r.rec.by === 'Text') {
     if (r.rec.smsOk && !r.rec.unsub) text = 'on';
-    else if (hasSms() && smsAllowed(r.rec.phone) && (await smsRoom()) && !(r.rec.smsAsked && Date.now() - Date.parse(r.rec.smsAsked) < 10 * 60 * 1000)) {
-      try { await askConfirm(r.key, r.rec); text = 'asked'; } catch (e) { console.log('confirm text failed', e.code || '', String(e.message || e).slice(0, 200)); text = 'bad'; }
-    } else text = hasSms() && smsAllowed(r.rec.phone) && (await smsRoom()) ? 'asked' : 'later';
+    else if (hasSms() && smsAllowed(r.rec.phone) && (await smsRoom(r.rec.freq)) && !(r.rec.smsAsked && Date.now() - Date.parse(r.rec.smsAsked) < 10 * 60 * 1000)) {
+      try { await askConfirm(r.key, r.rec); text = 'asked'; } catch (e) { console.log('confirm text failed', e.code || '', String(e.message || e).slice(0, 200)); text = e && e.budget ? 'full' : 'bad'; }
+    } else text = hasSms() && smsAllowed(r.rec.phone) ? (r.rec.smsAsked || (await smsRoom(r.rec.freq)) ? 'asked' : 'full') : 'later';
   }
   return Response.json({ ok: true, welcomed, held, text, already: !r.isNew, was: r.was, freq: r.rec.freq });
 };

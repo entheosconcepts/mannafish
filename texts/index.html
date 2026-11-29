@@ -9,14 +9,16 @@ input,button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid 
 <div id="out" hidden>
  <div class="box"><div class="row"><div><span class="n" id="active">0</span><small>texting now (said YES)</small></div><div><span class="n" id="asked">0</span><small>asked, no YES yet</small></div><div><span class="n" id="waiting">0</span><small>waiting (not asked)</small></div><div><span class="n" id="stopped">0</span><small>stopped</small></div></div></div>
  <div class="box" id="state"></div>
+ <div class="box" id="bud" hidden></div>
  <div class="box"><b>About what it costs a month</b><p id="cost"></p><small>A rough guess: about 1.25 cents for each 160-letter text part (Twilio $0.0083 plus carrier fees of about $0.004). A daily person is about 56 parts a month, a weekly person about 5, plus the number's own monthly fee. Check Twilio's price page.</small></div>
- <div class="box"><b>To change things</b><small>In Netlify (Site settings, Environment variables): <code>MF_SMS_MAX</code> the most people to ask (like 100), <code>MF_SMS_OFF=1</code> stops every text at once, <code>MF_SMS_ONLY</code> a list of numbers (a pilot).</small></div>
+ <div class="box"><b>To change things</b><small>In Netlify (Site settings, Environment variables): <code>MF_SMS_BUDGET</code> the most to spend a month in dollars (like 30), <code>MF_SMS_MAX</code> the most people to ask (like 100), <code>MF_SMS_OFF=1</code> stops every text at once, <code>MF_SMS_ONLY</code> a list of numbers (a pilot).</small></div>
 </div></main>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};var K='';try{K=localStorage.getItem('mf-admin-key')||''}catch(e){}if(K)$('k').value=K;
 function load(){var k=$('k').value.trim();if(!k)return;$('msg').textContent='…';fetch('/api/sms-status?k='+encodeURIComponent(k)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){try{localStorage.setItem('mf-admin-key',k)}catch(e){}
  $('msg').textContent='';$('out').hidden=false;var c=j.counts;['active','asked','waiting','stopped'].forEach(function(x){$(x).textContent=c[x]});
  $('state').innerHTML='<b>'+(j.off?'🔴 OFF (MF_SMS_OFF)':j.sending?'🟢 Sending is on'+(j.pictures?' · with the fish picture':' · text only'):'⚪ Not sending yet (Twilio is not set up)')+'</b><small>Cap: '+(j.cap?j.cap+' people':'none')+' · Pilot list: '+(j.pilot?j.pilot+' numbers':'none')+' · Daily '+c.daily+', weekly '+c.weekly+'</small>';
+ if(j.budget){var b=j.budget;$('bud').hidden=false;$('bud').innerHTML='<b>Monthly budget: $'+b.budgetUsd.toFixed(2)+'</b><small>The number costs $'+b.numberUsd.toFixed(2)+'. People texting or asked now are counted at about $'+b.committedUsd.toFixed(2)+' a month. Actually spent so far this month: about $'+b.spentThisMonthUsd.toFixed(2)+'. Room left: $'+b.roomLeftUsd.toFixed(2)+' = about '+b.moreDaily+' more daily people or '+b.moreWeekly+' more weekly people. The most the whole budget holds: about '+b.fullDailyPeople+' daily people, or '+b.fullWeeklyPeople+' weekly people (about $'+b.perDailyUsd.toFixed(2)+' and $'+b.perWeeklyUsd.toFixed(2)+' each a month). When it is full, new text sign-ups are told to use the email devotional, and no text goes out once the month spends the budget.</small>'}
  $('cost').textContent='About $'+(j.estimateMonthUsd).toFixed(2)+' a month for the people texting now (plus the number).'}).catch(function(){$('msg').textContent='That key did not work.'})}
 $('go').addEventListener('click',load);if(K)load();})();
 </script></body></html>
