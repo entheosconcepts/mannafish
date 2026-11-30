@@ -4,6 +4,7 @@ Updated 9 Nov 2026. Claude updates this at the end of every job, without being a
 Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live site manna-fish.com is the old decal shop page on `main` until Ken says "push it live".
 
 ## Just finished (30 Nov)
+- STEP Bible links keep you in MannaFish (Ken, 30 Nov, screenshot of stepbible.org: "no option to go back to where you were"): links to STEP Bible, Blue Letter Bible and OpenBible (word study, Strong's, cross references) now open in a full-screen window inside MannaFish with "‹ Back to MannaFish" and "Open the site ↗"; the phone's back gesture also closes it, and the page stays where it was. New `fish-lang/outlink.js`, loaded on Today, Bible and /fish/. NOT checked: whether stepbible.org lets itself be shown inside another site (this session cannot reach it); if it shows blank, the note under the bar says to tap Open the site. Tested with a stand-in page.
 - Switch Narrator (Ken, 30 Nov, screenshot of another app's player: "I like the Switch Narrator icon / words"): the narrator button in the Today player's top bar is now a pill with the speaking-person icon and the words "Switch Narrator" (in all 11 languages; the old one showed the voice name and a ▾). On phones the Listen / Read icons hide so the bar still fits. `label:true` in `MFvoice.attach` (`fish-lang/voicepick.js`). NOT in the Bible reader: its top bar has no room (it pushed the page sideways); it keeps the small icon there. Tested on stubbed pages at 360, 390 and 1200 px wide.
 
 ## Earlier (9 Nov)
