@@ -24,6 +24,8 @@
     hi:'यहोवा मेरा चरवाहा है, मुझे कुछ घटी न होगी।',el:'Ο Κύριος με ποιμαίνει· δεν θα μου λείψει τίποτα.',de:'Der Herr ist mein Hirte; mir wird nichts mangeln.',ko:'여호와는 나의 목자시니 내게 부족함이 없으리로다',
     he:'יהוה רעי לא אחסר.',ar:'الرب راعيّ فلا يعوزني شيء.',ru:"Господь — Пастырь мой; я ни в чем не буду нуждаться."};
   var NARW={en:'Narrator',es:'Narrador',tl:'Tagapagsalaysay',zh:'旁白',hi:'वाचक',el:'Αφηγητής',de:'Sprecher',ko:'내레이터',he:'מקריא',ar:'الراوي',ru:'Диктор'}, CHG={en:'tap to change',es:'toca para cambiar'};
+  /* Ken, 30 Nov (screenshot of another app's player): "I like the Switch Narrator icon / words". label:true writes these words beside the icon */
+  var SWN={en:'Switch Narrator',es:'Cambiar narrador',tl:'Palitan ang tagapagsalaysay',zh:'切换旁白',hi:'वाचक बदलें',el:'Αλλαγή αφηγητή',de:'Sprecher wechseln',ko:'내레이터 변경',he:'החלפת מקריא',ar:'تغيير الراوي',ru:'Сменить диктора'};
   // a small person speaking (head, shoulders, sound waves): the narrator button
   var ICON='<svg class="vpi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3.3"/><path d="M3 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2"/><path d="M17.3 6a4.2 4.2 0 0 1 0 5"/><path d="M20 3.8a7.6 7.6 0 0 1 0 9.4"/></svg>';
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
@@ -60,7 +62,7 @@
   var css=false, open=null, nodev=false;
   function style(){ if(css) return; css=true; var s=document.createElement('style');
     s.textContent='.vpc{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;margin-left:4px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,226,140,.5);background:rgba(255,226,140,.10);color:#f4e6b0;font:700 .95rem/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle}'
-      +'.vpc .vpi{flex:none}.vpc .vpa{font-size:.8em;opacity:.8;margin-left:3px}.vpc .vpnm{margin-left:5px;font-weight:700}.vpwrap{display:inline-flex;align-items:center}.vpc:focus-visible,.vpw button:focus-visible{outline:3px solid #6c9cf0;outline-offset:2px}'
+      +'.vpc .vpi{flex:none}.vpc .vpa{font-size:.8em;opacity:.8;margin-left:3px}.vpc .vpnm{margin-left:5px;font-weight:700}.vpc .vplb{margin-left:7px;font-weight:600;white-space:nowrap}.vpc.vplab{padding:0 14px 0 11px}.vpwrap{display:inline-flex;align-items:center}.vpc:focus-visible,.vpw button:focus-visible{outline:3px solid #6c9cf0;outline-offset:2px}'
       +'.vpw{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}'
       +'.vpw .vpin{width:min(440px,100%);max-height:min(80dvh,620px);overflow:auto;background:#121a24;color:#eef3f8;border:1px solid #2b3a4d;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.4)}'
       +'@media(min-width:640px){.vpw{align-items:center}.vpw .vpin{border-radius:20px}}'
@@ -111,10 +113,10 @@
     var f=w.querySelector('.vpr[aria-checked=true] .vpk')||w.querySelector('.vpk')||w.querySelector('.vpx'); if(f) f.focus(); }
   // a ▾ right after the play button
   function attach(btn,opts){ if(!btn||btn._vp) return; btn._vp=1; opts=opts||{}; style();
-    var c=document.createElement('button'); c.type='button'; c.className='vpc'+(opts.cls?' '+opts.cls:''); c.setAttribute('aria-haspopup','dialog');
+    var c=document.createElement('button'); c.type='button'; c.className='vpc'+(opts.label?' vplab':'')+(opts.cls?' '+opts.cls:''); c.setAttribute('aria-haspopup','dialog');
     // the narrator button: a person speaking and a ▾; hovering says "Narrator: Sage (tap to change)"; name:true also writes the name beside it
     function nm(){ var v=get(), o=NAT.filter(function(x){ return x[0]===v; })[0], name=o?o[1]:'Thunder', u=uiLang(), w=NARW[u]||NARW.en, tip=w+': '+name+' ('+(CHG[u]||CHG.en)+')';
-      c.innerHTML=ICON+(opts.name?'<span class="vpnm">'+esc(name)+'</span>':'')+'<span class="vpa" aria-hidden="true">▾</span>'; c.title=tip; c.setAttribute('aria-label',tip); }
+      c.innerHTML=opts.label?ICON+'<span class="vplb">'+esc(SWN[u]||SWN.en)+'</span>':ICON+(opts.name?'<span class="vpnm">'+esc(name)+'</span>':'')+'<span class="vpa" aria-hidden="true">▾</span>'; c.title=tip; c.setAttribute('aria-label',tip); }
     function lab(){ nm(); } lab();
     window.addEventListener('mfvoice',nm);
     c.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); lab(); menu(opts,c); });

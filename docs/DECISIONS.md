@@ -611,6 +611,7 @@ docs/LAUNCH.md. Ken's full words are in the transcript at `/root/.claude/project
 - 13 Nov (tools on the WEB column) · Ken (screenshot, KJV and WEB side by side): "if I tap on the words highlighted on the web version it does not open to tools, it just underlines the verse". Cause: another column only showed the colour bar. `bible/index.html`: `colTool`/`colCtx`, `#colTools`, `#colNoteBox`; the bar shows the verse name and version, and rows of Copy, Define, Note, Save, Pray, Explain, Share.
 - 13 Nov (columns scroll independently) · Ken (screenshot: KJV Revelation 1 and WEB Revelation 20 side by side): "Each row needs to be scrollable independently". `bible/index.html` `draw()`: when a column's chapter differs from the first (`indep`), the columns render as `.pcols` > `.pcol` scroll panes (`colCell` is the shared cell builder); otherwise the old aligned rows.
 ---
+- 30 Nov (Switch Narrator words) · Ken, with a screenshot of another app's audio player: "I like the 'switch Narrator' icon / words". `fish-lang/voicepick.js`: new `label:true` option writes "Switch Narrator" (11 languages, `SWN`) beside the speaking-person icon; used on the Today player bar (`#pt .ptmode`, `index.html`), which hides the Listen/Read icons under 430 px to fit. Bible reader left as the small icon (no room). Commit: see git log.
 
 ## E. GOTCHAS AND FIXES
 

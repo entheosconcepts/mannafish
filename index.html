@@ -1161,7 +1161,7 @@ body.mftabbed .bkfab{bottom:calc(92px + env(safe-area-inset-bottom));right:12px;
 .ptpill select option{color:#111}.ptpill[hidden]{display:none}
 /* Ken, 27 Oct: the MannaFish logo itself at the top of the devotional (not the word written out), the buttons below it */
 .ptlogo{text-align:center;font-size:2.1rem;line-height:1;padding:max(14px,env(safe-area-inset-top)) 16px 4px;white-space:nowrap}
-@media(max-width:430px){#ptHomeLab{display:none}#ptX.pthome{padding:0 13px}.ptbar{gap:6px;padding-left:12px;padding-right:12px}.ptmode .ptc{padding:0 10px 0 8px}}
+@media(max-width:430px){.ptbar .vpc.vplab{padding:0 10px 0 8px;font-size:.84rem;margin-left:2px}.ptbar .vpc .vplb{margin-left:5px}.ptmode .pmi{display:none!important}.ptmode .ptc{padding:0 11px}#ptHomeLab{display:none}#ptX.pthome{padding:0 13px}.ptbar{gap:6px;padding-left:12px;padding-right:12px}.ptmode .ptc{padding:0 10px 0 8px}}
 @media(max-width:360px){.ptbar{gap:4px;padding-left:8px;padding-right:8px}.ptmode .ptc{padding:0 8px 0 6px}.ptbar .vpc{padding:0 9px}}
 .ptbar .vpc{flex:none;height:40px;margin-left:-4px;padding:0 12px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 .86rem 'Archivo',sans-serif}
 .ptc{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
@@ -4588,7 +4588,7 @@ window.MF=(function(){
   window.MFvpHook=function(){ if(!window.MFvoice) return; var dl=document.getElementById('dgListen'), vb=document.querySelector('#spkMain .spk[data-part="verse"]');
     MFvoice.attach(dl,{lang:function(){ return MF.lang; }});
     // the devotional's own bar: the voice it reads in, by name, beside Listen and Read (Ken, 27 Oct)
-    var pm=document.querySelector('#pt .ptmode'); if(pm) MFvoice.attach(pm,{name:true,lang:function(){ return MF.lang; },onPick:function(){ setTimeout(function(){ if(window.MFptRevoice) MFptRevoice(); },60); return true; }});
+    var pm=document.querySelector('#pt .ptmode'); if(pm) MFvoice.attach(pm,{label:true,lang:function(){ return MF.lang; },onPick:function(){ setTimeout(function(){ if(window.MFptRevoice) MFptRevoice(); },60); return true; }});
     if(vb) MFvoice.attach(vb,{wrap:true,lang:function(){ var s=document.querySelector('#spkLang select'); return (s&&s.value)||MF.lang; }});
     // the Listen button of the reader and the bottom player: the narrator button beside them too (Ken, 6 Nov)
     var lb=document.getElementById('listenBtn'); if(lb) MFvoice.attach(lb,{wrap:true,lang:function(){ return MF.lang; }});
