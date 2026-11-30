@@ -259,6 +259,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
    word or a whole sentence ... As it is, it will only allow the entire verse to be selected") */
 @media (hover:none){.txt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 .pen .txt{touch-action:pan-y}
+html{touch-action:manipulation}.chv,.pn button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .txt .w.dg{background:var(--dgc,#f5d76e);color:#14181c}
 .tip{color:var(--dim);font-size:.8rem;text-align:center;margin:8px 0 0}
 /* Ken, 2 Nov: in the window for a tapped highlight or word: take highlights off, and see and hear the word in another language */
@@ -818,8 +819,11 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     toast(on?(o>0?'🐟 A fish is waiting for you · Plans → My pace':'✓ '+n+' of 1,189 chapters'):'Marked as not read'); });
   // Ken, 2 Nov: arrows beside the chapter's name for the previous and next chapter; the name opens the picker
   $('prevT').addEventListener('click',function(){ $('prev').click(); }); $('nextT').addEventListener('click',function(){ $('next').click(); });
-  $('prev').addEventListener('click',function(){ var t=this.dataset.to.split(',').map(Number); if(t.length===2) go(t[0],t[1]); });
-  $('next').addEventListener('click',function(){ var t=this.dataset.to.split(',').map(Number); if(t.length===2) go(t[0],t[1]); });
+  /* Ken, 30 Nov (Romans 7 on his phone): tapping the arrow at the top "turns the page too quickly, like a double tap, and it zoomed in".
+     A second tap within 0.7 s of a turn is ignored, so two quick taps move one chapter, not two; double-tap zoom is off (touch-action, below) */
+  var TURNED=0; function turn(el){ var now=Date.now(); if(now-TURNED<700) return; var t=el.dataset.to.split(',').map(Number); if(t.length===2){ TURNED=now; go(t[0],t[1]); } }
+  $('prev').addEventListener('click',function(){ turn(this); });
+  $('next').addEventListener('click',function(){ turn(this); });
   document.addEventListener('keydown',function(e){ if(e.target.closest&&e.target.closest('input,select,textarea')) return; if(e.key==='ArrowLeft') $('prev').click(); if(e.key==='ArrowRight') $('next').click(); if(e.key==='Escape'){ closeAct(); closePick(); closeWc(); closeMenu(); closeStuff(); } });
   (function(){ var x0=null,y0=0; $('main').addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
     $('main').addEventListener('touchend',function(e){ if(x0==null) return; var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(PEN||Date.now()-TDRAG<700) return;
