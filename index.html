@@ -31,7 +31,7 @@
   var sub=localStorage.getItem('mf-sub')==='1', stay=/[?&](today|devotional|nored|year|embed|flip|do)=/.test(q);
   if(stay||!(devo||(sub&&!h))) return;
   var P=function(k){ var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(q); return m?m[1]:''; };
-  location.replace('/bible/?fish='+(P('fish')||P('w')||'today')+(P('lang')?'&lang='+P('lang'):'')); }catch(e){} })();
+  location.replace('/bible/?fish='+(P('fish')||P('w')||'today')+(P('lang')?'&lang='+P('lang'):'')+(devo?'&open=1':'')); }catch(e){} })();   /* Ken, 1 Dec: from the devotional (email, text, notification) the fish shows open */
 </script>
 <meta property="og:title" content="MannaFish — a free word study devotional">
 <meta property="og:description" content="A free word study devotional. Give a MannaFish, feed him a meal. Teach a man 2 Fish, feed him for life.">
