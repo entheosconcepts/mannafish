@@ -9,6 +9,7 @@
 // No password on purpose while nobody uses the site (same as /api/fish-flags); only the site's own pages may write.
 // Notes are only notes: nothing changes on a fish until the edit sheet is used (which needs the admin password).
 import { getStore } from '@netlify/blobs';
+import { limited, adminOk } from './lib/limit.mjs';
 
 const okOrigin = (o) => !o || /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o);
 const bad = (msg, status) => Response.json({ error: msg }, { status });
@@ -16,7 +17,7 @@ const ID = /^[A-Za-z0-9_-]{2,20}(\.[a-z]{2})?$/;
 const KINDS = ['spelling', 'placement', 'meaning', 'verse', 'other'];
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 
-export default async (req) => {
+export default async (req, context) => {
   if (!okOrigin(req.headers.get('origin'))) return bad('Not allowed', 403);
   const s = getStore({ name: 'mannafish-notes', consistency: 'strong' });
   const cur = (await s.get('all', { type: 'json' })) || { notes: {}, at: '' };
@@ -28,6 +29,8 @@ export default async (req) => {
   }
   if (req.method !== 'POST') return bad('GET or POST', 405);
   let b; try { b = await req.json(); } catch (e) { return bad('Bad request', 400); }
+  if (b && b.n != null && b.remove === true && !adminOk(req)) return bad('Only the admin can remove a note', 401);   // security check, 1 Dec
+  if (await limited(context && context.ip, 'note', 30)) return bad('Please wait a little', 429);
   const id = b && b.id;
   if (typeof id !== 'string' || !ID.test(id)) return bad('Which fish?', 400);
   const list = notes[id] || [];

@@ -1,4 +1,7 @@
 # Never let a phone hold on to an old copy. (Keeping the test site out of Google is done by netlify/edge-functions/noindex.js,
 # only on netlify.app addresses, so manna-fish.com can be found.)
+# Security check, 1 Dec: stop browsers guessing file types, and send other sites only the web address, not the whole link.
 /*
   Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

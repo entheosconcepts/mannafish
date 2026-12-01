@@ -6,6 +6,7 @@
 //   POST /api/fish-flags {clear: 'edit'|'remove'|'all'} -> clears one kind of mark, or all
 // Only the site's own pages may write. NOTE: there is no password on purpose while nobody uses the site; add MF_ADMIN_KEY before "push it live".
 import { getStore } from '@netlify/blobs';
+import { adminOk } from './lib/limit.mjs';
 
 const okOrigin = (o) => !o || /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o);
 const bad = (msg, status) => Response.json({ error: msg }, { status });
@@ -17,6 +18,7 @@ export default async (req) => {
   const cur = (await s.get('all', { type: 'json' })) || { flags: {}, at: '' };
   if (req.method === 'GET') return Response.json(cur, { headers: { 'cache-control': 'no-store' } });
   if (req.method !== 'POST') return bad('GET or POST', 405);
+  if (!adminOk(req)) return bad('Admin password needed', 401);   // security check, 1 Dec (was open on purpose while nobody used the site)
   let b; try { b = await req.json(); } catch (e) { return bad('Bad request', 400); }
   const flags = cur.flags || {};
   if (b && b.clear) {
