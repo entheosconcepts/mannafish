@@ -11,7 +11,7 @@ Done by reading the code and running the new limits in a test harness. Not a pen
 - No keys or tokens in the code or git history. Texts from Twilio are signature-checked. Translation, explain, picture, share and favourite already had limits. Admin save/orders need the admin password. Prayers and stories wait for approval; the Hubs page and the admin pages escape user text. Supabase tables use "own rows only" policies in `tools/supabase/accounts.sql` (not checked that they were applied on the live database).
 
 ## Still open
-1. Anyone can sign any email address up for the devotional (no confirm step), and a sign-up re-activates an address that unsubscribed. Recommend a confirm-your-email step (needs Ken's OK; Brevo sender reputation is at stake).
+1. DONE 1 Dec (commit below): confirm-your-email. A new, returning or changed email sign-up waits until the person taps the link sent to that inbox (`/api/devo-confirm`); the welcome email goes out only then; the daily send skips unconfirmed sign-ups; people already on the list stay confirmed; the same inbox is mailed at most once every 10 minutes. Text sign-ups already confirm by a text reply. Tested in a harness only, not with real email.
 2. Origin checks only stop other websites, not scripts: they are not a lock. The limits above are the lock.
 3. No Content-Security-Policy yet (risk of breaking pages; add after live testing).
 4. Ken's part: two-step sign-in on Netlify, GitHub, Supabase, Brevo, Twilio, OpenAI; monthly spend caps in OpenAI and Twilio; long private `MF_ADMIN_KEY`; check the Supabase policies are applied.
