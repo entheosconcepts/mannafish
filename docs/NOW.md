@@ -3,6 +3,9 @@
 Updated 9 Nov 2026. Claude updates this at the end of every job, without being asked. The long history is in `docs/DECISIONS.md` (open it only when a detail is missing).
 Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live site manna-fish.com is the old decal shop page on `main` until Ken says "push it live".
 
+## Remind Ken to test (Ken has long COVID and forgets; Claude keeps this list and asks him, one item at a time, whenever he asks for something new)
+Claude tests in a browser here and says what it did not or could not test. Only Ken's phone, the live site and Netlify can say it really works. Ken has NOT confirmed these on his phone yet (1 Dec): Go Fish redo; word hold menu; premium Card tile; texting pilot settings (Netlify + Twilio webhook); Today's catch fix; corner arrow and zoom; fish-link minimized card; chapter arrows (30 Nov); Switch Narrator pill; STEP Bible in-app window; Bible 3-dot menu (Recent, Highlights, Notes). Scripture Art Studio is an uncommitted artifact prototype. When Ken says "it works", remove the item here.
+
 ## Just finished (30 Nov)
 - Chapter arrows too quick / zoom (Ken, 30 Nov, Romans 7 on his phone): two quick taps on ‹ › (top or bottom) now turn one chapter, not two (taps within 0.7 s of a turn are ignored), and double-tap zoom is off on the Bible page (`touch-action:manipulation`; pinch zoom still works). `bible/index.html` `turn()`. Tested in a phone emulator, not on Ken's phone.
 - Bible ••• menu: Recent passages, My highlights, My notes (Ken, 30 Nov: "Under 3 dots add recent passages, highlights and notes"): right under Bible / Today's MannaFish. Recent chapters are chips (tap to go back); Highlights and Notes show their count and open My stuff on that tab. `mine()` in `bible/index.html` (site menu `siteMenuUI`). Tested on a phone-sized page. Not added to the Today page's ••• menu.
