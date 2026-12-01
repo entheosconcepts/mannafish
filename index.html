@@ -735,6 +735,22 @@ html.card{overflow:hidden}html.card body{overflow:hidden}
 .dnav{position:absolute;right:20px;bottom:18px;z-index:6;display:flex;align-items:center;gap:8px;font:600 .72rem 'Archivo',sans-serif;color:var(--foam-dim,#9fb2b6)}
 .dnav[hidden]{display:none}
 .dturn{position:absolute;left:20px;bottom:18px;z-index:6;height:30px;border-radius:999px;border:1px solid rgba(196,210,214,.3);background:#000;color:#eaf0f0;font:700 .9rem 'Archivo',sans-serif;padding:0 10px;cursor:pointer;opacity:.8}
+.dbig{position:absolute;top:8px;right:8px;z-index:6;height:24px;min-width:34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:#000;color:#fff;font:900 .8rem/1 Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+/* Ken, 1 Dec: an arrow at the top right of the back makes Greek, Hebrew and the verses bigger, centred, in ONE column (for phones); the card scrolls */
+.dcard.dall.big{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:44px clamp(14px,5cqw,30px) 28px;text-align:center}
+.dcard.dall.big .wsub{display:block !important}
+.dcard.dall.big .langs{grid-template-columns:1fr !important;gap:14px 0 !important}.dcard.dall.big .langs .div{display:none}
+.dcard.dall.big .lang .top{flex-direction:column;align-items:center;gap:4px !important}
+.dcard.dall.big .lang .lab{font-size:.8rem !important;letter-spacing:.14em !important;width:auto}
+.dcard.dall.big .lang .w{font-size:clamp(2.2rem,11cqw,3.4rem) !important;line-height:1.15 !important}
+.dcard.dall.big .lang .snd{display:block !important;font-size:1.05rem !important}
+.dcard.dall.big .lang .mean{font-size:1.2rem !important;line-height:1.35 !important;display:block !important;-webkit-line-clamp:unset !important;overflow:visible !important;margin-top:6px !important}
+.dcard.dall.big .conc{display:inline-block !important;font-size:.8rem !important;margin-top:8px !important}
+.dcard.dall.big .trace{display:block !important;font-size:.8rem !important;letter-spacing:.1em !important;margin:4px 0 8px !important}
+.dcard.dall.big .refs.r9{grid-template-columns:1fr !important;gap:14px 0 !important;margin-top:8px !important}
+.dcard.dall.big .ref{text-align:center}
+.dcard.dall.big .ref .r{font-size:1.25rem !important}.dcard.dall.big .ref .s{display:block !important;font-size:1rem !important;line-height:1.35 !important;white-space:normal !important;-webkit-line-clamp:unset !important;overflow:visible !important}
+.dcard.dall.big .hr{margin:14px 0 !important}
 .dturn:hover{opacity:1}.dturn{display:inline-flex;align-items:center;gap:7px;font:900 .95rem/1 Archivo,sans-serif;letter-spacing:.08em;min-width:44px;height:36px;padding:0 13px 0 11px;color:#fff;opacity:1;border:1.5px solid rgba(255,255,255,.6)}.dturn span{pointer-events:none}   /* Ken, 12 Nov: a tad bigger and bold so it can be seen on a phone */
 .ftmid{display:inline-flex;gap:8px;pointer-events:none}
 .fishtog .stb{pointer-events:auto;width:30px;height:30px;padding:0;font-size:.85rem}
@@ -2561,6 +2577,7 @@ window.MF=(function(){
     var fh=(fb?fb.offsetHeight:w/2)+44, front=st.classList.contains('on')?Math.max(w*10/16+(innerWidth<=640?(innerWidth<380?62:34):0),fh):fh;   /* a phone: room for Greek and Hebrew side by side */
     // a phone gets more room for a verse or a Strong's card opened on the fish (Ken, 11 Oct)
     if(st.classList.contains('on')&&reader.classList.contains('stacked')&&reader.classList.contains('open')&&innerWidth<=640) front=Math.max(front,Math.round(innerHeight*0.62));
+    if(BIGBK&&st.classList.contains('on')) front=Math.max(front,Math.round(innerHeight*0.78));   /* Ken, 1 Dec: the bigger view gets a taller card */
     st.style.height=front+'px'; if(st.classList.contains('on')){ buildDeck(st.querySelector('.face.back')); clearTimeout(sizeStage.t); sizeStage.t=setTimeout(function(){ if(st.classList.contains('on')) buildDeck(st.querySelector('.face.back')); },500); }   /* again once the card has grown to its height */
     if(reader.classList.contains('lexbig') && reader.classList.contains('stacked')) st.style.height='auto'; }
   window.addEventListener('resize',sizeStage);
@@ -2571,6 +2588,7 @@ window.MF=(function(){
   function deckCardH(w){ return window.matchMedia('(max-width:640px)').matches ? Math.round((w-2)/2+92) :   /* Ken, 16 Oct: room for the Greek and Hebrew side by side on a phone */
     Math.round(Math.max(w*0.625, w*0.46+60)); }
   function noIds(e){ e.removeAttribute('id'); [].forEach.call(e.querySelectorAll('[id]'),function(x){ x.removeAttribute('id'); }); return e; }
+  var BIGBK=false;
   function buildDeck(face){ if(!face) return; var src=face.querySelector('.bsrc'), deck=face.querySelector('.deck'); if(!src||!deck) return;
     face.classList.add('decked'); if(!deck.clientHeight||!deck.clientWidth) return;
     var keep=+(deck.dataset.at||0), cards=[]; deck.innerHTML='';
@@ -2580,10 +2598,11 @@ window.MF=(function(){
     // Ken, 31 Oct: "just do 3 columns and 3 rows instead when the flip side happens to keep it simple, with Greek and Hebrew up top, then the
     // word study on the bottom, no need for several flips": one card, nine verses. If it is tight, the type gets smaller (Ken, 31 Oct: keep
     // the short quote under each verse); only if it still will not fit do the quotes go, so it is always one card.
-    var c1=card('dstudy dall'); ['.wtitle','.wsub'].forEach(function(q){ var e=cl(q); if(e) c1.appendChild(e); }); c1.appendChild(cl('.hr'));
+    var c1=card('dstudy dall'+(BIGBK?' big':'')); ['.wtitle','.wsub'].forEach(function(q){ var e=cl(q); if(e) c1.appendChild(e); }); c1.appendChild(cl('.hr'));
     c1.appendChild(cl('.langs')); c1.appendChild(cl('.hr')); c1.appendChild(cl('.trace'));
     var g=document.createElement('div'); g.className='refs r9'; [].slice.call(src.querySelectorAll('.refs .ref'),0,9).forEach(function(r){ g.appendChild(noIds(r.cloneNode(true))); }); c1.appendChild(g);
-    ['tight','tighter','tightest','nosnip'].forEach(function(t){ if(over(c1)) c1.classList.add(t); });
+    if(!BIGBK) ['tight','tighter','tightest','nosnip'].forEach(function(t){ if(over(c1)) c1.classList.add(t); });
+    var bb=document.createElement('button'); bb.type='button'; bb.className='dbig'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Bigger: one column'); bb.title=bb.getAttribute('aria-label'); bb.textContent=BIGBK?'\u2199':'\u2197'; bb.addEventListener('click',function(e){ e.stopPropagation(); BIGBK=!BIGBK; sizeStage(); buildDeck(face); }); deck.appendChild(bb);   /* Ken, 1 Dec */
     // Ken, 16 Oct: on card 3 or 4 there was no sign of the way back -- a small button, bottom left, turns the fish over
     var tb=document.createElement('button'); tb.type='button'; tb.className='dturn'; tb.setAttribute('aria-label','Turn the fish over'); tb.title='Turn the fish over'; tb.innerHTML='<svg viewBox="0 0 24 20" width="20" height="17" aria-hidden="true"><path d="M10 1 1 10l9 9v-5.5h13v-7H10z" fill="currentColor"/></svg><span>FLIP</span>'; /* Ken, 12 Nov: "maybe even FLIP, with a short fat arrow" */ deck.appendChild(tb);
     var nav=document.createElement('div'); nav.className='dnav'; nav.innerHTML='<button type="button" class="dprev" aria-label="Previous card">‹</button><span class="dpos"></span><button type="button" class="dnext" aria-label="Next card">›</button>';

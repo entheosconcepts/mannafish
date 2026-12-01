@@ -9,6 +9,8 @@ Claude tests in a browser here and says what it did not or could not test. Only 
 ## Just finished (1 Dec)
 - Devotional links show the fish open (Ken, 1 Dec): a link from the daily email, text or notification opens the Bible with the fish open, not minimized. Shared fish links stay minimized. Ken to try on his phone.
 
+- Bigger back of the fish (Ken, 1 Dec): an arrow at the top right of the back (opposite FLIP) makes Greek, Hebrew and the verses big, centred, one column, scrolling. Ken to try on his phone.
+
 ## Earlier (30 Nov)
 - Chapter arrows too quick / zoom (Ken, 30 Nov, Romans 7 on his phone): two quick taps on ‹ › (top or bottom) now turn one chapter, not two (taps within 0.7 s of a turn are ignored), and double-tap zoom is off on the Bible page (`touch-action:manipulation`; pinch zoom still works). `bible/index.html` `turn()`. Tested in a phone emulator, not on Ken's phone.
 - Bible ••• menu: Recent passages, My highlights, My notes (Ken, 30 Nov: "Under 3 dots add recent passages, highlights and notes"): right under Bible / Today's MannaFish. Recent chapters are chips (tap to go back); Highlights and Notes show their count and open My stuff on that tab. `mine()` in `bible/index.html` (site menu `siteMenuUI`). Tested on a phone-sized page. Not added to the Today page's ••• menu.
