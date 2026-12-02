@@ -11,7 +11,7 @@ Claude tests in a browser here and says what it did not or could not test. Only 
 
 - Bigger back of the fish (Ken, 1 Dec): an arrow at the top right of the back (opposite FLIP) makes Greek, Hebrew and the verses big, centred, one column, scrolling. Ken to try on his phone.
 
-- Security check (Ken, 1 Dec): limits on sign-ups, voice, forms and notes; admin password on review marks; see `docs/SECURITY.md`. Confirm-your-email step on the daily-email sign-up is built (try it with a real address). Waiting on Ken: two-step sign-in and spending caps on his accounts.
+- Security check (Ken, 1 Dec): limits on sign-ups, voice, forms and notes; admin password on review marks; see `docs/SECURITY.md`. Confirm-your-email step on the daily-email sign-up is built and Ken tried it with a real address: it works (2 Dec). Waiting on Ken: two-step sign-in and spending caps on his accounts.
 
 ## Earlier (30 Nov)
 - Chapter arrows too quick / zoom (Ken, 30 Nov, Romans 7 on his phone): two quick taps on ‹ › (top or bottom) now turn one chapter, not two (taps within 0.7 s of a turn are ignored), and double-tap zoom is off on the Bible page (`touch-action:manipulation`; pinch zoom still works). `bible/index.html` `turn()`. Tested in a phone emulator, not on Ken's phone.

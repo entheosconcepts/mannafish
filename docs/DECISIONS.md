@@ -920,3 +920,5 @@ Names only. Never write the values. All are Netlify environment variables. A key
 - 1 Dec, Ken: "do the security check" (before opening manna-fish.com). Read the code, scanned for secrets (none), added per-visitor limits (sign-up, new voice clips, forms, notes), the admin password on fish-flags and note removal, and two safe headers. Full list and what is still open: `docs/SECURITY.md`. Variable name added to F: `MF_WELCOME_PER_DAY`. Tested with a test harness; not on the live site.
 
 - 1 Dec, Ken: "add the confirm step". Email sign-ups to the daily devotional now need a tap on the link in a confirmation email: `subscribe()` in `netlify/functions/lib/devo.mjs` marks new or returning sign-ups `confirmed:false` (changes wait in `pend`), `devo-subscribe.mjs` sends the confirmation, new `devo-confirm.mjs` activates and sends the welcome, `sendDue` skips unconfirmed; the gate lets `/api/devo-confirm` through; the sign-up forms (home, prelaunch) tell the person to check their email. Old sign-ups are treated as confirmed. Not tried with real email.
+
+- 2 Dec, Ken: tried the confirm-your-email sign-up with a real address on the test site: it works.
