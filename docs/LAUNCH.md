@@ -21,6 +21,12 @@ Ken, 25 Oct: launch the free devotional first (digital only), decals "coming soo
 - Before sharing: on the **manna-fish.com** Netlify site check `MF_PREVIEW_KEY` is set, `MF_LAUNCHED` is not set, `MF_SEND_OFF` = `1`, and the keys in step 3 above. In Supabase (Authentication, URL configuration) add `https://manna-fish.com` and `https://manna-fish.com/**` to the redirect URLs, or the confirmation email in an account sign-up will send people to the wrong place.
 - Testers can use everything, including `/sponsor/`; admin pages still ask for the admin password.
 
+## Switching over: copy the lists, then point the test address at manna-fish.com (built 2 Dec; both are OFF until Ken acts)
+1. **Same admin password on both sites.** `MF_ADMIN_KEY` must have the same value on the test site and on manna-fish.com (Netlify, Environment variables).
+2. **Copy the lists** (Claude runs it when Ken says "copy the lists", after "push it live" so the new site has the code): `POST https://manna-fish.com/api/migrate` with `{from:"https://yadamannafishtest.netlify.app", apply:false}` is a dry run (counts per store), then `apply:true` writes what is missing. Nothing on manna-fish.com is overwritten; a person who unsubscribed on the test site stays unsubscribed. Phone push sign-ups are not copied (tied to the old address).
+3. **Open the public:** on manna-fish.com set `MF_LAUNCHED`=1 and remove `MF_SEND_OFF`; on the test site set `MF_SEND_OFF`=1.
+4. **Point the test address at manna-fish.com:** on the TEST site only, set `MF_REDIRECT_TO`=`https://manna-fish.com` (and keep `MF_PREVIEW_KEY` set there). Everyone is then sent to the same page on manna-fish.com (printed QR codes included; `/api/*` stays open). Ken opens `https://yadamannafishtest.netlify.app/?dev=<MF_PREVIEW_KEY>` once on each phone to keep using the test site. Remove `MF_REDIRECT_TO` to switch it off. Do step 4 only after step 3, or visitors land on "Coming soon".
+
 ## Claude's part, on "push it live"
 
 1. Bring the test-site branch into `main`, so manna-fish.com gets everything.
