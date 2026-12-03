@@ -15,6 +15,8 @@ Claude tests in a browser here and says what it did not or could not test. Only 
 
 - Ready for the switch (Ken, 2 Dec): the list copy (`/api/migrate`) and the test-address redirect (`MF_REDIRECT_TO`) are built and OFF; steps in `docs/LAUNCH.md`. Waiting on Ken: two-step sign-in and spending caps, same `MF_ADMIN_KEY` on both Netlify sites, then "push it live".
 
+- Hebrew letters and numbers (Ken, 3 Dec): the Bible's Hebrew card shows each letter, its name and number, and the total, right to left, with an honest note about gematria. Ken to try on his phone; not built yet: compare-words table, Greek, fish back.
+
 ## Earlier (30 Nov)
 - Chapter arrows too quick / zoom (Ken, 30 Nov, Romans 7 on his phone): two quick taps on ‹ › (top or bottom) now turn one chapter, not two (taps within 0.7 s of a turn are ignored), and double-tap zoom is off on the Bible page (`touch-action:manipulation`; pinch zoom still works). `bible/index.html` `turn()`. Tested in a phone emulator, not on Ken's phone.
 - Bible ••• menu: Recent passages, My highlights, My notes (Ken, 30 Nov: "Under 3 dots add recent passages, highlights and notes"): right under Bible / Today's MannaFish. Recent chapters are chips (tap to go back); Highlights and Notes show their count and open My stuff on that tab. `mine()` in `bible/index.html` (site menu `siteMenuUI`). Tested on a phone-sized page. Not added to the Today page's ••• menu.
