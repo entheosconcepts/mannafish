@@ -200,10 +200,6 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .og h4{margin:4px 0 8px;font:800 .72rem 'Archivo',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .og1{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px}
 .og1 .ogw{font:500 1.7rem/1.2 'Spectral','SBL Hebrew','Times New Roman',serif}.og1 .ogw small{font:600 .85rem 'Archivo',sans-serif;color:var(--dim);margin-left:8px}
-.og1 .hl{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:8px}.og1 .hl summary{cursor:pointer;font:700 .78rem 'Archivo',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.og1 .hl summary b{color:var(--text);font-size:.95rem;letter-spacing:0}
-.og1 .hlr{display:flex;gap:8px;justify-content:center;margin:10px 0 6px;flex-wrap:wrap}.og1 .hlc{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:8px 6px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
-.og1 .hlx{font:500 2rem/1.1 'Spectral','SBL Hebrew','Times New Roman',serif}.og1 .hlc b{font:700 .82rem 'Archivo',sans-serif;margin-top:4px}.og1 .hlc i{font:600 .8rem 'Archivo',sans-serif;color:var(--dim);font-style:normal}
-.og1 .hln{font-size:.9rem;margin:6px 0;text-align:center}.og1 .hlq{font-size:.82rem;color:var(--dim);margin:6px 0 2px}
 .og1 .ogt{color:var(--dim);font-size:.92rem;margin:2px 0 6px}.og1 .ogt b{color:var(--text)}
 .og1 .ogl{font-size:.92rem}.og1 .ogl b{font:500 1.15rem 'Spectral',serif}
 .og1 .ogd{margin:6px 0 4px;font:400 .98rem/1.5 'Spectral',Georgia,serif}
@@ -409,6 +405,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
 <script src="/fish-lang/deep.js" defer></script>
 <script src="/fish-lang/outlink.js" defer></script>
 <script src="/fish-lang/basket.js" defer></script>
+<script src="/fish-lang/letters.js" defer></script>
 <script src="/fish-lang/makefish.js" defer></script>
 <script src="/fish-lang/dict.js" defer></script>
 <script src="/fish-lang/account.js" defer></script>
@@ -1077,19 +1074,12 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       if(p.s!=null&&ver().k==='kjv'){ toks(VT[p.v]||'').forEach(function(t,j){ if(t.e>p.s&&t.s<p.e){ var i=o.a[j]; if(i>=0&&i!=null){ if(hit.indexOf(i)<0) hit.push(i); (kw[i]=kw[i]||[]).push(t.w); } } }); }
       else if(ver().k==='kjv'){ toks(VT[p.v]||'').forEach(function(t,j){ var i=o.a[j]; if(i>=0&&i!=null) (kw[i]=kw[i]||[]).push(t.w); }); }
       out.push({v:p.v,o:o,hit:hit,kw:kw,phrase:p.s!=null}); }); return out; }
-  /* Ken, 3 Dec ("I like the way this is explained", a screenshot of another app): a Hebrew word shown letter by letter, read right to left, each letter's name and number, and the total (gematria). Worked out from the word itself; final forms count the same as the plain letter. */
-  var HEBL={'א':['Alef',1],'ב':['Bet',2],'ג':['Gimel',3],'ד':['Dalet',4],'ה':['Hey',5],'ו':['Vav',6],'ז':['Zayin',7],'ח':['Chet',8],'ט':['Tet',9],'י':['Yod',10],'כ':['Kaf',20],'ך':['Kaf (final)',20],'ל':['Lamed',30],'מ':['Mem',40],'ם':['Mem (final)',40],'נ':['Nun',50],'ן':['Nun (final)',50],'ס':['Samekh',60],'ע':['Ayin',70],'פ':['Pe',80],'ף':['Pe (final)',80],'צ':['Tsade',90],'ץ':['Tsade (final)',90],'ק':['Qof',100],'ר':['Resh',200],'ש':['Shin',300],'ת':['Tav',400]};
-  function hebLetters(word){ var L=String(word||'').split('').filter(function(c){ return HEBL[c]; }); if(!L.length) return '';
-    var tot=L.reduce(function(t,c){ return t+HEBL[c][1]; },0);
-    return '<details class="hl" open><summary>Letters and numbers · <b>'+tot+'</b></summary><div class="hlr" dir="rtl">'+L.map(function(c){ return '<div class="hlc"><span class="hlx" lang="he">'+c+'</span><b>'+HEBL[c][0]+'</b><i>'+HEBL[c][1]+'</i></div>'; }).join('')+'</div>'
-      +'<p class="hln">Hebrew reads from right to left. '+L.map(function(c){ return HEBL[c][1]; }).join(' + ')+' = <b>'+tot+'</b></p>'
-      +'<p class="hlq">In Hebrew every letter is also a number, so every word has a total (this is called gematria). Jewish teachers have long noticed patterns in these totals. It is a tradition of reading, not something the Bible itself teaches, so MannaFish shows the numbers and does not build any teaching on them.</p></details>'; }
   function ogEntry(w,kw,i,v){ var L=ogLang(); return lexOf(w[3]).then(function(x){ var sn=strongN(w[3]);
     return '<div class="og1" data-v="'+v+'" data-i="'+i+'"><div class="ogw" lang="'+L.l+'" dir="'+L.d+'">'+esc(w[0])+'</div>'
       +'<div class="ogt"><i>'+esc(w[1])+'</i> · “'+esc(w[2].replace(/[<>]/g,''))+'”'+(kw&&kw.length?' · KJV: <b>'+esc(kw.join(' '))+'</b>':'')+'</div>'
       +(x?'<div class="ogl">'+(x.l!==w[0]?'From <b lang="'+L.l+'">'+esc(x.l)+'</b> <i>'+esc(x.t)+'</i> · ':'')+'Strong’s '+sn+' · '+esc(x.g)+'</div>'+(x.d?'<p class="ogd">'+esc(x.d)+'</p>':'')
         +'<div class="ogu">'+(x.n?'Used '+x.n+' time'+(x.n===1?'':'s')+' in the '+(AT.b<39?'Old':'New')+' Testament':'')+(x.k&&x.k.length?' · the KJV has '+x.k.map(function(k){ return esc(k[0])+' ('+k[1]+')'; }).join(', '):'')+'</div>':'<div class="ogl">Strong’s '+sn+'</div>')
-      +(L.l==='he'?hebLetters(w[0]):'')
+      +(window.MFletters?(L.l==='he'?MFletters.heb(w[0]):MFletters.grk(w[0])):'')   /* Ken, 3 Dec: letters and numbers (fish-lang/letters.js) */
       +'<div class="row"><button type="button" class="chip" data-add="1">&#65291; Add to my note</button>'+(sn?'<a class="chip" href="https://www.stepbible.org/?q=strong='+encodeURIComponent(w[3].replace(/[A-Za-z]$/,''))+'" target="_blank" rel="noopener">More &#8599;&#xFE0E;</a>':'')+'</div></div>'; }); }
   function ogShow(){ var box=$('aOrig'), L=ogLang(), at=AT.b+':'+AT.c+':'+SEL.join(','); box.hidden=false; box.innerHTML='<h4>'+L.n+'</h4><p class="sub">Opening…</p>'; more(true);
     ogCh(AT.b,AT.c).then(function(J){ if(AT.b+':'+AT.c+':'+SEL.join(',')!==at) return; var P=ogPicks(J); OGSEL={J:J,P:P};

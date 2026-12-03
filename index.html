@@ -14,6 +14,7 @@
 <script src="/fish-lang/deep.js" defer></script>
 <script src="/fish-lang/outlink.js" defer></script>
 <script src="/fish-lang/basket.js" defer></script>
+<script src="/fish-lang/letters.js" defer></script>
 <script src="/fish-lang/prhl.js" defer></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -2599,7 +2600,10 @@ window.MF=(function(){
     // word study on the bottom, no need for several flips": one card, nine verses. If it is tight, the type gets smaller (Ken, 31 Oct: keep
     // the short quote under each verse); only if it still will not fit do the quotes go, so it is always one card.
     var c1=card('dstudy dall'+(BIGBK?' big':'')); ['.wtitle','.wsub'].forEach(function(q){ var e=cl(q); if(e) c1.appendChild(e); }); c1.appendChild(cl('.hr'));
-    c1.appendChild(cl('.langs')); c1.appendChild(cl('.hr')); c1.appendChild(cl('.trace'));
+    c1.appendChild(cl('.langs'));
+    if(BIGBK&&window.MFletters){ var hw=src.querySelector('#hbW'), gw=src.querySelector('#gkW'), lb=document.createElement('div');   /* Ken, 3 Dec: in the bigger view, each language's letters and numbers */
+      lb.innerHTML=(hw&&hw.textContent&&hw.closest('.lang').style.display!=='none'?MFletters.heb(hw.textContent):'')+(gw&&gw.textContent&&gw.closest('.lang').style.display!=='none'?MFletters.grk(gw.textContent):''); c1.appendChild(lb); }
+    c1.appendChild(cl('.hr')); c1.appendChild(cl('.trace'));
     var g=document.createElement('div'); g.className='refs r9'; [].slice.call(src.querySelectorAll('.refs .ref'),0,9).forEach(function(r){ g.appendChild(noIds(r.cloneNode(true))); }); c1.appendChild(g);
     if(!BIGBK) ['tight','tighter','tightest','nosnip'].forEach(function(t){ if(over(c1)) c1.classList.add(t); });
     var bb=document.createElement('button'); bb.type='button'; bb.className='dbig'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Bigger: one column'); bb.title=bb.getAttribute('aria-label'); bb.textContent=BIGBK?'\u2199':'\u2197'; bb.addEventListener('click',function(e){ e.stopPropagation(); BIGBK=!BIGBK; sizeStage(); buildDeck(face); }); deck.appendChild(bb);   /* Ken, 1 Dec */

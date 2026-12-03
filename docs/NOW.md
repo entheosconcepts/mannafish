@@ -15,7 +15,7 @@ Claude tests in a browser here and says what it did not or could not test. Only 
 
 - Ready for the switch (Ken, 2 Dec): the list copy (`/api/migrate`) and the test-address redirect (`MF_REDIRECT_TO`) are built and OFF; steps in `docs/LAUNCH.md`. Waiting on Ken: two-step sign-in and spending caps, same `MF_ADMIN_KEY` on both Netlify sites, then "push it live".
 
-- Hebrew letters and numbers (Ken, 3 Dec): the Bible's Hebrew card shows each letter, its name and number, and the total, right to left, with an honest note about gematria. Ken to try on his phone; not built yet: compare-words table, Greek, fish back.
+- Letters and numbers (Ken, 3 Dec): the Bible's Hebrew and Greek cards, and the fish back's bigger view (top-right arrow), show each letter, its name and number and the total, with an honest note about gematria. Ken to try on his phone; not built: compare-words table.
 
 ## Earlier (30 Nov)
 - Chapter arrows too quick / zoom (Ken, 30 Nov, Romans 7 on his phone): two quick taps on ‹ › (top or bottom) now turn one chapter, not two (taps within 0.7 s of a turn are ignored), and double-tap zoom is off on the Bible page (`touch-action:manipulation`; pinch zoom still works). `bible/index.html` `turn()`. Tested in a phone emulator, not on Ken's phone.
