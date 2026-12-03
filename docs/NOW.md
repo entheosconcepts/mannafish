@@ -6,6 +6,9 @@ Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live sit
 ## Remind Ken to test (Ken has long COVID and forgets; Claude keeps this list and asks him, one item at a time, whenever he asks for something new)
 Claude tests in a browser here and says what it did not or could not test. Only Ken's phone, the live site and Netlify can say it really works. Ken has NOT confirmed these on his phone yet (1 Dec): Go Fish redo; word hold menu; premium Card tile; texting pilot settings (Netlify + Twilio webhook); Today's catch fix; corner arrow and zoom; fish-link minimized card; chapter arrows (30 Nov); Switch Narrator pill; STEP Bible in-app window; Bible 3-dot menu (Recent, Highlights, Notes). Scripture Art Studio is an uncommitted artifact prototype. When Ken says "it works", remove the item here.
 
+## Launch target: Thursday 17 Dec 2026 (Ken, 3 Dec; 14 days)
+Small, calm launch: open to the first friends, not to the world. Ken's part is small and in order: (1) 2-step sign-in and spending caps; (2) same `MF_ADMIN_KEY` on both Netlify sites and the live settings (`docs/LAUNCH.md`); (3) one 60 to 90 second phone video (who he is, what MannaFish is, the story, the invitation; one take, Claude drafts the words from his own); (4) one gentle conversation with the sponsors already in the print orders (K-Tech, Market Street Tires, Shattered into Beautiful); (5) five friends try it on their phones. Claude's part: push it live, copy the lists, open the gate, a short 'known issues' list, fixes in small daily batches. No $1,000 spend. Ken decides the launch rhythm: about 2 hours a day at most (long COVID), rest the day before.
+
 ## Just finished (1 Dec)
 - Devotional links show the fish open (Ken, 1 Dec): a link from the daily email, text or notification opens the Bible with the fish open, not minimized. Shared fish links stay minimized. Ken to try on his phone.
 
