@@ -1777,7 +1777,15 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function srDraw(){ var body=$('srBody'), r=SR.res, d=SR.dirShown||SR.dir, I=SR.idx[d]||[], n=Math.min(SR.show,r.length), chs={}; r.forEach(function(x){ chs[x[0]+':'+x[1]]=1; });
     var h='<p class="srsum">'+(r.length?r.length.toLocaleString()+' verse'+(r.length===1?'':'s')+' in '+Object.keys(chs).length.toLocaleString()+' chapter'+(Object.keys(chs).length===1?'':'s')+(SR.strong?' · Strong’s '+SR.strong+' (King James)':''):'No verses found. Try fewer words, or another spelling.')+'</p>';
     for(var i=0;i<n;i++){ var x=r[i], t=((I[x[0]]||[])[x[1]-1]||[])[x[2]-1]||''; h+='<button type="button" class="srr" data-g="'+x.join(',')+'"><b>'+esc(B[x[0]][0]+' '+x[1]+':'+x[2])+'</b><span>'+(SR.strong?esc(t):srHl(t,SR.q))+'</span></button>'; }
-    if(n<r.length) h+='<button type="button" class="srmore" data-more="1">Show more ('+(r.length-n).toLocaleString()+' left)</button>'; body.innerHTML=h; }
+    if(n<r.length) h+='<button type="button" class="srmore" data-more="1">Show more ('+(r.length-n).toLocaleString()+' left)</button>';
+    var many=!SR.strong&&SR.q.trim().split(/\s+/).length>=3; if(many) h+='<div id="srMean"><button type="button" class="srmore" data-mean="1">Not what you meant? Find by meaning</button></div>';
+    body.innerHTML=h; clearTimeout(srMT); if(many&&!r.length) srMT=setTimeout(srMeaning,700); }
+  var srMT=null;
+  function srMeaning(){ var q=SR.q.trim(), box=$('srMean'); if(!box||q.split(/\s+/).length<3) return; box.innerHTML='<p class="srsum">Looking for the verse you mean…</p>';
+    fetch('/api/find-verse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:q})}).then(function(r){ return r.ok?r.json():{error:1}; }).catch(function(){ return {error:1}; }).then(function(j){ box=$('srMean'); if(!box||q!==SR.q.trim()) return;
+      if(j.error){ box.innerHTML='<p class="srsum">The meaning search is busy or off line. Try again in a minute.</p>'; return; }
+      var h='<p class="srsum">'+(j.results.length?'Closest matches by meaning. The text shown is the King James; your words may come from another translation.':'Nothing close found. Try a few key words.')+'</p>';
+      j.results.forEach(function(x){ h+='<button type="button" class="srr" data-g="'+x.b+','+x.c+','+x.v+'"><b>'+esc(x.ref)+'</b><span>'+esc(x.text)+'</span></button>'; }); box.innerHTML=h; }); }
   function srUI(){ $('srV').innerHTML=srVers().map(function(v){ return '<option value="'+srDir(v)+'"'+(srDir(v)===SR.dir?' selected':'')+'>'+esc(VL(v))+'</option>'; }).join('');
     $('srSc').innerHTML=[['all','All'],['ot','Old Testament'],['nt','New Testament']].map(function(x){ return '<button type="button" data-sc="'+x[0]+'" aria-pressed="'+(SR.scope===x[0])+'">'+x[1]+'</button>'; }).join(''); }
   function srDir(v){ return v.k==='kjv'?'kjv':v.f; }
@@ -1789,7 +1797,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   $('srQ').addEventListener('keydown',function(e){ if(e.key==='Enter'){ clearTimeout(srT); srRun(); this.blur(); } });
   $('srV').addEventListener('change',function(){ SR.dir=this.value; srRun(); });
   $('srSc').addEventListener('click',function(e){ var b=e.target.closest('[data-sc]'); if(!b) return; SR.scope=b.dataset.sc; srUI(); srRun(); });
-  $('srBody').addEventListener('click',function(e){ if(e.target.closest('[data-more]')){ SR.show+=100; srDraw(); return; } var g=e.target.closest('[data-g]'); if(!g) return; var p=g.dataset.g.split(',').map(Number); $('srSheet').hidden=true; unlockSay(); go(p[0],p[1],p[2]); });
+  $('srBody').addEventListener('click',function(e){ if(e.target.closest('[data-more]')){ SR.show+=100; srDraw(); return; } if(e.target.closest('[data-mean]')){ srMeaning(); return; } var g=e.target.closest('[data-g]'); if(!g) return; var p=g.dataset.g.split(',').map(Number); $('srSheet').hidden=true; unlockSay(); go(p[0],p[1],p[2]); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('srSheet').hidden) $('srSheet').hidden=true; });
   // the Books box: Enter on something that is not a reference searches the Bible for it
   // the Books sheet (Ken, 7 Nov: big book names; a book opens its chapter numbers right under it): used by every column's Book button
