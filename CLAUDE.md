@@ -24,6 +24,7 @@ MannaFish gives Scripture away: one word of Scripture in the middle of a fish, w
 - After every update, tell Ken only the main link: https://yadamannafishtest.netlify.app/
 
 ## Rules from Ken
+- **Show first, then change (Ken, 5 Dec):** for new wording, pop-ups and anything visitors will see, show the draft in the reply (as plain text or a small mock-up) and wait for his yes or changes. Do not change the site first and ask him to look at it in the app.
 - **Secrets live only in Netlify environment variables.** Never ask Ken for a key, never paste one, and tell users never to paste tokens, EINs or passwords into chat.
   Names in use: `BREVO_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_SECRET_KEY`, `MF_ADMIN_KEY`, `PROOF_KEY`, `ESV_API_KEY`. (ElevenLabs was dropped on 12 Nov: Ken closed that account.)
 - The fish are **never sold, never resold**. Sponsors pay so they can be given away.
