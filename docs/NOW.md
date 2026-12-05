@@ -9,7 +9,10 @@ Claude tests in a browser here and says what it did not or could not test. Only 
 ## Launch target: Thursday 17 Dec 2026 (Ken, 3 Dec; 14 days)
 Small, calm launch: open to the first friends, not to the world. Ken's part is small and in order: (1) 2-step sign-in and spending caps; (2) same `MF_ADMIN_KEY` on both Netlify sites and the live settings (`docs/LAUNCH.md`); (3) one 60 to 90 second phone video (who he is, what MannaFish is, the story, the invitation; one take, Claude drafts the words from his own); (4) one gentle conversation with the sponsors already in the print orders (K-Tech, Market Street Tires, Shattered into Beautiful); (5) five friends try it on their phones. Claude's part: push it live, copy the lists, open the gate, a short 'known issues' list, fixes in small daily batches. No $1,000 spend. Ken decides the launch rhythm: about 2 hours a day at most (long COVID), rest the day before.
 
-## Just finished (4 Dec)
+## Just finished (5 Dec)
+- Daily-email link bug CLEARED. Ken checked Brevo (senders, signing and DMARC green; branded link records for `em` and `r.em` match) and tapped the link in his daily email: it opened MannaFish, no Google 404. Nothing to change. Spending caps suggested (OpenAI $20/month, Twilio $30/month hard cap, `MF_SMS_MAX`=25); Ken has not said he set them yet. Link-only manna-fish.com needs `MF_PREVIEW_KEY` in Netlify, then Ken saying "push it live".
+
+## Earlier (4 Dec)
 - Bible search "Find by meaning" (Ken: search by what you half remember). `/api/find-verse` scores the King James word by word and, when unsure and `OPENAI_API_KEY` is set, an AI helper suggests verses that are then checked against the real KJV text. In the search sheet it runs by itself when a 3+ word search finds nothing, and there is a "Find by meaning" button. Tested here with a stub and with real KJV data; NOT tested with the AI key or on Ken's phone. Ken's example is 2 Chronicles 32:25.
 
 ## Earlier (1 Dec)
@@ -86,7 +89,7 @@ Small, calm launch: open to the first friends, not to the world. Ken's part is s
 - 365 action words: 222 different words exist; about 143 more are needed (one command a day, none repeated). Say go and Claude drafts candidates (word + KJV verse that contains it) for approval. Also: hide the held fish in the Bible-in-a-year plan too?
 - 318 held fish (Uncategorized): name their series later; decide the 38 "maybe" ones. Only the 347 action fish go in the daily pot now.
 - Spanish still sends only the original 24 (the only fish drawn in Spanish). Daily, Weekly and Monthly in English all draw from one mixed pot of the 347 action fish (8 Nov).
-- **Daily email links are broken** (8 Nov): they go through r.em.manna-fish.com, which shows a Google 404. Needs a fix in Brevo and the manna-fish.com DNS (see DECISIONS.md, 8 Nov). Must be fixed before going live.
+- (Cleared 5 Dec: daily email links open MannaFish.)
 - Bulk sponsorship page (`/sponsor/`): confirm the prices ($2 each at 1,000 or more, $3 under 1,000, minimum 100), how people pay (invoice first, or card payment), StickerApp's real cost, and the name "MannaFish Hub". Nothing is on the site yet.
 - Monthly basket drawing (one random sign-up a month gets the 2 Fish and 5 Loaves gift basket; one per household per year): the wording and the merch checkbox are on the home page; the draw tool is not built. Say go and I will build the admin draw.
 - "Got Eternal Life?" (left QR when MannaFish is the sponsor): where should it go? I can write a short page from Scripture.
