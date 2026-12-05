@@ -1943,7 +1943,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
     <div class="smsep" role="separator"></div>
     <button type="button" class="hbtn smi" id="smProf" role="menuitem"><span class="hbi" aria-hidden="true">&#128100;&#xFE0E;</span><span class="hbt"><b id="smProfLab">My stuff</b><small id="smProfSub">Prayers, notes, highlights, orders, history</small></span></button>
     <button type="button" class="hbtn smi" id="smSet" role="menuitem"><span class="hbi" aria-hidden="true">&#9881;&#xFE0E;</span><span class="hbt"><b id="smSetLab">Settings</b><small id="smSetSub">Plan, language, light or dark, listening</small></span></button>
-    <button type="button" class="hbtn smi" id="smAcct" role="menuitem"><span class="hbi" aria-hidden="true" id="smAcctIco">&#128273;&#xFE0E;</span><span class="hbt"><b id="smAcctLab">Sign in</b><small id="smAcctSub">Keep your notes on every device</small></span></button>
+    <button type="button" class="hbtn smi" id="smAcct" role="menuitem"><span class="hbi" aria-hidden="true" id="smAcctIco">&#128273;&#xFE0E;</span><span class="hbt"><b id="smAcctLab">Sign in or make a free account</b><small id="smAcctSub">Same step for both: your email, a code, no password</small></span></button>
     <button type="button" class="hbtn smi" id="smNotes" role="menuitem" hidden><span class="hbi" aria-hidden="true">&#9998;&#xFE0E;</span><span class="hbt"><b id="smNotesLab">My notes</b><small id="smNotesSub">Notes and highlights</small></span></button>
     <button type="button" class="hbtn smi" id="smFb" role="menuitem"><span class="hbi" aria-hidden="true">&#128172;&#xFE0E;</span><span class="hbt"><b id="smFbLab">Tell us what you think</b><small id="smFbSub">What you like, what confused you</small></span></button>
     <button type="button" class="hbtn smi" id="smAdmin" role="menuitem"><span class="hbi" aria-hidden="true">&#128736;&#xFE0E;</span><span class="hbt"><b id="smAdmLab">Admin view</b><small id="smAdmSub">For testing: edit tools and admin pages</small></span></button>
@@ -2013,9 +2013,9 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   </section>
   <div class="notesbox acctbox" id="acctBox" hidden>
     <div class="mshd"><button type="button" class="ptc pthome mshome"><span aria-hidden="true">&#8962;&#xFE0E;</span><span class="msHomeLab">Home</span></button><b class="msttl"><span id="acctSheetT">Sign in</span></b><span class="msgap"></span></div>
-    <div id="acctOut"><b id="acctHd">Sign in to MannaFish</b><p class="rnote" id="acctWhy">Keep your notes on every device, and see your decal orders. No password: we email you a code.</p>
+    <div id="acctOut"><b id="acctHd">New here, or coming back? It is the same step.</b><p class="rnote" id="acctWhy">Enter your email and we send you a code. A new email makes your free account, and a known one signs you in. One email, one account. No password.</p>
       <form id="acctEmailF" class="acctrow"><input id="acctEmail" type="email" required autocomplete="email" placeholder="you@email.com"><button class="toolbtn" type="submit" id="acctSend">Email me a code</button></form>
-      <form id="acctCodeF" class="acctrow" hidden><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email"><button class="toolbtn" type="submit" id="acctGo">Sign in</button></form>
+      <form id="acctCodeF" class="acctrow" hidden><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email"><button class="toolbtn" type="submit" id="acctGo">Confirm code</button></form>
       <p class="rnote" id="acctMsg"></p></div>
     <div id="acctIn" hidden><div class="nhd"><b id="acctMe"></b><button class="toolbtn" type="button" id="acctOutBtn">Sign out</button></div>
       <div id="acctResume" class="acctresume" hidden></div><h4 id="acctNotesH">My notes</h4><div id="acctNotes" class="acctlist"></div><h4 id="acctHlH">My highlights</h4><div id="acctHl" class="acctlist"></div>
@@ -4306,8 +4306,8 @@ window.MF=(function(){
   $('fsShare').addEventListener('click',fsOpen);
   $('fsX').addEventListener('click',fsClose);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('fs').hidden) fsClose(); });
-  var SML={en:[['Talk with anyone'],['Write, save and hear them'],['Keep your notes on every device'],['Notes, highlights, history'],['My stuff','Prayers, notes, highlights, orders, history'],['Settings','Plan, language, light or dark, listening'],['Sign out','Sign in'],['Bible in a Year','Day and night readings, 2 Fish a day','My pace: any order, a fish every 2 chapters','One Word: one word, four chapters a day']],
-    es:[['Habla con cualquiera'],['Escribe, guarda y escucha'],['Guarda tus notas en todos tus dispositivos'],['Notas, resaltados, historial'],['Mis cosas','Oraciones, notas, resaltados, pedidos, historial'],['Ajustes','Plan, idioma, claro u oscuro, audio'],['Cerrar sesión','Iniciar sesión'],['La Biblia en un año','Lectura de día y de noche, 2 peces al día','A mi ritmo: en cualquier orden','Una palabra: una palabra, cuatro capítulos al día']]};
+  var SML={en:[['Talk with anyone'],['Write, save and hear them'],['Same step for both: your email, a code, no password'],['Notes, highlights, history'],['My stuff','Prayers, notes, highlights, orders, history'],['Settings','Plan, language, light or dark, listening'],['Sign out','Sign in or make a free account'],['Bible in a Year','Day and night readings, 2 Fish a day','My pace: any order, a fish every 2 chapters','One Word: one word, four chapters a day']],
+    es:[['Habla con cualquiera'],['Escribe, guarda y escucha'],['El mismo paso para ambos: tu correo, un código, sin contraseña'],['Notas, resaltados, historial'],['Mis cosas','Oraciones, notas, resaltados, pedidos, historial'],['Ajustes','Plan, idioma, claro u oscuro, audio'],['Cerrar sesión','Inicia sesión o crea una cuenta gratis'],['La Biblia en un año','Lectura de día y de noche, 2 peces al día','A mi ritmo: en cualquier orden','Una palabra: una palabra, cuatro capítulos al día']]};
   // Ken, 21 Oct: Profile, Settings, and Sign in / Sign out in the menu
   function smSigned(){ return !/Sign in|Iniciar/.test($('acctLab').textContent); }
   function smLabels(){ var L=SML[MF.lang]||SML.en, inn=smSigned(); $('smNotesLab').textContent=$('notesLab').textContent;
@@ -5172,11 +5172,11 @@ window.MF=(function(){
       .then(function(r){ setMe(r&&r.data&&r.data.session&&r.data.session.user||null); return sb; });
     return sbLoading; }
   function setMe(u){ var was=me; me=u; acctUi(); if(window.MFmeChanged) setTimeout(function(){ MFmeChanged(u); },0); if(u && (!was || was.id!==u.id)){ if(window.MFresumeCloud) MFresumeCloud(u.user_metadata&&u.user_metadata.mf_resume); if(window.MFplanCloud) MFplanCloud(u.user_metadata&&u.user_metadata.mf_plan); moveDeviceNotes().then(function(){ if(!$('acctBox').hidden) fillAcct(); if(!$('notesBox').hidden) showNotes(); }); logView(cur); } }
-  function acctUi(){ $('acctLab').textContent=me?T('My stuff','Mis cosas'):T('Sign in','Iniciar sesión'); $('acctSheetT').textContent=$('acctLab').textContent;
+  function acctUi(){ $('acctLab').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctSheetT').textContent=$('acctLab').textContent;
     $('acctOut').hidden=!!me; $('acctIn').hidden=!me; if(me) $('acctMe').textContent=me.email||'';
-    $('acctHd').textContent=T('Sign in to MannaFish','Inicia sesión en MannaFish');
-    $('acctWhy').textContent=T('Keep your notes on every device, and see your decal orders. No password: we email you a code.','Guarda tus notas en todos tus dispositivos y ve tus pedidos de calcomanías. Sin contraseña: te enviamos un código por correo.');
-    $('acctSend').textContent=T('Email me a code','Envíame un código'); $('acctGo').textContent=T('Sign in','Entrar'); $('acctOutBtn').textContent=T('Sign out','Salir');
+    $('acctHd').textContent=T('New here, or coming back? It is the same step.','¿Eres nuevo o vuelves? Es el mismo paso.');
+    $('acctWhy').textContent=T('Enter your email and we send you a code. A new email makes your free account, and a known one signs you in. One email, one account. No password.','Escribe tu correo y te enviamos un código. Un correo nuevo crea tu cuenta gratis y uno conocido inicia tu sesión. Un correo, una cuenta. Sin contraseña.');
+    $('acctSend').textContent=T('Email me a code','Envíame un código'); $('acctGo').textContent=T('Confirm code','Confirmar código'); $('acctOutBtn').textContent=T('Sign out','Salir');
     $('acctCode').placeholder=T('Code from the email','Código del correo');
     $('acctNotesH').textContent=T('My notes','Mis notas'); $('acctHlH').textContent=T('My highlights','Mis resaltados'); $('acctOrdersH').textContent=T('My decal orders','Mis pedidos de calcomanías'); $('acctActH').textContent=T('Recently viewed','Visto recientemente');
     $('notesWhere').textContent=me?T('Saved to your account','Guardado en tu cuenta'):T('Saved on this device','Guardado en este dispositivo'); }
