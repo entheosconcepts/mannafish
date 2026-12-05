@@ -4,6 +4,7 @@
 // The passage text is read here from the site's own King James files, never taken from the person, so this can only explain Scripture
 // (it is not a general chat). Written with AI: it is told to stay within the widely shared Christian faith, to say when Christians
 // differ, not to invent facts, and to point to a pastor or a crisis line where that matters. The page says plainly that it is AI.
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { MODEL } from './lib/tr.mjs';
 
@@ -13,7 +14,7 @@ const BOOKS = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy', 'Josh
 const LANG = { en: 'English', es: 'Spanish', tl: 'Tagalog', zh: 'Chinese', hi: 'Hindi', el: 'Greek', de: 'German', ko: 'Korean', he: 'Hebrew', ar: 'Arabic', ru: 'Russian' };
 const EXPLAIN_PER_HOUR = 40, PERSONAL_PER_HOUR = 10;
 
-async function limited(ip, kind, max) {
+async function limited(ip, kind, max) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `${kind}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= max) return true; await s.set(k, String(n + 1));

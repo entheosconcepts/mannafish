@@ -6,6 +6,7 @@
 //   GET  /api/basket/status?ids=a,b -> where each request is (requested, packed, sent, delivered)
 //   GET  /api/basket/admin?k=       -> every request (k = MF_ADMIN_KEY, or PROOF_KEY)
 //   POST /api/basket/admin {k,id,status}
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 
@@ -25,7 +26,7 @@ const rid = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 
 const bad = (m, s) => Response.json({ ok: false, error: m }, { status: s });
 function okOrigin(o) { if (!o) return true; try { const h = new URL(o).hostname; return /(^|\.)manna-fish\.com$|netlify\.app$|^localhost$|^mf\.test$/.test(h); } catch (e) { return false; } }
 
-async function limited(ip, max) {
+async function limited(ip, max) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `basket/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0;

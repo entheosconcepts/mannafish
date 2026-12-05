@@ -6,6 +6,7 @@
 // needs the key to allow "Chat completions" (OpenAI → API keys → Permissions); without it this answers 503
 // {error:'key'} and the page says what to change. Only the site's own pages may call it, with short texts and
 // an hourly limit per visitor, so it cannot be used as a free translator by others.
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { NAMES, MODEL, translatePair, translateTo, polish } from './lib/tr.mjs';
 const VOICE = process.env.MF_TTS_VOICE || 'thunder';
@@ -14,7 +15,7 @@ const VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'ony
 const MAX = 300, PER_HOUR = 80, SAY_PER_HOUR = 400;  // the Bible reader reads a chapter verse by verse
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const bad = (msg, status, error) => Response.json({ error: error || 'bad', msg }, { status });
-async function limited(ip, kind, max = PER_HOUR) {
+async function limited(ip, kind, max = PER_HOUR) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `${kind}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0;

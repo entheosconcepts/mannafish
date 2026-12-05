@@ -5,6 +5,7 @@
 // Ken is emailed at every add (set MF_FAV_EMAIL=0 to stop that and read the admin page instead). The surprise merch is OFF until MF_MERCH_ON=1 is set in Netlify.
 //   MF_MERCH_ODDS  1 in this many adds is lucky (default 50)      MF_MERCH_MAX_MONTH  at most this many a month (default 20)
 // One lucky add per device per 30 days. It is a surprise gift, not a prize drawing: nothing is bought, earned or promised.
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, FROM } from './lib/mail.mjs';
 const NS = { 'cache-control': 'no-store' };
@@ -18,7 +19,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, DAY = 864e5;
 const okOrigin = (o) => !o || /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o);
 const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 const month = () => new Date().toISOString().slice(0, 7);
-async function limited(ip) { try { const s = getStore('mannafish-limits'), k = `fav/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0; if (n >= 120) return true; await s.set(k, String(n + 1)); } catch (e) { /* never blocks */ } return false; }
+async function limited(ip) { if (await isFrozen(ip)) return true; try { const s = getStore('mannafish-limits'), k = `fav/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0; if (n >= 120) return true; await s.set(k, String(n + 1)); } catch (e) { /* never blocks */ } return false; }
 export default async (req, context) => {
   const url = new URL(req.url), s = db(), path = url.pathname.replace(/\/$/, '');
   if (req.method === 'GET') {

@@ -2,6 +2,7 @@
 // in the browser; it goes as an attachment from MannaFish with the sender's name, and replies go to the sender.
 // A few a day for each person, so it can't be used to spam anyone.
 //   POST /api/card-send {to, fromName, fromEmail, note, pdf: base64} -> {ok:true}
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail } from './lib/mail.mjs';
 import { premiumOk, premiumNo } from './lib/premium.mjs';
@@ -12,7 +13,7 @@ const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
 const PER_DAY = 6, MAX_PDF = 4200000;
 const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const one = (t, n) => String(t || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `cs/${new Date().toISOString().slice(0, 10)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= PER_DAY) return true; await s.set(k, String(n + 1)); } catch (e) { /* never block because the counter failed */ }
   return false;

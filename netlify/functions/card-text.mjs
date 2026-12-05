@@ -3,6 +3,7 @@
 // saying or poem for the inside, a short personal line, and a description for the background picture (made by /api/picture, kind 'card').
 // Everything it writes can be changed by the person on the page. Written with AI: the page says so.
 //   POST /api/card-text {occasion, brief, to, from, verse, ref} -> {title, saying, message, picture}
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { MODEL } from './lib/tr.mjs';
 import { premiumOk, premiumNo } from './lib/premium.mjs';
@@ -11,7 +12,7 @@ const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/(
 const bad = (msg, status, error) => Response.json({ error: error || 'bad', msg }, { status, headers: { 'cache-control': 'no-store' } });
 const PER_HOUR = 20;
 const clean = (t, n) => String(t || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, n);
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `ct/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= PER_HOUR) return true; await s.set(k, String(n + 1)); } catch (e) { /* never block because the counter failed */ }
   return false;

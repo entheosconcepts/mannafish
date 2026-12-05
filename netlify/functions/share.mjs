@@ -7,6 +7,7 @@
 //   POST   /api/share/update     {id, key, title, text, word}   -> {ok}
 //   DELETE /api/share?id=&key=                                   -> {ok}
 //   GET    /api/share?id=                                        -> {kind, title, text, word, at, ed}
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
@@ -15,7 +16,7 @@ const db = () => getStore({ name: 'mannafish-shares', consistency: 'strong' });
 const clean = (s, n) => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 const rand = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('');
 const KINDS = ['note', 'prayer'];
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `share/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= 40) return true; await s.set(k, String(n + 1)); } catch (e) { /* never block because the counter failed */ }
   return false;

@@ -10,6 +10,7 @@
 //   POST /api/card-order {k, id, status}                -> {ok}      'new'|'talking'|'proof'|'printing'|'done'
 //   POST /api/card-order {k, id, nom:{i, action:'send'|'resend'|'decline'|'setEmail', email?}} -> {ok}   Ken's side of a nomination
 // The nominee's own page is /nominate/ (netlify/functions/nomination.mjs).
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, FROM } from './lib/mail.mjs';
 import { fromOrder } from './lib/library.mjs';
@@ -27,7 +28,7 @@ const STATUS = ['new', 'talking', 'proof', 'printing', 'done'], LOCKED = ['print
 const ADDRESS = 'MannaFish · Entheos Concepts, 4563 Technology Dr, Unit 6, Wilmington NC 28405';
 const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 async function hash(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mf-edit|' + s)); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40); }
-async function limited(ip, what) {
+async function limited(ip, what) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `${what || 'cards'}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= 10) return true; await s.set(k, String(n + 1)); } catch (e) { /* never blocks */ }
   return false;

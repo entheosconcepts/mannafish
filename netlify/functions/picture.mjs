@@ -7,6 +7,7 @@
 //   POST /api/picture {prompt, shape} -> {img: data URL (jpeg), left}
 // Settings (Netlify environment variables, all optional): PICTURE_MODEL (default gpt-image-1), PICTURE_QUALITY
 // (default low: fastest and cheapest), PICTURE_PER_DAY (default 3), PICTURE_ALL_DAY (default 300).
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { premiumOk, premiumNo } from './lib/premium.mjs';
 
@@ -50,6 +51,7 @@ export default async (req, context) => {
   if (b && b.kind === 'card' && !premiumOk(req)) return premiumNo();   // the card maker's pictures are premium; the Picture verse page stays free
   const words = String(b.prompt || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (words.length < 3) return bad('Say what the picture should show', 400, 'empty');
+  if (await isFrozen(ip)) return bad('No more pictures today', 429, 'mine');
   const [me, all] = await used(ip);
   if (me >= PER_DAY()) return bad('No more pictures today', 429, 'mine');
   if (all >= ALL_DAY()) return bad('No more pictures today', 429, 'all');
