@@ -15,3 +15,5 @@ Done by reading the code and running the new limits in a test harness. Not a pen
 2. Origin checks only stop other websites, not scripts: they are not a lock. The limits above are the lock.
 3. No Content-Security-Policy yet (risk of breaking pages; add after live testing).
 4. Ken's part: two-step sign-in on Netlify, GitHub, Supabase, Brevo, Twilio, OpenAI; monthly spend caps in OpenAI and Twilio; long private `MF_ADMIN_KEY`; check the Supabase policies are applied.
+5. 5 Dec: usage watch runs hourly (`usage-watch.mjs`): emails Ken once per unusual visitor and freezes automatically at `MF_AUTOFREEZE`. `/admin/usage/` shows and unfreezes. By web address, not by account.
+6. Open, told to Ken 5 Dec: wrong admin-key guesses are not locked out (36 places compare the key; a long random `MF_ADMIN_KEY` is what protects them); no Content-Security-Policy; Ken's domain registrar and DNS login two-step not checked; DMARC is `p=none` (watch only; move to quarantine after a few weeks of clean mail); Supabase backups and "own rows" policies not checked live; GitHub secret scanning not checked.
