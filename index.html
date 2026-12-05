@@ -76,6 +76,7 @@ h1,h2,h3{font-family:'Fraunces','Spectral',Georgia,serif;font-weight:500;
 a{color:inherit}
 
 /* ---- nav ---- */
+.signbar{display:block;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(42,95,176,.22);color:var(--foam);font:600 .85rem 'Archivo',sans-serif;padding:9px 12px;text-align:center;cursor:pointer}.signbar[hidden]{display:none}.signbar:hover{background:rgba(42,95,176,.38)}
 .nav{position:sticky;top:0;z-index:40;background:rgba(11,22,32,.82);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
@@ -1950,6 +1951,8 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
     <button type="button" class="hbtn smi" id="smMode" role="menuitem" hidden><span class="hbi" aria-hidden="true" id="smModeIco">&#9790;&#xFE0E;</span><span class="hbt"><b id="smModeLab">Dark mode</b></span></button>
   </div>
 </div></header>
+<!-- Ken, 5 Dec: "Sign in or sign up should always be at the very top, not hidden behind the 3 dots." Shown only when nobody is signed in. -->
+<button type="button" class="signbar" id="signBar" hidden>&#128100;&#xFE0E; Sign in or sign up: free, no password</button>
 
 <section class="hero" id="today"><div class="wrap today">
   <!-- Ken, 2 Oct: "There's a lot of padding up top that we could fill in with the purpose of MannaFish."
@@ -4330,6 +4333,7 @@ window.MF=(function(){
   // one sheet at a time
   $('acctBtn').addEventListener('click',function(){ setTimeout(function(){ if(!$('acctBox').hidden&&!$('notesBox').hidden){ $('notesBox').hidden=true; $('notesBtn').setAttribute('aria-expanded','false'); } },0); });
   $('notesBtn').addEventListener('click',function(){ setTimeout(function(){ if(!$('notesBox').hidden&&!$('acctBox').hidden){ $('acctBox').hidden=true; $('acctBtn').setAttribute('aria-expanded','false'); } },0); });
+  $('signBar').addEventListener('click',function(){ $('smAcct').click(); });
   $('smAcct').addEventListener('click',function(){ if(!smSigned()){ smPanel('acctBtn','acctBox'); return; }
     if(confirm(MF.lang==='es'?'¿Cerrar sesión? Lo que está en este dispositivo se queda aquí.':'Sign out? What is on this device stays here.')) $('acctOutBtn').click(); });
   $('smProf').addEventListener('click',function(){ location.href='/you/'; });
@@ -5172,7 +5176,7 @@ window.MF=(function(){
       .then(function(r){ setMe(r&&r.data&&r.data.session&&r.data.session.user||null); return sb; });
     return sbLoading; }
   function setMe(u){ var was=me; me=u; acctUi(); if(window.MFmeChanged) setTimeout(function(){ MFmeChanged(u); },0); if(u && (!was || was.id!==u.id)){ if(window.MFresumeCloud) MFresumeCloud(u.user_metadata&&u.user_metadata.mf_resume); if(window.MFplanCloud) MFplanCloud(u.user_metadata&&u.user_metadata.mf_plan); moveDeviceNotes().then(function(){ if(!$('acctBox').hidden) fillAcct(); if(!$('notesBox').hidden) showNotes(); }); logView(cur); } }
-  function acctUi(){ $('acctLab').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctSheetT').textContent=$('acctLab').textContent;
+  function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up: free, no password','Inicia sesión o regístrate: gratis, sin contraseña'); } $('acctLab').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctSheetT').textContent=$('acctLab').textContent;
     $('acctOut').hidden=!!me; $('acctIn').hidden=!me; if(me) $('acctMe').textContent=me.email||'';
     $('acctHd').textContent=T('New here, or coming back? It is the same step.','¿Eres nuevo o vuelves? Es el mismo paso.');
     $('acctWhy').textContent=T('Enter your email and we send you a code. A new email makes your free account, and a known one signs you in. One email, one account. No password.','Escribe tu correo y te enviamos un código. Un correo nuevo crea tu cuenta gratis y uno conocido inicia tu sesión. Un correo, una cuenta. Sin contraseña.');
