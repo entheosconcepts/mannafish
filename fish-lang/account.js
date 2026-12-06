@@ -108,7 +108,7 @@
     load:load,
     me:function(){ return me; },
     on:function(f){ subs.push(f); },
-    send:function(email,back){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:back||(location.origin+location.pathname)}}); }).then(function(r){ if(r.error) throw r.error; }); },
+    send:function(email,back){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:back||(location.origin+'/')}}); }).then(function(r){ if(r.error) throw r.error; }); },
     verify:function(email,code){ return load().then(function(){ return sb.auth.verifyOtp({email:email,token:code,type:'email'}); }).then(function(r){ if(r.error) throw r.error; }); },
     out:function(){ return sb?sb.auth.signOut():Promise.resolve(); },
     token:function(){ return sb&&me?sb.auth.getSession().then(function(r){ return r&&r.data&&r.data.session?r.data.session.access_token:''; }).catch(function(){ return ''; }):Promise.resolve(''); },
