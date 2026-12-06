@@ -93,8 +93,9 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   <p style="text-align:center;margin:-4px 0 14px"><button type="button" id="fbOpen" onclick="window.MFfeedback&&MFfeedback.open()" style="border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:8px 16px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer">&#128172;&#xFE0E; Tell us what you think</button></p>
   <div id="acJoin" hidden></div>
   <div class="acct" id="acct">
-    <div id="acOut"><h2>Sign in or make a free account</h2><p>New here, or coming back? It is the same step. Enter your email and we send you a code. A new email makes your free account, and a known one signs you in. One email, one account. Your notes, prayers, highlights, saved verses and settings stay safe on every phone and computer. No password.</p>
-      <form id="acF"><input id="acE" type="email" autocomplete="email" placeholder="Your email" required><button type="submit" class="b p">Email me a code</button></form>
+    <div id="acOut"><h2>Sign in or make a free account</h2><p>New here, or coming back? It is the same step. Enter your email and we send you a link. Tap it and you are in. A new email makes your free account, and a known one signs you in. One email, one account. Your notes, prayers, highlights, saved verses and settings stay safe on every phone and computer. No password.</p>
+      <form id="acF"><input id="acE" type="email" autocomplete="email" placeholder="Your email" required><button type="submit" class="b p">Email me a link</button></form>
+      <button type="button" id="acAlt" hidden style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer;padding:6px 0">Link didn’t work? Type the code instead.</button>
       <form id="acC" hidden style="margin-top:8px"><input id="acK" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email"><button type="submit" class="b p">Confirm code</button></form>
       <p class="msg" id="acM" aria-live="polite"></p></div>
     <div id="acIn" hidden><div class="me"><span class="ok">&#10003;</span><b id="acWho"></b><button type="button" class="b" id="acSync">Sync now</button><button type="button" class="b" id="acX">Sign out</button></div>
@@ -308,8 +309,9 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     $('foot').textContent=u?'Kept on this device and in your account; it comes back on any phone or computer when you sign in there.':'Kept on this device. With a free account (at the top), it goes to your account too, and comes back on any phone or computer.'; }
   $('acF').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acE').value.trim(); if(!em) return; $('acM').textContent='Sending…';
     if(!window.MFacct){ $('acM').textContent='Still opening. Try again in a moment.'; return; }
-    MFacct.send(em).then(function(){ $('acC').hidden=false; $('acK').focus(); $('acM').textContent='Check your email: tap the link in it, or type the code here.'; })
+    MFacct.send(em).then(function(){ $('acAlt').hidden=false; $('acM').textContent='Check your email and tap the button. That’s it.'; })
       .catch(function(err){ $('acM').textContent='Could not send the email'+(err&&err.message?': '+err.message:'')+'.'; }); });
+  $('acAlt').addEventListener('click',function(){ $('acAlt').hidden=true; $('acC').hidden=false; $('acK').focus(); });
   $('acC').addEventListener('submit',function(e){ e.preventDefault(); var k=$('acK').value.replace(/\s/g,''); if(!k) return; $('acM').textContent='Signing in…';
     var em0=$('acE').value.trim(); MFacct.verify(em0,k).then(function(){ if(window.MFjoin&&!raw('mf-sub','')) MFjoin.show($('acJoin'),em0,{}); $('acM').textContent=''; $('acC').hidden=true; $('acK').value=''; toast('Signed in · your things are coming across'); })
       .catch(function(){ $('acM').textContent='That code did not work. Check it, or send a new one.'; }); });
