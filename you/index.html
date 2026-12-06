@@ -12,6 +12,7 @@
 <script src="/fish-lang/tabbar.js" defer></script>
 <script src="/fish-lang/basket.js" defer></script>
 <script src="/fish-lang/account.js" defer></script>
+<script src="/fish-lang/joindevo.js" defer></script>
 <!-- Ken, 20 Oct: "If somebody just wanted to open the Bible and read any scripture and highlight and save highlights, or create notes, or prayers"
      -- the You tab: everything a person keeps in MannaFish in one place. My prayers (add, edit, answered), My notes (from the fish and from the
      Bible), My highlights, Saved verses, My links, and Export. What is kept on this device; signed in on Today, it goes to the account too. -->
@@ -90,6 +91,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   <h1>My stuff</h1>
   <p class="lead">Your prayers, notes, highlights, saved verses, history and settings, all in one place.</p>
   <p style="text-align:center;margin:-4px 0 14px"><button type="button" id="fbOpen" onclick="window.MFfeedback&&MFfeedback.open()" style="border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:8px 16px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer">&#128172;&#xFE0E; Tell us what you think</button></p>
+  <div id="acJoin" hidden></div>
   <div class="acct" id="acct">
     <div id="acOut"><h2>Sign in or make a free account</h2><p>New here, or coming back? It is the same step. Enter your email and we send you a code. A new email makes your free account, and a known one signs you in. One email, one account. Your notes, prayers, highlights, saved verses and settings stay safe on every phone and computer. No password.</p>
       <form id="acF"><input id="acE" type="email" autocomplete="email" placeholder="Your email" required><button type="submit" class="b p">Email me a code</button></form>
@@ -309,7 +311,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     MFacct.send(em).then(function(){ $('acC').hidden=false; $('acK').focus(); $('acM').textContent='Check your email: tap the link in it, or type the code here.'; })
       .catch(function(err){ $('acM').textContent='Could not send the email'+(err&&err.message?': '+err.message:'')+'.'; }); });
   $('acC').addEventListener('submit',function(e){ e.preventDefault(); var k=$('acK').value.replace(/\s/g,''); if(!k) return; $('acM').textContent='Signing in…';
-    MFacct.verify($('acE').value.trim(),k).then(function(){ $('acM').textContent=''; $('acC').hidden=true; $('acK').value=''; toast('Signed in · your things are coming across'); })
+    var em0=$('acE').value.trim(); MFacct.verify(em0,k).then(function(){ if(window.MFjoin&&!raw('mf-sub','')) MFjoin.show($('acJoin'),em0,{}); $('acM').textContent=''; $('acC').hidden=true; $('acK').value=''; toast('Signed in · your things are coming across'); })
       .catch(function(){ $('acM').textContent='That code did not work. Check it, or send a new one.'; }); });
   $('acX').addEventListener('click',function(){ if(!confirm('Sign out? What is on this device stays here.')) return; MFacct.out().then(acctUI); });
   $('acSync').addEventListener('click',function(){ $('acS').textContent='Syncing…'; MFacct.sync().then(function(){ acctUI(); all(); toast('Up to date'); }); });

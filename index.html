@@ -2016,6 +2016,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   </section>
   <div class="notesbox acctbox" id="acctBox" hidden>
     <div class="mshd"><button type="button" class="ptc pthome mshome"><span aria-hidden="true">&#8962;&#xFE0E;</span><span class="msHomeLab">Home</span></button><b class="msttl"><span id="acctSheetT">Sign in</span></b><span class="msgap"></span></div>
+    <div id="acctJoin" hidden></div>
     <div id="acctOut"><b id="acctHd">New here, or coming back? It is the same step.</b><p class="rnote" id="acctWhy">Enter your email and we send you a code. A new email makes your free account, and a known one signs you in. One email, one account. No password.</p>
       <form id="acctEmailF" class="acctrow"><input id="acctEmail" type="email" required autocomplete="email" placeholder="you@email.com"><button class="toolbtn" type="submit" id="acctSend">Email me a code</button></form>
       <form id="acctCodeF" class="acctrow" hidden><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email"><button class="toolbtn" type="submit" id="acctGo">Confirm code</button></form>
@@ -5273,7 +5274,7 @@ window.MF=(function(){
         $('acctMsg').textContent=T('Check your email and tap “Sign in to MannaFish”. Or type the code from the email here.','Revisa tu correo y toca “Entrar a MannaFish”. O escribe aquí el código del correo.'); })
       .catch(function(err){ $('acctMsg').textContent=T('Could not send the email','No se pudo enviar el correo')+(err&&err.message?': '+err.message:''); }); });
   $('acctCodeF').addEventListener('submit',function(e){ e.preventDefault(); var code=$('acctCode').value.replace(/\s/g,''); if(!code) return;
-    sb.auth.verifyOtp({email:$('acctEmail').value.trim(),token:code,type:'email'}).then(function(r){ if(r.error) throw r.error; $('acctMsg').textContent=''; $('acctCodeF').hidden=true; $('acctCode').value=''; })
+    var em0=$('acctEmail').value.trim(); sb.auth.verifyOtp({email:em0,token:code,type:'email'}).then(function(r){ if(r.error) throw r.error; (function(){ var seen=''; try{ seen=localStorage.getItem('mf-sub')||''; }catch(e){} if(!seen){ var jt=document.createElement('script'); var go=function(){ MFjoin.show($('acctJoin'),em0,{es:(window.MF&&MF.lang==='es')}); }; if(window.MFjoin) go(); else { jt.src='/fish-lang/joindevo.js'; jt.onload=go; document.head.appendChild(jt); } } })(); $('acctMsg').textContent=''; $('acctCodeF').hidden=true; $('acctCode').value=''; })
       .catch(function(){ $('acctMsg').textContent=T('That code did not work. Check it, or send a new one.','Ese código no funcionó. Revísalo o pide uno nuevo.'); }); });
   $('acctOutBtn').addEventListener('click',function(){ sb&&sb.auth.signOut(); });
   ['acctNotes','acctAct'].forEach(function(id){ $(id).addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(!b) return; if(/^BIBLE:/.test(b.dataset.k)){ location.href='/bible/?r='+encodeURIComponent(b.dataset.k.slice(6).replace(/[–-]\d+$/,'').replace(/,.*$/,'')); return; } if(DATA[b.dataset.k]) pick(b.dataset.k,true); }); });
