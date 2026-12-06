@@ -2278,10 +2278,10 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
 
 <section class="section" id="liteSignup"><div class="wrap" style="max-width:34rem">
   <h2 id="lsH">Get the free MannaFish devotional, starting January 1.</h2>
-  <p id="lsP">Enter your email (or your phone, for text) and we&rsquo;ll start sending it on January 1, 2027.</p>
+  <p id="lsP">Enter your email and we&rsquo;ll start sending it on January 1, 2027.</p>
   <form id="liteForm" class="form" style="display:grid;gap:10px">
     <p style="display:none"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-    <div class="freq" role="radiogroup" aria-label="Send it by"><label><input type="radio" name="lsBy" value="Email" checked> Email</label><label><input type="radio" name="lsBy" value="Text"> Text message</label></div>
+    <input type="hidden" name="lsBy" value="Email" checked>
     <input id="lsEmail" type="email" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required>
     <input id="lsPhone" type="tel" placeholder="Mobile number" autocomplete="tel" aria-label="Mobile number" hidden>
     <div class="freq" role="radiogroup" aria-label="How often"><label><input type="radio" name="lsHow" value="Daily" checked> Daily</label><label><input type="radio" name="lsHow" value="Weekly"> Weekly</label><label><input type="radio" name="lsHow" value="Monthly"> Monthly</label></div>
