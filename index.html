@@ -2091,14 +2091,13 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
       <input type="hidden" name="form-name" value="devotional"><input type="hidden" name="language" class="langfield" value="en"><input type="hidden" name="time-zone" class="tzfield">
       <p style="display:none"><label>Leave this empty <input name="bot-field"></label></p>
       <div class="wide chkrow">
-        <span class="freq inline"><label><input type="radio" name="send-by" value="Email" checked> Email</label><label><input type="radio" name="send-by" value="Text"> Text message</label></span>
+        <span class="freq inline"><label><input type="radio" name="send-by" value="Email" checked> Email</label></span>
         <span class="freq inline"><label><input type="radio" name="how-often" value="Daily" checked> Daily</label><label><input type="radio" name="how-often" value="Weekly"> Weekly</label><label><input type="radio" name="how-often" value="Monthly"> Monthly</label></span>
       </div>
-      <p class="wide freqnote">Daily: a different fish every morning, Sunday to Friday (two on Friday). Weekly: one on Sunday, and the devotional picks up where you left off. By email or by text.</p>
+      <p class="wide freqnote">Daily: a different fish every morning, Sunday to Friday (two on Friday). Weekly: one on Sunday, and the devotional picks up where you left off.</p>
       <label>Your name<input name="name" autocomplete="name"></label>
       <label id="devoEmailL">Email<input name="email" type="email" autocomplete="email" required></label>
       <label id="devoPhoneL" hidden>Mobile<input name="phone" type="tel" autocomplete="tel"></label>
-      <p class="wide consent">Free. By signing up for texts, you agree to receive the MannaFish devotional by text (daily, weekly or monthly, as you choose). Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. <a href="/privacy/">Privacy &amp; Terms</a></p>
       <!-- Ken, 8 Nov: the free-merch offer lives inside the devotional sign-up, with the address to send it to -->
       <h3 class="wide merchh">Free MannaFish Merch!</h3>
       <p class="wide rnote" style="margin:0">Free MannaFish decals, apparel and tools to share with others are under development, and coming soon. Sign up now, and we will tell you when they are ready.</p>
@@ -2302,7 +2301,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
     <label for="email" style="position:absolute;left:-9999px">Email address</label>
     <div class="freq" role="radiogroup" aria-label="Send it by">
       <label><input type="radio" name="send-by" value="Email" checked data-by="email"> Email</label>
-      <label><input type="radio" name="send-by" value="Text" data-by="text"> Text message</label>
+      
     </div>
     <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required data-for="email">
     <input id="phone" name="phone" type="tel" placeholder="Mobile number" autocomplete="tel" data-for="text" hidden>
@@ -2311,9 +2310,8 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
       <label><input type="radio" name="how-often" value="Weekly" checked> Weekly</label>
       <label><input type="radio" name="how-often" value="Monthly"> Monthly</label>
     </div>
-    <p class="freqnote">Daily: a different fish every morning, Sunday to Friday (two on Friday). Weekly: one on Sunday, and the devotional picks up where you left off. By email or by text.</p>
+    <p class="freqnote">Daily: a different fish every morning, Sunday to Friday (two on Friday). Weekly: one on Sunday, and the devotional picks up where you left off.</p>
     <button class="btn btn-primary" type="submit" id="signupBtn">Send me a word</button>
-    <p class="consent">Free. By signing up for texts, you agree to receive the MannaFish devotional by text (daily, weekly or monthly, as you choose). Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. <a href="/privacy/">Privacy &amp; Terms</a></p>
   </form>
   <p class="rnote" id="signupMsg" style="margin-top:14px;color:var(--foam-dim)"></p>
 </div></section>

@@ -15,7 +15,7 @@
     host.hidden=false;
     host.innerHTML='<div class="mfjoin" style="border:1px solid var(--line,#ccc);border-radius:12px;padding:14px;margin:10px 0">'+
       '<b>'+t.h+'</b><p style="margin:6px 0 10px">'+t.p+'</p>'+
-      '<div class="mfjrow" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" data-by="Email" aria-pressed="true">'+t.em+'</button><button type="button" data-by="Text" aria-pressed="false">'+t.tx+'</button></div>'+
+      '<div class="mfjrow" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" data-by="Email" aria-pressed="true">'+t.em+'</button><button type="button" data-by="Text" aria-pressed="false">'+t.tx+'</button></div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select aria-label="How often" class="mfjf"><option value="Daily">'+t.d+'</option><option value="Weekly">'+t.w+'</option><option value="Monthly">'+t.m+'</option></select>'+
       '<input class="mfjp" type="tel" autocomplete="tel" placeholder="'+esc(t.ph)+'" hidden style="flex:1;min-width:160px"></div>'+
       '<p class="mfjc" hidden style="font-size:.8rem;margin:0 0 8px">'+t.consent+'</p>'+
