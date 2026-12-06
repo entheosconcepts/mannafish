@@ -2696,6 +2696,8 @@ window.MF=(function(){
     n.hidden=!say; if(say) n.textContent=MF.lang==='es'?'Este pez solo está dibujado en inglés por ahora. Los 24 pescados originales sí están en español.':'This fish is only drawn in English for now. The original 24 fish are in other languages.'; }
   function pick(k,scroll){
     cur=k; var d=DATA[k]; setTimeout(xNote,0);
+    /* Ken, 6 Dec: a different word chosen on the fish card (Go Fish) must change the Bible app's title and passage too */
+    if(document.documentElement.classList.contains('card')&&window.top!==window.self){ try{ var fr=(SAY.en[k]&&SAY.en[k][2])||(d.refs&&d.refs[0]&&d.refs[0][0])||''; var first=!window.__mfPicked; window.__mfPicked=1; parent.postMessage({mfcard:1,fishTitle:d.title,goRef:first?'':fr},location.origin); }catch(e){} }
     // Spanish fish (Ken's fish and tail, Spanish word and RVR1960 verse) when in Spanish
     fillMain(k);
     var fb=$('fishbox'); fb.classList.remove('splash'); void fb.offsetWidth; fb.classList.add('splash');
