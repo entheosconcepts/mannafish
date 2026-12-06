@@ -121,3 +121,8 @@ Ken, 25 Oct: launch the free devotional first (digital only), decals "coming soo
   and the Bible-in-a-year fish 267 of 624. All can become action words and keep the daily readings: most switch to a verb in
   their own verse, about 61 need another verse from the same day's reading. Waiting on Ken: he may update the word list
   first. Then a draft list (old word, new word, verse) for him to approve on the edit sheet, and the builder redraws them.
+
+## Three stages (Ken, 6 Dec 2026)
+1. **Now, public:** after Ken says "push it live", manna-fish.com shows the plain devotional (today's fish, flip, Listen, Read, verses, sign-up). Everything else is closed. On the manna-fish.com Netlify site set `MF_SEND_FROM` = `2027-01-01` and REMOVE `MF_SEND_OFF` (the date now holds the daily sends). Keep `MF_PREVIEW_KEY`. Leave `MF_LAUNCHED` unset.
+2. **17 Dec soft launch:** friends open `https://manna-fish.com/?preview=<MF_PREVIEW_KEY>` once; that phone then sees the whole site for 30 days.
+3. **1 Jan 2027, midnight Eastern:** the gate opens by itself and daily sends begin (7am local). On the TEST site set `MF_SEND_OFF` = `1` that day so no one gets two. Check the Google Search Console steps.

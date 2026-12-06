@@ -1,11 +1,19 @@
 // The gate (Ken, 9 Nov: "keep it from being active and public until I am ready").
+// Ken, 6 Dec: the public sees the plain devotional (today's fish, flip, Listen, Read, tap a verse, sign-up; no Bible app or tools): the home page with the "lite" cookie set here,
+// plus the pictures, data files and the few /api routes it needs. People with the private link (?preview=KEY) see everything. Everything opens by itself at midnight
+// Eastern on 1 Jan 2027 (or MF_LAUNCH_AT, or MF_LAUNCHED=1). Pages, tools and other /api routes stay closed until then.
 // On manna-fish.com only, until MF_LAUNCHED=1 is set in Netlify, the public sees one "Coming soon" page.
 // Ken (and anyone he shares the link with) opens https://manna-fish.com/?preview=<MF_PREVIEW_KEY> once; a cookie then lets that phone in.
 // The test site (yadamannafishtest.netlify.app) and deploy previews are never gated. No key set = nobody can preview (fails closed).
 // These stay open so printed QR codes and email links keep working: /q/<code>, the QR address list, unsubscribe, the text-reply webhook.
 const HOSTS = /^(www\.)?manna-fish\.com$/i;
 // Ken, 17 Nov: the pre-launch page (what members will see), its sign-up, the privacy and terms page and the few files they use are public, so the carrier's reviewer can see a real business and a real opt-in; everything else stays behind the gate
-const OPEN = [/^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/];
+const OPEN = [/^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/];
+
+const LAUNCH_AT = Date.parse('2027-01-01T00:00:00-05:00');
+// what the plain devotional needs: its pictures, fonts, data and scripts (never the other pages), and only these /api routes (each keeps its own per-visitor limits)
+const STATIC = /\.(svg|png|jpe?g|webp|gif|ico|css|js|mjs|json|woff2?|ttf|otf|mp3|m4a|ogg|wav|txt)$/i, NOSTATIC = /^\/(admin|print|dash|tools|docs)\//;
+const LITE_API = [/^\/api\/today-fish$/, /^\/api\/say$/, /^\/api\/tts$/, /^\/api\/voice$/, /^\/api\/pond$/, /^\/today\/?$/, /^\/devotional\/?$/];
 
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>MannaFish: coming soon</title>
@@ -21,7 +29,10 @@ export default async (request, context) => {
   const url = new URL(request.url);
   if (!HOSTS.test(url.hostname)) return context.next();                       // the test site and previews: never gated
   const env = (k) => (typeof Netlify !== 'undefined' && Netlify.env ? Netlify.env.get(k) : '') || '';
-  if (env('MF_LAUNCHED') === '1') return context.next();                     // launched
+  const hadLite = /(?:^|;\s*)mf-lite=1/.test(request.headers.get('cookie') || '');
+  const full = async () => { const res = await context.next(); if (hadLite) res.headers.append('set-cookie', 'mf-lite=; Path=/; Max-Age=0; Secure; SameSite=Lax'); return res; };   // the plain devotional ends when the full site opens
+  const at = Date.parse(env('MF_LAUNCH_AT')) || LAUNCH_AT;
+  if (env('MF_LAUNCHED') === '1' || Date.now() >= at) return full();         // launched
   if (OPEN.some((r) => r.test(url.pathname))) return context.next();
   const key = env('MF_PREVIEW_KEY');
   const given = url.searchParams.get('preview');
@@ -29,8 +40,12 @@ export default async (request, context) => {
     url.searchParams.delete('preview');
     return new Response(null, { status: 302, headers: { location: url.pathname + (url.search || ''), 'set-cookie': `mf-preview=${encodeURIComponent(key)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`, 'cache-control': 'no-store' } });
   }
-  if (key && same(cookieOf(request, 'mf-preview'), key)) return context.next();
-  if (url.pathname === '/' && !url.search) return context.rewrite('/prelaunch/');   // the public home page while the rest is held back
+  if (key && same(cookieOf(request, 'mf-preview'), key)) return full();
+  const get = request.method === 'GET' || request.method === 'HEAD';
+  if (get && url.pathname === '/') { const res = await context.next(); res.headers.append('set-cookie', 'mf-lite=1; Path=/; Max-Age=86400; Secure; SameSite=Lax'); return res; }   // the plain devotional
+  if (get && STATIC.test(url.pathname) && !NOSTATIC.test(url.pathname)) return context.next();
+  if (LITE_API.some((r) => r.test(url.pathname))) return context.next();
+  if (url.pathname.startsWith('/api/')) return Response.json({ error: 'closed' }, { status: 403, headers: { 'cache-control': 'no-store' } });   // the app's other routes: closed until opening day (a plain answer, not a page)
   return new Response(PAGE, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 };
 

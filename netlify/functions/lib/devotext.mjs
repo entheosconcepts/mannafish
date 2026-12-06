@@ -4,6 +4,7 @@
 // it and a link to read and listen (Daily: Sunday to Friday, two on Friday; Weekly: Sundays; Monthly: the first Sunday). Nothing
 // on the Sabbath. STOP ends it; anything else they text back (a prayer request) is emailed to MannaFish.
 import { store, dueToday } from './devo.mjs';
+import { beforeStart, startLabel } from './startdate.mjs';
 import { localNow, todaysManna, welcomeManna, todaysCatch, welcomeCatch, sabbathRest, SEND_HOUR, DEFAULT_TZ, fishInfo } from './manna.mjs';
 import { sendSms, e164, DEAD, smsAllowed, mediaOn } from './sms.mjs';
 import WORDS from './words.json';
@@ -113,6 +114,10 @@ export async function confirm(phone, now = new Date()) {
   const { key, rec } = all[0], tz = rec.tz || DEFAULT_TZ, here = localNow(now, tz);
   for (const o of all.slice(1)) if (!o.rec.unsub) await store().setJSON(o.key, { ...o.rec, unsub: true, merged: key });
   const es = rec.lang === 'es', r = { ...rec, unsub: false, smsOk: now.toISOString(), updated: now.toISOString() };
+  if (beforeStart(now)) {   // Ken, 6 Dec: before the start day, YES only confirms; the first text comes on the start day
+    await store().setJSON(key, { ...r, welcomeDue: false, lastSent: here.date });
+    return es ? `¡Listo! Su devocional gratuito de MannaFish por texto empieza el ${startLabel('es')}. Responda STOP para cancelar.` : `You're in! Your free MannaFish devotional by text starts ${startLabel('en')}. Reply STOP to end.`;
+  }
   if (sabbathRest(now, tz)) {
     await store().setJSON(key, { ...r, welcomeDue: true });
     return es ? '¡Listo! Su primer MannaFish llegará después del día de reposo (el sábado por la noche). Responda STOP para cancelar.'

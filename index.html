@@ -2,9 +2,29 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MannaFish</title>
+<title>MannaFish: a free daily Scripture word study devotional</title>
+<meta name="description" content="MannaFish is a free word study devotional: one word of Scripture in the middle of a fish, with its verse around it, its Hebrew and Greek, and the verses that trace it. Listen, read, and sign up free by email or text.">
+<link rel="canonical" href="https://manna-fish.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MannaFish"><meta property="og:title" content="MannaFish: a free daily Scripture word study devotional">
+<meta property="og:description" content="One word of Scripture in the middle of a fish, with its verse around it. Free, by email or text.">
+<meta property="og:url" content="https://manna-fish.com/"><meta property="og:image" content="https://manna-fish.com/brand/mannafish-wordmark-fish.png">
 <script>/* Ken, 17 Nov: coming from the inbox the page showed a wrong fish for a split second, then today's. The fish stays hidden until today's fish is known (or 3 seconds pass). */(function(){ try{ var q=location.search+location.hash, today=new Date().toDateString(), c=JSON.parse(localStorage.getItem('mf-catch-today')||'null'), cached=c&&c.d===today; if(/[?&#]fish=/.test(q)||!/[?&#]w=/.test(q)){ document.documentElement.classList.add('fishwait'); setTimeout(function(){ document.documentElement.classList.remove('fishwait'); },cached?1500:3000); }   /* Ken, 29 Nov: "Pray showed, then it changed to Enquire": a saved fish from earlier today can be out of date, so the fish waits for today's (1.5 s at most) */ }catch(e){} })();</script>
 <style>html.fishwait #stage,html.fishwait #fishbox{visibility:hidden}</style>
+<script>/* Ken, 6 Dec: the plain public devotional (manna-fish.com before opening day): the gate sets this cookie; ?lite=1 shows it anywhere, for testing */
+(function(){ try{ if(/(?:^|;\s*)mf-lite=1/.test(document.cookie)||/[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); }catch(e){} })();</script>
+<style id="liteCss">
+#liteSignup{display:none}
+html.lite #liteSignup{display:block}
+html.lite #signBar,html.lite .mftabs,html.lite .mfbkfab,html.lite #bkFab,html.lite #bkBox,html.lite #mfIntro,html.lite #tour,html.lite #resumeBar,
+html.lite #cmpBtn,html.lite #ptBtn,html.lite #siteMore,html.lite #siteMenu,html.lite #ftTwo,html.lite #fsBtn,html.lite #shBtn,html.lite #bkAdd,html.lite .fishlang,html.lite .vpc,
+html.lite #dgMusic,html.lite #dvPrayLink,html.lite #dgSkip,html.lite .offerbtn,html.lite #reach,html.lite #story,html.lite #reach2,html.lite #give,html.lite #devotional,
+html.lite #stories,html.lite #ministry,html.lite #signup-section,html.lite #fishnet,html.lite #meaning,html.lite #sponsor,html.lite #hlSel,html.lite #scrSel,html.lite #hearSel,html.lite #hearBox{display:none!important}
+html.lite .offerrow,html.lite #devoBox,html.lite #giftBox,html.lite .spklang{display:none!important}
+html.lite #rLang,html.lite #rVer,html.lite #rPen,html.lite #rHlMore,html.lite #rYouV,html.lite #rYouVHint,html.lite #rNote a{display:none!important}   /* the verse reader keeps listening, the original-language and expand buttons; no other versions, highlighting or notes */
+html.lite #today{padding-bottom:12px}
+html.lite .nav .navc{justify-content:center}
+</style>
+
 <script>document.documentElement.setAttribute("translate","no");document.documentElement.classList.add("notranslate");</script>
 <script>try{if(localStorage.getItem("mf-mode")==="light")document.documentElement.setAttribute("data-mode","light");}catch(e){}</script>
 <script src="/fish-lang/spell/spell.js" defer onload="MFspell.watch('#notesText,#psT,#psB,#ptCNote,#fsText')"></script>
@@ -2254,6 +2274,21 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
     <a class="btn btn-primary" href="#sponsor">Sponsor decals</a>
     <a class="btn btn-ghost" href="#today">See the devotional again</a>
   </div>
+</div></section>
+
+<section class="section" id="liteSignup"><div class="wrap" style="max-width:34rem">
+  <h2 id="lsH">Get the free MannaFish devotional, starting January 1.</h2>
+  <p id="lsP">Enter your email (or your phone, for text) and we&rsquo;ll start sending it on January 1, 2027.</p>
+  <form id="liteForm" class="form" style="display:grid;gap:10px">
+    <p style="display:none"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="freq" role="radiogroup" aria-label="Send it by"><label><input type="radio" name="lsBy" value="Email" checked> Email</label><label><input type="radio" name="lsBy" value="Text"> Text message</label></div>
+    <input id="lsEmail" type="email" placeholder="you@email.com" autocomplete="email" aria-label="Email address" required>
+    <input id="lsPhone" type="tel" placeholder="Mobile number" autocomplete="tel" aria-label="Mobile number" hidden>
+    <div class="freq" role="radiogroup" aria-label="How often"><label><input type="radio" name="lsHow" value="Daily" checked> Daily</label><label><input type="radio" name="lsHow" value="Weekly"> Weekly</label><label><input type="radio" name="lsHow" value="Monthly"> Monthly</label></div>
+    <button class="btn btn-primary" type="submit" id="lsGo">Sign me up</button>
+    <p class="consent" id="lsConsent" hidden>Free. By signing up for texts, you agree to receive the MannaFish devotional by text (daily, weekly or monthly, as you choose). Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. <a href="/privacy/">Privacy &amp; Terms</a></p>
+  </form>
+  <p class="rnote" id="lsMsg" aria-live="polite" style="margin-top:12px"></p>
 </div></section>
 
 <section class="section signup" id="signup-section"><div class="wrap">
@@ -6040,5 +6075,22 @@ body.mfediting{padding-top:54px!important}
   var tk=0; function follow(){ if(tk) return; tk=requestAnimationFrame(function(){ tk=0; var r=f.getBoundingClientRect(); try{ f.contentWindow.postMessage({mfsb:'y',y:Math.max(0,70-r.top)},location.origin); }catch(x){} }); }
   window.addEventListener('scroll',follow,{passive:true}); window.addEventListener('resize',follow);
   if(sd||ex||w) setTimeout(function(){ var s=document.getElementById('sponsor'); if(s) s.scrollIntoView({block:'start'}); },900);
+})();
+</script>
+
+<script>
+/* Ken, 6 Dec: the plain public devotional's sign-up: email or text now, the devotional starts on the start day; the same /api/devo-subscribe as the other forms */
+(function(){ var f=document.getElementById('liteForm'); if(!f) return; var $=function(i){ return document.getElementById(i); }, busy=false;
+  var by=function(){ return (f.querySelector('input[name=lsBy]:checked')||{}).value||'Email'; };
+  [].forEach.call(f.querySelectorAll('input[name=lsBy]'),function(r){ r.addEventListener('change',function(){ var t=by()==='Text'; $('lsEmail').hidden=t; $('lsEmail').required=!t; $('lsPhone').hidden=!t; $('lsPhone').required=t; $('lsConsent').hidden=!t; }); });
+  f.addEventListener('submit',function(e){ e.preventDefault(); if(busy) return; var t=by()==='Text', es=(window.MF&&MF.lang==='es'), m=$('lsMsg'), tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(x){}
+    var p=new URLSearchParams({'form-name':'lite','send-by':by(),email:t?'':$('lsEmail').value.trim(),phone:t?$('lsPhone').value.trim():'','how-often':(f.querySelector('input[name=lsHow]:checked')||{}).value||'Daily',language:es?'es':'en','time-zone':tz,'bot-field':f.querySelector('[name=bot-field]').value});
+    busy=true; m.textContent='Signing you up…';
+    fetch('/api/devo-subscribe',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:p.toString()}).then(function(r){ if(r.status===429){ throw 'many'; } if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){ busy=false; try{ localStorage.setItem('mf-sub','1'); }catch(x){}
+        if(j.text==='full'){ m.textContent='Text devotionals are full right now. They are a free gift and every message costs money, so we have to limit them for now. Please choose email.'; return; }
+        if(j.text==='bad'){ m.textContent='That number did not work. Check it, or choose email.'; return; }
+        m.textContent=j.confirm?'Almost done: check your email and tap the button to confirm. Your devotional starts January 1. We send nothing until you confirm.':j.text==='asked'?'Check your phone: we sent a text. Reply YES to confirm. Your devotional starts January 1.':j.already?'You are already signed up. Nothing more to do.':'You are signed up. Your devotional starts January 1.'; f.querySelectorAll('button,input').forEach(function(x){ x.disabled=true; }); })
+      .catch(function(er){ busy=false; m.textContent=er==='many'?'Too many sign-ups from here. Please try again in an hour.':'That did not work. Check the details and try again.'; }); });
 })();
 </script>
