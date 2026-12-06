@@ -2332,13 +2332,23 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
 <section class="section sponsorend" id="sponsor"><div class="wrap">
   <div class="section-head" style="max-width:44em;margin-inline:auto;text-align:center">
     <span class="eyebrow">Sponsor a Hub</span>
-    <h2>Make this design a MannaFish.<br>Sponsor a Hub.</h2>
-    <p><b>A Hub</b> is a place that gives MannaFish away free: a shop counter, a church, a business. We fill Hubs with the fish people favorite most in their baskets, their leftovers. Sponsors keep Hubs supplied with 100 to 1,000 decals, and a sponsor can be the Ambassador too. Give them away.</p>
-    <p style="font:italic 1.25rem/1.5 Spectral,Georgia,serif;margin:18px 0;color:var(--foam,#eaf0f0)">Give a MannaFish, feed him a meal.<br>Teach a man 2 Fish, feed him for life.</p>
-    <p><b>How does it feed for life?</b> Take 2 fish. Feed on the Word with the free daily devotional. Give thanks, pray about who gets the second fish, and give it away. That is multiplication: 2 fish and 5 loaves, which is why MannaFish is always free.</p>
-    <p style="font-size:.95rem;opacity:.8">Choose a word, add a link and a logo, and watch the card come together. A proof is sent for approval before anything is printed. Nothing is charged here.</p>
+    <h2>Sponsor a Hub</h2>
+    <p>A Hub is a place where MannaFish can be received as a free gift. We encourage people to take two: one for yourself, one to give away.</p>
+    <p>MannaFish products are never for resale. They are only available through MannaFish Hubs, as a free gift, or through an Ambassador: someone equipped to be a gift giver.</p>
+    <p>We fill Hubs with MannaFish gifts for their baskets, and we believe God for the miracle of leftovers. Sponsors keep Hubs supplied with decals, t-shirts, hats and other free gifts that point people to the greatest gift giver, Jesus Christ. &ldquo;For God so loved the world that he gave&hellip;&rdquo; (John 3:16)</p>
+    <p>We want to equip people to grow in their faith and to share their faith with others.</p>
   </div>
+  <!-- Ken, 6 Dec: the sponsor builder is not ready. Only Ken (signed in as admin) sees it; everyone else sees "opening soon". -->
+  <div id="sponsorSoon" style="text-align:center;margin-top:18px"><p><b>Sponsoring a Hub is opening soon.</b></p><p><a class="btn btn-primary" href="/hubs/">See where MannaFish is given away</a></p></div>
+  <div id="sponsorBuilder" hidden>
   <iframe id="sponsorFrame" title="Sponsor a Hub" loading="lazy" style="width:100%;min-height:880px;border:0;display:block;margin-top:10px;background:#000" allow="clipboard-write"></iframe>
+  </div>
+  <script>
+  (function(){ function adm(){ try{ return localStorage.getItem('mf-admin-on')==='1'&&!!localStorage.getItem('mf-admin-key'); }catch(e){ return false; } }
+    function sh(){ var on=adm(), bl=document.getElementById('sponsorBuilder'), so=document.getElementById('sponsorSoon'); if(bl) bl.hidden=!on; if(so) so.hidden=on; }
+    sh(); window.addEventListener('mf-admin',sh); window.addEventListener('storage',sh); })();
+  </script>
+
 </div></section>
 
 <footer class="foot"><div class="wrap">
@@ -5994,7 +6004,7 @@ body.mfediting{padding-top:54px!important}
 <script>
 /* ---- the parts under the devotional: a header each, closed until tapped (Ken, 17 Nov) ---- */
 (function(){
-  var LIST=[['reach','What is MannaFish?','Why it is free, and why we give'],['story','What is “2 Fish”?','Keep one, give one'],['signup-section','Get the free word study by email','Daily or weekly, no cost']];
+  var LIST=[['reach','What is MannaFish?','Why it is free, and why we give'],['story','What is “2 Fish”?','Keep one, give one'],['signup-section','Sign up for the free word study devotional','By email or text · daily, weekly or monthly']];
   function open(sec){ if(!sec||!sec.classList.contains('acc-closed')) return; sec.classList.remove('acc-closed'); sec.classList.add('acc-open'); var b=sec.querySelector(':scope>.acc-h'); if(b) b.setAttribute('aria-expanded','true'); }
   function shut(sec){ sec.classList.add('acc-closed'); sec.classList.remove('acc-open'); var b=sec.querySelector(':scope>.acc-h'); if(b) b.setAttribute('aria-expanded','false'); }
   LIST.forEach(function(r){ var sec=document.getElementById(r[0]); if(!sec) return; var b=document.createElement('button'); b.type='button'; b.className='acc-h'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls',r[0]);
