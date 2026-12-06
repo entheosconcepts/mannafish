@@ -3,6 +3,7 @@
 Everything here is on the test site (https://yadamannafishtest.netlify.app/) until Ken says "push it live".
 
 ## Before family and friends (soft launch)
+- [ ] **Ken, URGENT:** cancel ElevenLabs. A $6.00 charge arrived on 6 Dec (receipt from Eleven Labs Inc., #2099-0205-4158). Sign in at elevenlabs.io, open your profile and Subscription, and choose Cancel, then check your card or Stripe for further charges and ask them for a refund of this one. The site does NOT use ElevenLabs (code removed 12 Nov, no ElevenLabs key in the project), so nothing on MannaFish breaks. Also delete any ElevenLabs key or variable left in Netlify (on both sites) if you ever added one. Claude cannot cancel it for you.
 - [ ] **Ken:** try 💡 Explain & apply on a few chapters you know well (Bible → toolbox → Explain & apply, or select a verse → Explain). Tell Claude anything wrong, strange or off-tradition; Claude tightens the rules. Have a pastor spot-check a sample before launch.
 - [ ] **Ken:** decide which tradition the explanations should lean toward (the safest is broad, widely shared Christian teaching, which is what it is told to do now).
 - [ ] **Later:** Matthew Henry, Spurgeon, Barnes, Clarke, Gill and Jamieson-Fausset-Brown (public domain) need a source the build environment can reach; Chuck Smith and David Guzik need permission.
