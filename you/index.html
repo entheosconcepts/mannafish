@@ -315,6 +315,10 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   $('acC').addEventListener('submit',function(e){ e.preventDefault(); var k=$('acK').value.replace(/\s/g,''); if(!k) return; $('acM').textContent='Signing in…';
     var em0=$('acE').value.trim(); MFacct.verify(em0,k).then(function(){ if(window.MFjoin&&!raw('mf-sub','')) MFjoin.show($('acJoin'),em0,{}); $('acM').textContent=''; $('acC').hidden=true; $('acK').value=''; toast('Signed in · your things are coming across'); })
       .catch(function(){ $('acM').textContent='That code did not work. Check it, or send a new one.'; }); });
+  function onLink(d){ d=d||{}; if(!d.ok){ $('acM').textContent='That sign-in link has expired or was already used. Enter your email to get a new one.'; return; }
+    $('acM').textContent=''; if(d.email&&!raw('mf-sub','')) (function w(n){ if(window.MFjoin) MFjoin.show($('acJoin'),d.email,{}); else if(n<40) setTimeout(function(){ w(n+1); },150); })(0); try{ acctUI(); }catch(er){} toast('Signed in · your things are coming across'); }
+  window.addEventListener('mf-link',function(e){ onLink(e.detail); }); if(window.MFlinkDetail) onLink(window.MFlinkDetail);
+  if(window.MFlinkState==='working') $('acM').textContent='Signing you in…';
   $('acX').addEventListener('click',function(){ if(!confirm('Sign out? What is on this device stays here.')) return; MFacct.out().then(acctUI); });
   $('acSync').addEventListener('click',function(){ $('acS').textContent='Syncing…'; MFacct.sync().then(function(){ acctUI(); all(); toast('Up to date'); }); });
   (function hook(n){ if(!window.MFacct){ if(n<50) setTimeout(function(){ hook(n+1); },200); return; } MFacct.on(function(u,what){ acctUI(); if(!what) orFetch(); all(); }); acctUI(); orFetch(); })(0);
