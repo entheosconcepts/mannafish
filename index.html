@@ -139,7 +139,7 @@ a{color:inherit}
 .back .hr{height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent);
   margin:2.4cqw 0;opacity:.7}
 .langs{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 3.4cqw}
-.langs .div{background:var(--line)}
+.langs .div{background:var(--line);order:2}.langs .lang[data-c=h]{order:1}.langs .lang[data-c=g]{order:3}   /* Ken, 6 Dec: Hebrew on the left, Greek on the right */
 .langs.one{grid-template-columns:1fr!important}.langs.one .div{display:none}
 .lang{text-align:center}
 .lang .top{display:flex;align-items:baseline;justify-content:center;gap:1.6cqw;flex-wrap:wrap}
