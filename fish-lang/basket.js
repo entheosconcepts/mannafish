@@ -25,6 +25,7 @@
   function css(){ if(document.getElementById('mfBkCss')) return; var s=document.createElement('style'); s.id='mfBkCss';
     s.textContent='.mfbkfab{position:fixed;left:10px;top:max(8px,env(safe-area-inset-top));z-index:80;border:0;border-radius:999px;background:#f5d76e;color:#111;font:800 1rem Archivo,system-ui,sans-serif;padding:10px 16px;cursor:pointer;box-shadow:0 10px 30px -8px #000}'
       +'.mfbkfab[hidden]{display:none}'
+      +'body>header,body>.wrap>header,.top:has(>a.brand){position:relative;min-height:2.6rem}body>header>a.brand,body>.wrap>header>a.brand,.top>a.brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}'   /* Ken, 6 Dec: MannaFish always in the middle, never under the basket button */
       // Ken, 2 Nov: "move the basket down a little so it is not blocking features" -- while a window is open at the bottom (the Bible's
       // verse window, word study, lists), the basket drops to the bottom corner, beside "Swipe up for more", out of the buttons' way
       +''
