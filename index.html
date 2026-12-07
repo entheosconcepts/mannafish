@@ -47,6 +47,7 @@ html.lite .nav .navc{justify-content:center}
 (function(){ try{ var q=location.search, h=location.hash;
   if(/[?&]card=1\b/.test(q)){ document.documentElement.classList.add('card'); return; }
   if(window.top!==window.self) return;
+  if(/(?:^|;\s*)mf-lite=1/.test(document.cookie)||/[?&]lite=1/.test(q)) return;   /* Ken, 7 Dec: the plain public page has no Bible app to go to, so emailed fish links open the fish right here */
   var devo=/[?&](devo|e)=/.test(q); if(devo) localStorage.setItem('mf-sub','1');   /* e=1 is on every fish link in our email, texts and notifications */
   var sub=localStorage.getItem('mf-sub')==='1', stay=/[?&](today|devotional|nored|year|embed|flip|do)=/.test(q);
   if(!devo&&/[?&](w|fish)=(?!today\b)/.test(q)) return;   /* Ken, 7 Dec: a fish a friend shares (?w= or ?fish=, no devo/e marker) opens that fish here, even on a phone that already signed up (it opened the Bible at Mark 1 with no fish) */

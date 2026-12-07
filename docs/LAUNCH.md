@@ -126,3 +126,6 @@ Ken, 25 Oct: launch the free devotional first (digital only), decals "coming soo
 1. **Now, public:** after Ken says "push it live", manna-fish.com shows the plain devotional (today's fish, flip, Listen, Read, verses, sign-up). Everything else is closed. On the manna-fish.com Netlify site set `MF_SEND_FROM` = `2027-01-01` and REMOVE `MF_SEND_OFF` (the date now holds the daily sends). Keep `MF_PREVIEW_KEY`. Leave `MF_LAUNCHED` unset.
 2. **17 Dec soft launch:** friends open `https://manna-fish.com/?preview=<MF_PREVIEW_KEY>` once; that phone then sees the whole site for 30 days.
 3. **1 Jan 2027, midnight Eastern:** the gate opens by itself and daily sends begin (7am local). On the TEST site set `MF_SEND_OFF` = `1` that day so no one gets two. Check the Google Search Console steps.
+
+## Update 7 Dec: no start hold
+Set NOTHING for sends: leave `MF_SEND_FROM` unset and `MF_SEND_OFF` unset on manna-fish.com, so sign-ups get the devotional daily. Keep `MF_PREVIEW_KEY` (testers' private link). Ken sets `MF_LAUNCHED=1` himself on 1 Jan (or the date opens it by itself).
