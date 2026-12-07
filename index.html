@@ -6091,7 +6091,7 @@ body.mfediting{padding-top:54px!important}
       .then(function(j){ busy=false; try{ localStorage.setItem('mf-sub','1'); }catch(x){}
         if(j.text==='full'){ m.textContent='Text devotionals are full right now. They are a free gift and every message costs money, so we have to limit them for now. Please choose email.'; return; }
         if(j.text==='bad'){ m.textContent='That number did not work. Check it, or choose email.'; return; }
-        m.textContent=j.confirm?'Almost done: check your email and tap the button to confirm. We send nothing until you confirm.':j.text==='asked'?'Check your phone: we sent a text. Reply YES to confirm. Your devotional starts January 1.':j.already?'You are already signed up. Nothing more to do.':'You are signed up. Your devotional starts January 1.'; f.querySelectorAll('button,input').forEach(function(x){ x.disabled=true; }); })
+        m.textContent=j.confirm?'Almost done: check your email and tap the button to confirm. We send nothing until you confirm.':j.text==='asked'?'Check your phone: we sent a text. Reply YES to confirm.':j.already?'You are already signed up. Nothing more to do.':'You are signed up. Your devotional starts January 1.'; f.querySelectorAll('button,input').forEach(function(x){ x.disabled=true; }); })
       .catch(function(er){ busy=false; m.textContent=er==='many'?'Too many sign-ups from here. Please try again in an hour.':'That did not work. Check the details and try again.'; }); });
 })();
 </script>
