@@ -4110,7 +4110,7 @@ window.MF=(function(){
   var MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
   /* Ken, 20 Nov: skipping to share while the devotional was playing left it playing; sharing now stops every sound and closes the player */
   function dvHush(){ try{ if(!$('mfPlayer').hidden) plClose(); }catch(e){} try{ stopSpeak(); }catch(e){} try{ document.querySelectorAll('audio').forEach(function(a){ a.pause(); }); }catch(e){} }
-  function dvShareOpen(){ dvHush(); var T=dvT(); if(!T) return; var k=DV.k||cur, sy=(SAY[MF.lang]&&SAY[MF.lang][k])||SAY.en[k]; if(!sy) return;
+  function dvShareOpen(){ dvHush(); var T=dvT(); if(!T) return; var k=cur, sy=(SAY[MF.lang]&&SAY[MF.lang][k])||SAY.en[k]; if(!sy) return;
     /* Ken, 16 Nov: sharing today's MannaFish sends the short /today link (it opens each person's own day's fish and devotional) and says it is a free word study devotional; a fish opened from a pinned link (?w= or ?fish=) is still shared as that fish */
     var pinned=true /* Ken, 6 Dec: the link must show the fish on screen (the /today link previewed Hope while the text said Spread) */, tail=MF.lang==='es'?' Un devocional gratuito de estudio de palabras:':(MF.lang==='en'?' A free word study devotional:':'');
     shareRender({k:k,w:titleIn(MF.lang,k),ref:sy[2],v:sy[1],url:pinned?dvShareLink(k):location.origin+'/today',msg:(T.msg+tail),promo:!!DV.promo}); }
