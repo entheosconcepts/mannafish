@@ -4128,7 +4128,9 @@ window.MF=(function(){
       +'<a class="dgbtn" href="mailto:?subject='+encodeURIComponent(T.subj)+'&body='+encodeURIComponent(body)+'">'+esc(N.mailapp)+'</a></div>')
       +(o.promo?'<div class="dvsb" style="margin-top:10px"><a class="dgbtn" style="background:#f0d87a;border-color:#f0d87a;color:#14181c" href="/hubs/" target="_top">'+esc(N.sponsor)+'</a></div>':'')
       +'<p class="dvsm" id="dvShareMsg"></p><button type="button" class="dvsx" data-a="x">'+esc(T.close)+'</button></div>';
-    e.hidden=false; e._u=o.url; e._b=body; e._t=T; e._n=N; }
+    e.hidden=false; e._u=o.url; e._b=body; e._t=T; e._n=N; e._f=null;
+    /* Ken, 7 Dec: sharing sends the fish PICTURE first (the word inside it), with just the link; the picture is fetched now so the Share button can answer a tap at once */
+    try{ var iu=o.img||(o.k?(DATA[o.k]?'/w/img/'+o.k.toLowerCase()+'.png':'/api/fish-img?k='+encodeURIComponent(o.k)+'&w=800'):''); if(iu&&navigator.canShare){ fetch(iu).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){ var f=new File([bl],'mannafish.png',{type:bl.type||'image/png'}); if(navigator.canShare({files:[f]})&&e._u===o.url) e._f=f; }).catch(function(){}); } }catch(er){} }
   document.addEventListener('click',function(ev){ var e=$('dvShare'); if(!e||e.hidden) return; var b=ev.target.closest('#dvShare [data-a]'); if(!b) return; var a=b.dataset.a;
     if(a==='x') e.hidden=true; else if(a==='email'){ var mr=$('dvMailRow'); if(mr) mr.hidden=!mr.hidden; }
     else if(a==='text'){ $('dvShareMsg').textContent=e._n.textHelp; try{ navigator.clipboard.writeText(e._b).catch(function(){ window.prompt('',e._b); }); }catch(er){ window.prompt('',e._b); } }
@@ -4136,7 +4138,7 @@ window.MF=(function(){
     else if(a==='basket'){ if(e._k) bkAdd(e._k); }
     else if(a==='other'||a==='mkfish'){ e.hidden=true; try{ goFish(); }catch(er){} var g0=document.getElementById('gfSheet'); if(g0) g0._share=true;   /* Ken, 20 Nov: choosing a fish from here goes back to Share with that fish */
       setTimeout(function(){ var gd=document.getElementById('gfSheet'); if(!gd) return; if(a==='other') gfAll(gd); else { var q=gd.querySelector('#gfQ'); if(q){ q.focus(); } } },350); }
-    else if(a==='share'){ try{ navigator.share({title:e._t.subj,text:e._b.replace(' '+e._u,''),url:e._u}).catch(function(){}); }catch(er){} } });
+    else if(a==='share'){ try{ if(e._f){ navigator.share({files:[e._f],text:(MF.lang==='es'?'Un MannaFish gratis para ti:':'A free MannaFish for you:')+' '+e._u}).catch(function(){}); } else navigator.share({title:e._t.subj,text:e._b.replace(' '+e._u,''),url:e._u}).catch(function(){}); }catch(er){} } });
 
 /* Ken, 10 Nov: share up front, skip to share, and "Catch a fish and share it" (random, or pick one) in the three dots */
 (function(){ var CFL=null, CFC=null;
