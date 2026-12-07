@@ -129,3 +129,7 @@ Ken, 25 Oct: launch the free devotional first (digital only), decals "coming soo
 
 ## Update 7 Dec: no start hold
 Set NOTHING for sends: leave `MF_SEND_FROM` unset and `MF_SEND_OFF` unset on manna-fish.com, so sign-ups get the devotional daily. Keep `MF_PREVIEW_KEY` (testers' private link). Ken sets `MF_LAUNCHED=1` himself on 1 Jan (or the date opens it by itself).
+
+## 1 Jan 2027: the real launch (Ken's meaning, 7 Dec)
+Ken's launch is the marketing push: social media, SEO, ads, infomercials, MannaFish Hubs. Until then the plain devotional is quietly public and signing people up.
+On the day: (1) full site opens (automatic at midnight Eastern, or `MF_LAUNCHED=1`); (2) Google is allowed to list it (the noindex ends by itself on the same date); (3) Ken adds the site in Google Search Console and submits https://manna-fish.com/sitemap.xml; (4) check link previews (a shared fish shows its own picture); (5) post.
