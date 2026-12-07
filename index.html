@@ -49,6 +49,7 @@ html.lite .nav .navc{justify-content:center}
   if(window.top!==window.self) return;
   var devo=/[?&](devo|e)=/.test(q); if(devo) localStorage.setItem('mf-sub','1');   /* e=1 is on every fish link in our email, texts and notifications */
   var sub=localStorage.getItem('mf-sub')==='1', stay=/[?&](today|devotional|nored|year|embed|flip|do)=/.test(q);
+  if(!devo&&/[?&](w|fish)=(?!today\b)/.test(q)) return;   /* Ken, 7 Dec: a fish a friend shares (?w= or ?fish=, no devo/e marker) opens that fish here, even on a phone that already signed up (it opened the Bible at Mark 1 with no fish) */
   if(stay||!(devo||(sub&&!h))) return;
   var P=function(k){ var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(q); return m?m[1]:''; };
   location.replace('/bible/?fish='+(P('fish')||P('w')||'today')+(P('lang')?'&lang='+P('lang'):'')+(devo?'&open=1':'')); }catch(e){} })();   /* Ken, 1 Dec: from the devotional (email, text, notification) the fish shows open */
