@@ -2278,8 +2278,8 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
 </div></section>
 
 <section class="section" id="liteSignup"><div class="wrap" style="max-width:34rem">
-  <h2 id="lsH">Get the free MannaFish devotional, starting January 1.</h2>
-  <p id="lsP">Enter your email and we&rsquo;ll start sending it on January 1, 2027.</p>
+  <h2 id="lsH">Get the free MannaFish devotional.</h2>
+  <p id="lsP">Enter your email and we&rsquo;ll send you a new word each morning, Sunday to Friday.</p>
   <form id="liteForm" class="form" style="display:grid;gap:10px">
     <p style="display:none"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <input type="hidden" name="lsBy" value="Email" checked>
@@ -6091,7 +6091,7 @@ body.mfediting{padding-top:54px!important}
       .then(function(j){ busy=false; try{ localStorage.setItem('mf-sub','1'); }catch(x){}
         if(j.text==='full'){ m.textContent='Text devotionals are full right now. They are a free gift and every message costs money, so we have to limit them for now. Please choose email.'; return; }
         if(j.text==='bad'){ m.textContent='That number did not work. Check it, or choose email.'; return; }
-        m.textContent=j.confirm?'Almost done: check your email and tap the button to confirm. Your devotional starts January 1. We send nothing until you confirm.':j.text==='asked'?'Check your phone: we sent a text. Reply YES to confirm. Your devotional starts January 1.':j.already?'You are already signed up. Nothing more to do.':'You are signed up. Your devotional starts January 1.'; f.querySelectorAll('button,input').forEach(function(x){ x.disabled=true; }); })
+        m.textContent=j.confirm?'Almost done: check your email and tap the button to confirm. We send nothing until you confirm.':j.text==='asked'?'Check your phone: we sent a text. Reply YES to confirm. Your devotional starts January 1.':j.already?'You are already signed up. Nothing more to do.':'You are signed up. Your devotional starts January 1.'; f.querySelectorAll('button,input').forEach(function(x){ x.disabled=true; }); })
       .catch(function(er){ busy=false; m.textContent=er==='many'?'Too many sign-ups from here. Please try again in an hour.':'That did not work. Check the details and try again.'; }); });
 })();
 </script>
