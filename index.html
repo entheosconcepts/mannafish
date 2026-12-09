@@ -4514,7 +4514,7 @@ window.MF=(function(){
   var EXTRA={}, XF=null;
   function xJ(u){ return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
   function xSnip(t){ t=String(t||'').replace(/\s+/g,' ').trim(); if(t.length<=46) return t.replace(/[,;:.]$/,''); var c=t.slice(0,46); return c.slice(0,c.lastIndexOf(' '))+'…'; }
-  function xBooks(){ return new Promise(function(res){ var n=0; (function w(){ if(window.MFdeep) res(MFdeep.books); else if(++n<100) setTimeout(w,50); else res(null); })(); }); }
+  function xBooks(){ return new Promise(function(res){ var n=0; (function w(){ if(window.MFdeep) res(MFdeep.books); else if(++n<600) setTimeout(w,50); else res(null); })(); }); }   /* Ken, 9 Dec: a shared fish link opened another fish when the word-study data took over 5 seconds on a phone; it now waits up to 30 seconds */
   function loadExtra(id){ id=String(id||'').replace(/[^A-Za-z0-9]/g,''); id=id.charAt(0).toUpperCase()+id.slice(1);   // W02b, D368, X005 if(DATA[id]) return Promise.resolve(id);
     return Promise.all([xJ('/fish/catch.json'),fetch('/fish/'+id+'.svg').then(function(r){ if(!r.ok) throw 0; return r.text(); }),xBooks(),xJ('/fish/studies.json').catch(function(){ return {}; })]).then(function(a){
       var f=a[0].fish[id], BOOKS=a[2], m=f&&/^(.+?)\s+(\d+):(\d+)/.exec(f.ref||''); if(!f||!BOOKS||!m) throw 0;
