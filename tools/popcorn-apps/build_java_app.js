@@ -130,6 +130,8 @@ one('var DARK = { curtains: 1 };', 'var DARK = { curtains: 1, cafe: 1 };');
 one('[SCENE_FIRST, ["curtains", "Movie curtains", "red velvet and a lit stage"]].concat(', '[SCENE_FIRST].concat(');
 one('b.getAttribute("data-mk") === "theater" && LIST.some(function (s) { return s[0] === "curtains"; })) show("curtains");',
   'b.getAttribute("data-mk") === "cafe") show("cafe");');
+// Ken, 9 Dec: "I would like it to start with the music, the coffee shop music as well." The coffee shop music is on from the first visit and starts at the first tap (someone who turned it Off keeps it off).
+one('store.get("pp_music", "off") === "on"', 'store.get("pp_music", "off") === "on"'.replace('"off"', '"on"'));
 // kept on the phone apart from Popcorn's
 all('"pp_', '"jj_');
 // the steam: soft white wisps rising and fading; still for people who turn motion off

@@ -675,7 +675,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   MAKERS.birds = function (c, d) { return natureWalk(c, d, { breeze: 0.05, leaves: 0.005, brook: 0, birds: 0.32 }); };
   MAKERS.brook = function (c, d) { return natureWalk(c, d, { breeze: 0.06, leaves: 0.005, brook: 0.04, birds: 0.06 }); };
   var music = (function () {
-    var on = store.get("jj_music", "off") === "on", vol = +store.get("jj_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null;
+    var on = store.get("jj_music", "on") === "on", vol = +store.get("jj_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null;
     if (!(vol >= 5 && vol <= 100)) vol = 35;
     // what plays: "music", "rain" or "both" (kept on the phone)
     var kind = store.get("jj_music_kind", "cafe"); if (!LAYERS[kind]) kind = "cafe";
