@@ -54,6 +54,7 @@ or nominate a Hub · every fish from the email opens on the Today page.
 
 ## Manna Moments (the three phone apps: Prophetic Popcorn, Refreshing Rain, Jehovah Java) — upgrade list (Ken, 9 Dec; name "Manna Moments", probably)
 - [ ] **Your own testimonies and reminders:** a person builds their own list (what God has spoken to them, things to remember) inside the apps. First version saved on their device, no account. Not started; Ken said put it on the list, not now.
+- [ ] **Upload a list of testimonies** (Ken, 9 Dec: for the update, "including myself"): anyone can upload or paste a list, one per line (a plain text file). Plan: a person's own list is saved on their device and joins their own deck; Ken's upload replaces or adds to the shared 91 for everyone (that one must be saved on the server, and checked for length). Not built.
 - [ ] **Same list and same place on phone and desktop:** needs accounts. Later.
 - [ ] **Works with no internet:** saved copy on the phone, text and the phone's own voice. Ken said not now.
 - [ ] **A way for Ken to edit the testimonies without asking Claude** (today: tell the chat, it rebuilds and pushes).

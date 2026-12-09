@@ -234,3 +234,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 9 Dec: Java has 12 mugs, no brown line; voice now plays whole clips (try a long verse on the phone).
 - 9 Dec: one shuffled no-repeat deck per tab; Read all = Shuffled now (ask Ken to drop one button).
 - 9 Dec: Read all button removed; Shuffled stays.
+- 9 Dec: Ken wants an upload-a-testimony-list feature in the Manna Moments update (on UPDATES.md).
