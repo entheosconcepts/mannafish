@@ -235,3 +235,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 9 Dec: one shuffled no-repeat deck per tab; Read all = Shuffled now (ask Ken to drop one button).
 - 9 Dec: Read all button removed; Shuffled stays.
 - 9 Dec: Ken wants an upload-a-testimony-list feature in the Manna Moments update (on UPDATES.md).
+- 9 Dec: Ken's rules for shared testimony lists (screen name; public/private/friends; his list can't be added to or deleted by others) are on UPDATES.md.
