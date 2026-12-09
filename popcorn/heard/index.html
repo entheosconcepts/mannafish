@@ -832,23 +832,20 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   // any particular device, unless the user goes backwards or goes forward." Read all (in order) and Shuffled each keep their
   // round and their place on the phone, for Scripture, Testimony and Mix apart. Pressing it again carries on where it stopped;
   // a new round (newly shuffled) starts only once every one has been read. Back and Forward move through the same round.
-  function readRound(shuffled) {
-    var all = wholeList(), byKey = {}, key = "pp_seq_" + (shuffled ? "mix_" : "all_") + readKind, st = loadJ(key) || {};
-    all.forEach(function (it) { byKey[it.kind + ":" + sameKey(it.text)] = it; });
+  function readRound() {
+    // Ken, 9 Dec: shuffled like a deck of cards, and nothing heard again until every one in that tab has been heard. One deck per tab,
+    // shared with Read one: whatever is read (one, all or shuffled) is taken out of the deck. When it is empty it is shuffled again.
+    var all = wholeList(), byKey = {}, key = "pp_bag_" + readKind, st = loadJ(key) || {};
+    all.forEach(function (it) { byKey[sameKey(it.text)] = it; });
     var keys = Object.keys(byKey); if (!keys.length) return;
-    var order = (st.order || []).filter(function (k) { return k in byKey; }), pos = +st.pos || 0, have = {};
-    order.forEach(function (k) { have[k] = 1; });
-    keys.forEach(function (k) { if (!have[k]) order.push(k); });   // added since this round began: joins the end of it
-    if (!st.order || pos >= order.length) {
-      order = shuffled ? shuffle(keys.slice()) : keys.slice(); pos = 0;
-      if (order.length > 1 && order[0] === st.last) { var x = order[0]; order[0] = order[1]; order[1] = x; }
-    }
-    saveJ(key, { order: order, pos: pos, last: st.last });
-    reader.run(order.map(function (k) { var it = byKey[k]; return { label: label(it), text: speech(it), show: show(it) }; }), pos,
-      function (i, done) { saveJ(key, { order: order, pos: done ? i + 1 : i, last: order[i] }); });
+    var bag = (st.bag || []).filter(function (k) { return k in byKey; });   // drawn from the end, so the order read is the bag backwards
+    if (!bag.length) { bag = shuffle(keys.slice()); if (bag.length > 1 && bag[bag.length - 1] === st.last) { var x = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = x; } }
+    var order = bag.slice().reverse();
+    reader.run(order.map(function (k) { var it = byKey[k]; return { label: label(it), text: speech(it), show: show(it) }; }), 0,
+      function (i, done) { if (!done) saveJ(key, { bag: order.slice(i + 1).reverse(), last: order[i] }); });
   }
-  document.getElementById("sayAll").addEventListener("click", function () { readRound(false); });
-  document.getElementById("sayMix").addEventListener("click", function () { readRound(true); });
+  document.getElementById("sayAll").addEventListener("click", function () { readRound(); });
+  document.getElementById("sayMix").addEventListener("click", function () { readRound(); });
   // Ken, 9 Dec 2026, on Jehovah Java and then all three: "Just remember, what you do for one, you do for the others ... I want all
   // three of them to have the three options for the word of the prophets, Bible scripture, and testimonies. And the testimonies are
   // inspired words that are anonymous, inspired by the Holy Spirit." Each app names the three its own way (BRAND, swapped in by
@@ -888,12 +885,12 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       [null, BRAND.bye]];
     function drawPower() { pw.classList.toggle("on", power); pw.setAttribute("aria-checked", power ? "true" : "false"); pw.querySelector(".lbl").textContent = power ? "On" : "Off"; }
     function setPower(v) { power = !!v; store.set("pp_power", power ? "on" : "off"); drawPower();
-      if (power) { blocked = false; if (music.isOn()) music.set(true); readRound(false); } else reader.stop(); }
+      if (power) { blocked = false; if (music.isOn()) music.set(true); readRound(); } else reader.stop(); }
     pw.addEventListener("click", function () { setPower(!power); });
     document.getElementById("rdstop").addEventListener("click", function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } });
     window.__powerOff = function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } };
     // while the power is on, a round that has finished (or a single one read in between) is followed by Read all again
-    setInterval(function () { if (power && !blocked && !reader.busy() && !tour.classList.contains("on") && !startCard.classList.contains("on")) readRound(false); }, 4000);
+    setInterval(function () { if (power && !blocked && !reader.busy() && !tour.classList.contains("on") && !startCard.classList.contains("on")) readRound(); }, 4000);
     function place(sel) {
       curSel = sel; var el = sel && document.querySelector(sel);
       if (!el) { ring.style.display = "none"; tour.classList.add("dim"); tour.classList.remove("low"); return; }
@@ -938,7 +935,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     if (!toured) startCard.classList.add("on");      // the first time: the Start card and the tour
     else if (power) {
       // left on: try to start by itself; if the phone will not play sound before a touch, ask for one touch
-      var probe = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="), ok = function () { readRound(false); },
+      var probe = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="), ok = function () { readRound(); },
         no = function () { sub.textContent = "Tap anywhere to start."; go.style.display = "none"; how.style.display = "none"; startCard.classList.add("on"); };
       try { var pr = probe.play(); if (pr && pr.then) pr.then(ok, no); else ok(); } catch (e) { no(); }
     }

@@ -232,3 +232,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 
 - 9 Dec: Java/Popcorn/Rain brew tabs now pick what is read (no Mix, no Read: row); music starts on first touch. Try it on a phone.
 - 9 Dec: Java has 12 mugs, no brown line; voice now plays whole clips (try a long verse on the phone).
+- 9 Dec: one shuffled no-repeat deck per tab; Read all = Shuffled now (ask Ken to drop one button).
