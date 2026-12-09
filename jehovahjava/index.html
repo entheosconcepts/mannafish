@@ -126,8 +126,8 @@ html[data-day] #gear,html[data-day] #mus:not(.on),html[data-day] #clear,html[dat
 .side.brew[data-s="3"]{background:var(--b3);color:var(--b3i);border-color:var(--b3e)}
 .side.brew:active{transform:scale(.95)}
 #hint{display:none}
-.rk{gap:5px}.rk button{padding:4px 8px}
-@media (max-width:380px){.side.brew{font-size:14px}.rk{font-size:12px}.rk button{padding:3px 6px;font-size:12px}}
+.side.brew.on{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 14px rgba(255,255,255,.55)}
+@media (max-width:380px){.side.brew{font-size:14px}}
 /* the power switch: under the three, a big on/off */
 .pw{display:flex;justify-content:center;margin:2px 0 4px}
 #ppPower{display:flex;align-items:center;gap:10px;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 8px 6px 14px;background:rgba(0,0,0,.35);color:#fff;font-size:17px;font-weight:800;min-height:46px}
@@ -250,12 +250,6 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <div class="pw"><button id="ppPower" role="switch" aria-checked="false" title="Power: turn the reading on or off. Left on, it starts reading by itself when you open the app."><span class="ic">⏻</span><span class="lbl">Off</span><span class="sw"><i></i></span></button></div>
   <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
   <div id="rderr"></div>
-  <div class="rk" id="rk"><span>Read:</span>
-    <button data-r="t" title="Read aloud only the Spirit-inspired quotes">Quotes</button>
-    <button data-r="s" title="Read aloud only scripture">Scripture</button>
-    <button data-r="p" title="Read aloud only the Word of the Prophets">Prophets</button>
-    <button data-r="mix" title="Read aloud all three, mixed">Mix</button>
-  </div>
   <div class="voice" id="voice">
     <button id="sayOne" title="Pour one and read it aloud">🔊 Read one</button>
     <button id="sayAll" title="Read them all aloud, in order">🔊 Read all</button>
@@ -833,21 +827,22 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   // what is on: Scripture, Testimony or both (the chips on /popcorn/app/; both on /popcorn/heard/)
   // Ken, 9 Dec: "To hear testimonies only, or scripture only, or mix." The Read: choice (kept on the phone, Mix at first)
   // decides what Read one, Read all and Shuffled read.
-  var readKind = store.get("jj_read", "mix");
-  if (["s", "t", "p", "mix"].indexOf(readKind) < 0) readKind = "mix";
-  var rk = document.getElementById("rk");
-  function showRead() { [].forEach.call(rk.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-r") === readKind); }); }
-  rk.addEventListener("click", function (e) { var r = e.target.getAttribute && e.target.getAttribute("data-r"); if (!r) return; readKind = r; store.set("jj_read", r); showRead(); });
+  var readKind = store.get("jj_read", "t");
+  if (["s", "t", "p"].indexOf(readKind) < 0) readKind = "t";
+  // Ken, 9 Dec: the lit brew tab is the kind. No mixing: Read one, Read all and Shuffled use only that tab.
+  var TABS = { t: "popT", s: "popS", p: "popP" };
+  function showRead() { Object.keys(TABS).forEach(function (k) { var b = document.getElementById(TABS[k]); b.classList.toggle("on", k === readKind); b.setAttribute("aria-pressed", k === readKind ? "true" : "false"); }); }
+  Object.keys(TABS).forEach(function (k) { document.getElementById(TABS[k]).addEventListener("click", function () { readKind = k; store.set("jj_read", k); showRead(); }, true); });
   showRead();
   function wholeList() {
     var k = readKind, out = [];
-    if (k === "s" || k === "mix") D.verses.forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
-    if (k === "t" || k === "mix") D.testimonies.forEach(function (t) { out.push({ kind: "t", text: t.text }); });
-    if (k === "p" || k === "mix") (D.prophecies || []).forEach(function (p) { out.push({ kind: "p", text: p.text, ref: p.ref }); });
+    if (k === "s") D.verses.forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
+    if (k === "t") D.testimonies.forEach(function (t) { out.push({ kind: "t", text: t.text }); });
+    if (k === "p") (D.prophecies || []).forEach(function (p) { out.push({ kind: "p", text: p.text, ref: p.ref }); });
     return out;
   }
   function readList(list) { reader.run(list.map(function (it) { return { label: label(it), text: speech(it), show: show(it) }; })); }
-  document.getElementById("sayOne").addEventListener("click", function () { var it = nextItem(readKind === "mix" ? null : readKind); readList([it]); });
+  document.getElementById("sayOne").addEventListener("click", function () { var it = nextItem(readKind); readList([it]); });
   // Ken, 9 Dec: "even if I pause and change settings ... I don't want it to lose sequence or repeat until it's looped completely on
   // any particular device, unless the user goes backwards or goes forward." Read all (in order) and Shuffled each keep their
   // round and their place on the phone, for Scripture, Testimony and Mix apart. Pressing it again carries on where it stopped;
@@ -901,7 +896,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture.", "s"],
       ["#popP", "For " + BRAND.p[2] + ", tap " + BRAND.p[0] + ". The Word of the Prophets. The prophetic voice of God, through the Scriptures.", "p"],
       ["#ppPower", "This is the power switch. Turn it on, and " + BRAND.app + " reads to you, one after another. Leave it on, and it starts by itself whenever you open it."],
-      ["#rk", "Down here, choose what is read. The quotes, scripture, the prophets, or a mix of all three."],
+      ["#popT", "The lit tab is what gets read. Tap another tab to hear something else."],
       ["#voice", "Read one reads just one, and Shuffled mixes them up."],
       ["#gear", "The gear changes the voice, the time between " + BRAND.many + ", the sounds, and the picture."],
       ["#mus", "And the music note turns the " + BRAND.sound + " on and off."],
@@ -998,6 +993,9 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   smk.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
     music.setKind(b.getAttribute("data-mk")); if (!music.isOn()) music.set(true); drawSets(); });
   mv.addEventListener("input", function () { music.setVolume(mv.value); mp.textContent = music.volume() + "%"; if (!music.isOn()) { music.set(true); drawSets(); } });
+  /* the music is on at first: it starts with the first touch anywhere (phones need a touch before any sound) */
+  var firstTouch = function () { document.removeEventListener("pointerdown", firstTouch, true); if (music.isOn()) music.set(true); };
+  document.addEventListener("pointerdown", firstTouch, true);
   document.getElementById("mus").addEventListener("click", function () { music.set(!music.isOn()); });
   music.draw();
   function toast(msg) { var el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 3500); }

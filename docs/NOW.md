@@ -229,3 +229,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 20 Nov: Share box now takes a chosen or newly made fish; middle-word rule loosened (any form of a verse word). On test-site, not yet live.
 - 26 Nov: Bible word hold-menu and Psalm 119 letter headings added on test-site; not live yet.
 - 26 Nov: Make a card (/card/) built: AI words and picture, 2-page folded-card PDF, email, share. On test-site; Ken to try it (AI and email are real calls).
+
+- 9 Dec: Java/Popcorn/Rain brew tabs now pick what is read (no Mix, no Read: row); music starts on first touch. Try it on a phone.
