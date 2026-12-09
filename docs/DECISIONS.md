@@ -985,3 +985,6 @@ Ken: replace "It's not too late. Behold, I stand at the door and knock..." (Rev 
 
 ### 9 Dec 2026: testimony removed
 Ken: remove "If you have been ensnared by the words of your mouth..." (Proverbs 6:2-5 reworded; number 4 in my voice list). 91 now 90. Other four scripture-like lines stay until Ken says.
+
+### 9 Dec 2026: dream testimony shortened
+Ken: no story, just "It is not too late." Done in popcorn/app/data.js.
