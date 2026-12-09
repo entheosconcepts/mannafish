@@ -979,3 +979,6 @@ Ken: keep Shuffled, drop Read all (both did the same). All three apps.
 
 ### 9 Dec 2026: Manna Moments to-do
 Ken named the three apps together "Manna Moments" (probably) and asked for the personal testimonies/reminders idea to go on the upgrade list. Added to docs/UPDATES.md. Nothing built.
+
+### 9 Dec 2026: testimony #1 updated
+Ken: replace "It's not too late. Behold, I stand at the door and knock..." (Rev 3:20 was in it) with his own story: "The first words I ever heard from God were in a dream, and He said, 'It is not too late.' Five words that changed my life." Done in popcorn/app/data.js (all three apps read it). Other five scripture-like lines left until Ken says.
