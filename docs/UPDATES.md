@@ -51,3 +51,10 @@ or nominate a Hub · every fish from the email opens on the Today page.
 - [ ] **A quiet "days in the Word" count** (a streak with no points or badges) and a **Community tab** with a red dot (fish stories, Hubs, nominations). Parked; the streak needs Ken's OK because of the no earn-style rewards rule.
 - [ ] **Reminders that work when the app is closed** (per-person times through the push system); the dashboard calendar only buzzes while MannaFish is open.
 - [ ] **Approve / ban page for made fish** and blocking a user (the made-fish emails exist; this is the next step if they start arriving flagged).
+
+## Manna Moments (the three phone apps: Prophetic Popcorn, Refreshing Rain, Jehovah Java) — upgrade list (Ken, 9 Dec; name "Manna Moments", probably)
+- [ ] **Your own testimonies and reminders:** a person builds their own list (what God has spoken to them, things to remember) inside the apps. First version saved on their device, no account. Not started; Ken said put it on the list, not now.
+- [ ] **Same list and same place on phone and desktop:** needs accounts. Later.
+- [ ] **Works with no internet:** saved copy on the phone, text and the phone's own voice. Ken said not now.
+- [ ] **A way for Ken to edit the testimonies without asking Claude** (today: tell the chat, it rebuilds and pushes).
+- [ ] **Pop-up reminders of why we're here** (Ken: "people forget their purpose sometimes"): idea only, wording needs Ken's yes first.

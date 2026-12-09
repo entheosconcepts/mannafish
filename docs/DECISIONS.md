@@ -976,3 +976,6 @@ Ken: shuffled really well, like a deck of cards, and nothing heard again until e
 
 ### 9 Dec 2026: Read all button removed
 Ken: keep Shuffled, drop Read all (both did the same). All three apps.
+
+### 9 Dec 2026: Manna Moments to-do
+Ken named the three apps together "Manna Moments" (probably) and asked for the personal testimonies/reminders idea to go on the upgrade list. Added to docs/UPDATES.md. Nothing built.
