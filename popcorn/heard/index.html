@@ -716,8 +716,16 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     function say(msg) { err.textContent = msg || ""; err.style.display = msg ? "block" : "none"; }
     function quiet() { try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("stop"); } }
     function stop() { seq++; quiet(); setPaused(false); bar.classList.remove("on"); }
+    // Ken, 9 Dec: "the voice is being cut off. It's not going all the way through the verse." The clip arrives as a stream; a phone that
+    // stalls for a moment on a stream can treat it as finished. So the whole clip is fetched first (the next one is fetched while this
+    // one plays), and the phone plays the finished file.
+    var pre = {};
+    function fetchClip(url) { if (!pre[url]) pre[url] = fetch(url).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { return b && b.size > 800 ? URL.createObjectURL(b) : null; }).catch(function () { return null; }); return pre[url]; }
     function play(url) { return new Promise(function (res) { curRes = res; el.onended = function () { curRes = null; res("ok"); }; el.onerror = function () { curRes = null; res("err"); };
-      el.src = url; var p = el.play(); if (p && p.catch) p.catch(function () { if (curRes === res) { curRes = null; res("blocked"); } }); }); }
+      fetchClip(url).then(function (obj) { if (curRes !== res) return;
+        if (!obj) { curRes = null; delete pre[url]; res("err"); return; }
+        el.src = obj; var p = el.play(); if (p && p.catch) p.catch(function () { if (curRes === res) { curRes = null; res("blocked"); } });
+        setTimeout(function () { try { URL.revokeObjectURL(obj); } catch (e) {} delete pre[url]; }, 120000); }); }); }
     // if MannaFish does not answer, the phone's own voice reads it, as low as it goes
     function own(t) { return new Promise(function (res) { try { var u = new SpeechSynthesisUtterance(t); u.pitch = 0.4; u.rate = 0.92; curRes = res;
       u.onend = function () { curRes = null; res("ok"); }; u.onerror = function () { curRes = null; res("err"); }; window.speechSynthesis.speak(u); } catch (e) { res("err"); } }); }
@@ -726,7 +734,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
         if (left <= 0) { clearInterval(t); curRes = null; res("ok"); } else txt.textContent = "Next in " + secs(left); }, 250);
       txt.textContent = "Next in " + secs(ms); }); }
     function secs(ms) { var n = Math.ceil(ms / 1000); return n < 60 ? n + " s" : Math.floor(n / 60) + ":" + ("0" + n % 60).slice(-2); }
-    function warm(t) { try { if (t) fetch(sayUrl(t), { mode: "no-cors" }).catch(function () {}); } catch (e) {} }
+    function warm(t) { try { if (t) fetchClip(sayUrl(t)); } catch (e) {} }
     // items: [{ label, text, show }], read one after another; show() pops that kernel as its reading starts.
     // from: where in the list to start; at(i, done): told when item i starts and when it has been read, so the place is kept
     function run(items, from, at) {

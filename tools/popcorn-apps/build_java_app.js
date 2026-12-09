@@ -87,7 +87,7 @@ body = body.replace('aria-label="Pop">🍿</button>', 'aria-label="Pour">' + ICO
 h = h.slice(0, b0) + body + h.slice(b1);
 // three mugs seen from the side: the words go on the body of the mug (box = left, top, right, bottom, as parts of the picture)
 // Ken, 9 Dec: "turn the cup sideways so it looks like the scripture is actually written on the side of the coffee cup": a mug seen from the side, the words printed on its body
-const CUPS = [1, 2, 3].map(n => ({ src: "/jehovahjava/cup-" + n + ".svg", ar: 230 / 200, box: [0.14, 0.34, 0.64, 0.86] }));
+const CUPS = Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ src: "/jehovahjava/cup-" + n + ".svg", ar: 230 / 200, box: [0.14, 0.34, 0.64, 0.86] }));
 one('<script src="data.js"></script>', '<script src="/popcorn/app/data.js"></script>\n<script>window.POPCORN.kernels = ' + JSON.stringify(CUPS) + ";</script>");
 one('document.querySelector("footer .row").getBoundingClientRect().top - 4', 'document.querySelector("footer").getBoundingClientRect().top - 2');
 all("between kernels", "between cups");
@@ -177,10 +177,15 @@ fs.writeFileSync(path.join(ROOT, "jehovahjava/manifest.webmanifest"), JSON.strin
   icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2) + "\n");
 // the three mugs, seen from the side (Ken, 9 Dec: "turn the cup sideways so it looks like the scripture is actually written on the side
 // of the coffee cup"): the open top with the coffee in it, the body where the words are printed, a handle, a shadow. Three ceramics.
-const MUGS = [["#ffffff", "#e6dfd3", "#d4cbbd", ""], ["#f7efe1", "#e4d6bf", "#cdbd9f", ""],
-  ["#efe6d6", "#d9c9ad", "#bba988", '<path d="M20 74 L158 74 L156 82 L22 82 Z" fill="#8a5530" opacity=".55"/>']];
+// 12 ceramics (Ken, 9 Dec: "alternate them, maybe 12 different ones"). [light, middle, shade, thin band colour]. The words are printed in the
+// middle of the body, so nothing is drawn there: only a thin band under the rim and one above the foot.
+const MUGS = [["#ffffff", "#e6dfd3", "#d4cbbd", "#8a5530"], ["#f7efe1", "#e4d6bf", "#cdbd9f", "#6b3d1b"], ["#efe6d6", "#d9c9ad", "#bba988", "#8a5530"],
+  ["#eef3ea", "#d3dec9", "#b7c6a8", "#4f6b43"], ["#eaf1f6", "#cfdde8", "#aec4d4", "#35566e"], ["#f9eceb", "#ecd0cc", "#d4aea9", "#8c4a44"],
+  ["#fbf3d6", "#efe2a8", "#d9c77c", "#8a6a1c"], ["#ececec", "#d2d2d2", "#b4b4b4", "#444444"], ["#e9f4ef", "#c9e3d8", "#a6cbbb", "#2f6b57"],
+  ["#f1ecf6", "#ddd2e8", "#c1b2d3", "#5a437a"], ["#f6e6d8", "#e8c9ad", "#cfa684", "#7a4020"], ["#f4efe6", "#e0d6c3", "#c3b79d", "#1f3a5f"]];
 MUGS.forEach((M, i) => {
-  const hi = M[0], mid = M[1], lo = M[2], stripe = M[3];
+  const hi = M[0], mid = M[1], lo = M[2], band = M[3];
+  const stripe = `<path d="M17 58 L161 58 L160 63 L18 63 Z" fill="${band}" opacity=".55"/><path d="M26 172 L153 172 L152 177 L27 177 Z" fill="${band}" opacity=".55"/>`;
   fs.writeFileSync(path.join(ROOT, "jehovahjava/cup-" + (i + 1) + ".svg"),
 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 200" width="230" height="200">
 <defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="${mid}"/><stop offset=".22" stop-color="${hi}"/><stop offset=".6" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient>

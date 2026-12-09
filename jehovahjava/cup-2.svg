@@ -5,7 +5,7 @@
 <path d="M162 76 C 214 66, 226 138, 152 150" fill="none" stroke="#cdbd9f" stroke-width="17" stroke-linecap="round"/>
 <path d="M162 76 C 214 66, 226 138, 152 150" fill="none" stroke="#f7efe1" stroke-width="11" stroke-linecap="round"/>
 <path d="M14 52 L164 52 L154 164 Q152 184 130 184 L48 184 Q26 184 24 164 Z" fill="url(#b)" stroke="#cdbd9f" stroke-width="2"/>
-
+<path d="M17 58 L161 58 L160 63 L18 63 Z" fill="#6b3d1b" opacity=".55"/><path d="M26 172 L153 172 L152 177 L27 177 Z" fill="#6b3d1b" opacity=".55"/>
 <ellipse cx="89" cy="52" rx="75" ry="13" fill="#f7efe1" stroke="#cdbd9f" stroke-width="2"/>
 <ellipse cx="89" cy="53" rx="67" ry="10" fill="url(#c)"/>
 <ellipse cx="89" cy="51" rx="52" ry="5" fill="#a56a33" opacity=".35"/>
