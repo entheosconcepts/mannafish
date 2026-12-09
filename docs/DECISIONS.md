@@ -973,3 +973,6 @@ Ken (screenshot): "a brown line is going through the top of the coffee cup, not 
 
 ### 9 Dec 2026: one shuffled deck per tab (all three apps)
 Ken: shuffled really well, like a deck of cards, and nothing heard again until every testimony/scripture/prophet in that tab has been heard, wherever he left off. Done: one deck per tab (pp_bag_t/s/p, kept on the phone), shuffled properly (Fisher-Yates); Read one, Read all, Shuffled and the power loop all take from it. When it empties it reshuffles, and the first one never equals the last one heard. Read all and Shuffled now do the same thing (recommend dropping one button; asked Ken). Offline support: Ken said not now.
+
+### 9 Dec 2026: Read all button removed
+Ken: keep Shuffled, drop Read all (both did the same). All three apps.

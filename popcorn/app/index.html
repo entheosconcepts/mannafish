@@ -255,8 +255,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   <div id="rderr"></div>
   <div class="voice" id="voice">
     <button id="sayOne" title="Pop one and read it aloud">🔊 Read one</button>
-    <button id="sayAll" title="Read them all aloud, in order">🔊 Read all</button>
-    <button id="sayMix" title="Read them all aloud, shuffled">🔀 Shuffled</button>
+    <button id="sayMix" title="Read them all aloud, shuffled, with no repeats until all are heard">🔀 Shuffled</button>
   </div>
 </footer>
 <script src="data.js"></script>
@@ -843,7 +842,6 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     reader.run(order.map(function (k) { var it = byKey[k]; return { label: label(it), text: speech(it), show: show(it) }; }), 0,
       function (i, done) { if (!done) saveJ(key, { bag: order.slice(i + 1).reverse(), last: order[i] }); });
   }
-  document.getElementById("sayAll").addEventListener("click", function () { readRound(); });
   document.getElementById("sayMix").addEventListener("click", function () { readRound(); });
   // Ken, 9 Dec 2026, on Jehovah Java and then all three: "Just remember, what you do for one, you do for the others ... I want all
   // three of them to have the three options for the word of the prophets, Bible scripture, and testimonies. And the testimonies are
