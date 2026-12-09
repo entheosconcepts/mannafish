@@ -982,3 +982,6 @@ Ken named the three apps together "Manna Moments" (probably) and asked for the p
 
 ### 9 Dec 2026: testimony #1 updated
 Ken: replace "It's not too late. Behold, I stand at the door and knock..." (Rev 3:20 was in it) with his own story: "The first words I ever heard from God were in a dream, and He said, 'It is not too late.' Five words that changed my life." Done in popcorn/app/data.js (all three apps read it). Other five scripture-like lines left until Ken says.
+
+### 9 Dec 2026: testimony removed
+Ken: remove "If you have been ensnared by the words of your mouth..." (Proverbs 6:2-5 reworded; number 4 in my voice list). 91 now 90. Other four scripture-like lines stay until Ken says.
