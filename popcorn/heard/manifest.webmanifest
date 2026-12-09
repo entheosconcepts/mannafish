@@ -1,0 +1,21 @@
+{
+  "name": "Prophetic Popcorn",
+  "short_name": "Popcorn",
+  "start_url": "/popcorn/heard/",
+  "scope": "/popcorn/heard/",
+  "display": "standalone",
+  "background_color": "#2a0d0d",
+  "theme_color": "#7a1a1a",
+  "icons": [
+    {
+      "src": "/popcorn/app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/popcorn/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
