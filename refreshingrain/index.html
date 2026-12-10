@@ -363,12 +363,20 @@ html[data-day] header p{color:#0b2a55}
     if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
     el.innerHTML = '<img alt="" src="' + esc(ker.src) + '"><div class="w" style="left:' + b[0] * 100 + "%;top:" + b[1] * 100 +
       "%;width:" + (b[2] - b[0]) * 100 + "%;height:" + (b[3] - b[1]) * 100 + '%">' + words + '</div><button class="x" title="Put this kernel away" aria-label="Close">✕</button><button class="say" title="Read this one aloud" aria-label="Read aloud">🔊</button>';
-    var spot, sc = 1;
+    var spot, sc = 1, centred = false;
     if (cell) { spot = cell; sc = Math.min(1, cell.w * 0.98 / wPx, cell.h * 0.98 / hPx); }
-    else { var a0 = area(); sc = Math.min(1, (a0.bottom - a0.top) * 0.98 / hPx); spot = placeFree(wPx * sc, hPx * sc); }  /* shrunk first, then placed, so it never hangs over the buttons (seen 9 Dec on an iPhone SE) */
+    else {
+      // Ken, 10 Dec: "if I tap on the popcorn, it centers in the middle of the screen. Make sure I don't have to do that. Make sure it just
+      // pops up in the middle of the screen." One at a time: a new one comes up already in the middle, as big as the space allows, and
+      // the one before it goes away.
+      var a0 = area(); sc = Math.min(1, (a0.bottom - a0.top) / hPx, a0.W * 0.98 / wPx);
+      spot = { x: a0.W / 2, y: (a0.top + a0.bottom) / 2 }; centred = true;
+      live.forEach(function (n) { if (!n.classList.contains("out")) remove(n); });
+    }
     el.style.left = spot.x + "px"; el.style.top = spot.y + "px"; el.style.setProperty("--sc", sc);
     el._r = { x: spot.x, y: spot.y, w: wPx * sc, h: hPx * sc }; el._it = it;
     field.appendChild(el);
+    if (centred) { el.classList.add("on"); lastTapped = el; }
     fit(el.querySelector(".w"));
     var img = el.querySelector("img");
     if (!img.complete) img.addEventListener("load", function () { fit(el.querySelector(".w")); });

@@ -988,3 +988,6 @@ Ken: remove "If you have been ensnared by the words of your mouth..." (Proverbs 
 
 ### 9 Dec 2026: dream testimony shortened
 Ken: no story, just "It is not too late." Done in popcorn/app/data.js.
+
+### 10 Dec 2026: popped kernel comes up in the middle
+Ken: tapping the popcorn centred it; make it just pop up in the middle without a tap. Done in the shared page (all three apps): a new pop appears already centred and as big as the space allows, and the one before it goes away (one at a time). Tested in a stand-in browser at 390px: centred on every pop, no errors. Not tested on a real phone.
