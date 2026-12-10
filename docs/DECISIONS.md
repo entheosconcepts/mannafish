@@ -998,3 +998,6 @@ Ken: the 12 mugs were all the same shape; go back to the way it was originally, 
 
 ### 10 Dec 2026: ChatGPT cup pictures (sample maker)
 Ken: not impressed with the cup graphics; have ChatGPT's image maker make them more realistic. Built netlify/functions/cup-art.mjs (admin password, OPENAI_API_KEY stays in Netlify) and the page /jehovahjava/cups/ (Make all 6: classic, stoneware, glass, speckle, cappuccino, espresso; pictures kept in Blobs store mannafish-cups). Tested with stand-ins only: no key in this session, so nothing was made by the real service. Not in the app yet; Ken picks, then the app uses the chosen pictures.
+
+### 10 Dec 2026: share shows one picture
+Ken: still two pictures when sharing by text. Cause: the share sent the fish picture file AND the link, and the link also makes its own picture card. Now Share sends only the link with 'A free MannaFish for you:' (title, text, url); the picture is the link's own card (og-fish edge function). Tested with a stand-in share: no files sent. Not tested in a real Messages draft.
