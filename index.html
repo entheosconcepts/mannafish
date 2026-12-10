@@ -4137,7 +4137,7 @@ window.MF=(function(){
     else if(a==='basket'){ if(e._k) bkAdd(e._k); }
     else if(a==='other'||a==='mkfish'){ e.hidden=true; try{ goFish(); }catch(er){} var g0=document.getElementById('gfSheet'); if(g0) g0._share=true;   /* Ken, 20 Nov: choosing a fish from here goes back to Share with that fish */
       setTimeout(function(){ var gd=document.getElementById('gfSheet'); if(!gd) return; if(a==='other') gfAll(gd); else { var q=gd.querySelector('#gfQ'); if(q){ q.focus(); } } },350); }
-    else if(a==='share'){ try{ navigator.share({title:e._t.subj,text:(MF.lang==='es'?'Un MannaFish gratis para ti:':'A free MannaFish for you:'),url:e._u}).catch(function(){}); }catch(er){} } });
+    else if(a==='share'){ try{ navigator.share({text:(MF.lang==='es'?'Un MannaFish gratis para ti:':'A free MannaFish for you:')+' '+e._u}).catch(function(){});   /* one text only: the words and the link in one piece (a separate url made Messages send two texts, 10 Dec) */ }catch(er){} } });
 
 /* Ken, 10 Nov: share up front, skip to share, and "Catch a fish and share it" (random, or pick one) in the three dots */
 (function(){ var CFL=null, CFC=null;

@@ -1001,3 +1001,6 @@ Ken: not impressed with the cup graphics; have ChatGPT's image maker make them m
 
 ### 10 Dec 2026: share shows one picture
 Ken: still two pictures when sharing by text. Cause: the share sent the fish picture file AND the link, and the link also makes its own picture card. Now Share sends only the link with 'A free MannaFish for you:' (title, text, url); the picture is the link's own card (og-fish edge function). Tested with a stand-in share: no files sent. Not tested in a real Messages draft.
+
+### 10 Dec 2026: share as one text
+Ken: it sent as two texts. A separate url field made Messages send the words and the link as two messages. Now Share sends one piece of text: 'A free MannaFish for you: <link>'. Tested with a stand-in share only.
