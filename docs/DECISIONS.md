@@ -680,6 +680,7 @@ Names only. Never write the values. All are Netlify environment variables. A key
 - **Core.** `BREVO_API_KEY` (email), `OPENAI_API_KEY` (voices, translation, pictures, transcription), `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY` (accounts), `MF_ADMIN_KEY` (admin password: edit sheet, Hubs admin, card orders, print admin, QR stats), `PROOF_KEY` (older admin and proofreading key; accepted when `MF_ADMIN_KEY` is not set).
 - **Set (6 Nov, Ken says it is in Netlify; not confirmed by a live call):** `ELEVENLABS_API_KEY`. Optional: `ELEVENLABS_MONTHLY_CHARS` (this month's character allowance for ElevenLabs, default 30000; when used up, the built-in voice reads instead), `ELEVENLABS_MODEL` (default `eleven_multilingual_v2`).
 - **Launch gate (6 Dec).** `MF_SEND_FROM` (date, e.g. 2027-01-01: no daily email/text and no welcome before it; set on manna-fish.com only), `MF_LAUNCH_AT` (when the gate opens by itself; default 2027-01-01T00:00:00-05:00), plus existing `MF_LAUNCHED`, `MF_PREVIEW_KEY`.
+- **Cup pictures (10 Dec).** `CUP_MODEL` (default gpt-image-1), `CUP_QUALITY` (default medium; use low if it times out), `CUP_PER_DAY` (default 40). Uses `OPENAI_API_KEY` and `MF_ADMIN_KEY`. Function `cup-art.mjs`, page `/jehovahjava/cups/`.
 - **Planned.** `ESV_API_KEY` (ESV text).
 - **Mail addresses and wording.** `MF_FROM_EMAIL`, `MF_FROM_NAME`, `MF_MAIL_ADDRESS` (address line in emails), `MF_FEEDBACK_TO`, `MF_PROOF_TO`, `MF_STORIES_TO`, `MF_POND_TO`, `MF_BASKET_TO`, `MF_ORDERS_TO` (card orders), `MF_HUBS_TO` (also `MF_STATIONS_TO`), `MF_TEXT_TO`, `MF_LINK_URL` (link base for emails).
 - **Switches.** `MF_SEND_OFF` (=1 stops daily emails on that site), `MF_BASKET_OPEN` (=1 opens decal requests), `MF_POND_MAIL` (=1 turns the old home mail-out back on), `MF_SAY_ORIGINS` (more addresses allowed to play `/api/say`), `MF_IMPORTERS`.
@@ -994,3 +995,6 @@ Ken: tapping the popcorn centred it; make it just pop up in the middle without a
 
 ### 10 Dec 2026: Java back to the original cups
 Ken: the 12 mugs were all the same shape; go back to the way it was originally, coffee poured into the top of the cup. Done: the original three cups seen from above (on saucers) are back, with the original pour and ripple; the side-view mugs are gone. Originals kept in tools/popcorn-apps/java-cups-original/. If Ken still wants different sizes and shapes, that is new work (show samples first).
+
+### 10 Dec 2026: ChatGPT cup pictures (sample maker)
+Ken: not impressed with the cup graphics; have ChatGPT's image maker make them more realistic. Built netlify/functions/cup-art.mjs (admin password, OPENAI_API_KEY stays in Netlify) and the page /jehovahjava/cups/ (Make all 6: classic, stoneware, glass, speckle, cappuccino, espresso; pictures kept in Blobs store mannafish-cups). Tested with stand-ins only: no key in this session, so nothing was made by the real service. Not in the app yet; Ken picks, then the app uses the chosen pictures.

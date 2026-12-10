@@ -239,3 +239,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 9 Dec: K-Tech Build card (R0015) came back; Ken wants bolder Greek, bigger QR with words beside, cheaper printer (25-50c each). Sample shown, nothing changed in print/ yet; waiting on Ken's yes.
 - 10 Dec: popped kernels now appear centred, one at a time (all three apps).
 - 10 Dec: Java back to the original from-above cups (side mugs removed). Ask Ken if he wants more cup shapes.
+- 10 Dec: cup picture maker built at /jehovahjava/cups/ (Ken taps Make all 6, looks, picks). Not tested with the real key.
