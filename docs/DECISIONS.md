@@ -991,3 +991,6 @@ Ken: no story, just "It is not too late." Done in popcorn/app/data.js.
 
 ### 10 Dec 2026: popped kernel comes up in the middle
 Ken: tapping the popcorn centred it; make it just pop up in the middle without a tap. Done in the shared page (all three apps): a new pop appears already centred and as big as the space allows, and the one before it goes away (one at a time). Tested in a stand-in browser at 390px: centred on every pop, no errors. Not tested on a real phone.
+
+### 10 Dec 2026: Java back to the original cups
+Ken: the 12 mugs were all the same shape; go back to the way it was originally, coffee poured into the top of the cup. Done: the original three cups seen from above (on saucers) are back, with the original pour and ripple; the side-view mugs are gone. Originals kept in tools/popcorn-apps/java-cups-original/. If Ken still wants different sizes and shapes, that is new work (show samples first).

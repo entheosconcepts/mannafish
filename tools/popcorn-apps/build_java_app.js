@@ -35,7 +35,7 @@ html[data-day] header h1 span{color:#8a4b17}
 .k img{filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 /* Ken, 9 Dec: "with a coffee cup, and show some ... steam coming up from the coffee cup": each cup has its own steam, two soft
    curls rising off the top of the cup and fading, so it never covers the words */
-.k::before,.k::after{content:"";position:absolute;left:24%;bottom:78%;width:34%;height:46%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='white' stroke-linecap='round' stroke-width='7'%3E%3Cpath d='M30 160 C 10 130, 50 110, 30 80 S 40 30, 28 0' opacity='.75'/%3E%3Cpath d='M62 160 C 42 125, 84 105, 62 72 S 74 28, 60 6' opacity='.9'/%3E%3Cpath d='M94 160 C 76 132, 114 112, 94 84 S 104 40, 92 10' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat;
+.k::before,.k::after{content:"";position:absolute;left:24%;bottom:84%;width:34%;height:46%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='white' stroke-linecap='round' stroke-width='7'%3E%3Cpath d='M30 160 C 10 130, 50 110, 30 80 S 40 30, 28 0' opacity='.75'/%3E%3Cpath d='M62 160 C 42 125, 84 105, 62 72 S 74 28, 60 6' opacity='.9'/%3E%3Cpath d='M94 160 C 76 132, 114 112, 94 84 S 104 40, 92 10' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat;
   filter:blur(2.5px);opacity:0;animation:cupsteam 3.6s ease-out infinite}
 .k::after{left:36%;animation-delay:1.8s;width:28%}
 @keyframes cupsteam{0%{opacity:0;transform:translateY(18%) scaleY(.7)}25%{opacity:.85}100%{opacity:0;transform:translateY(-28%) scaleY(1.1)}}
@@ -43,14 +43,12 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 @media (prefers-reduced-motion:reduce){.k::before,.k::after{animation:none;opacity:.5}}
 /* Ken, 9 Dec: "or maybe coffee being poured into the cup, when it changes each verse or each ... saying": each new cup starts with
    a stream of coffee poured in from above, a ripple spreads on the foam, the stream runs out, then the words come up */
-.k .pour{position:absolute;left:36.2%;width:5%;bottom:73.5%;height:115vh;pointer-events:none;border-radius:0 0 14px 14px;
+.k .pour{position:absolute;left:41%;width:5%;bottom:50%;height:115vh;pointer-events:none;border-radius:0 0 14px 14px;
   background:linear-gradient(to right,#3b1f0e,#7a4421 40%,#c07a3a 52%,#6e3c1c 70%,#3b1f0e);clip-path:inset(0 0 100% 0);animation:pour 1.5s ease-in-out forwards}
 @keyframes pour{0%{clip-path:inset(0 0 100% 0)}28%{clip-path:inset(0 0 0 0)}70%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
-/* Ken, 9 Dec: the mug is seen from the side, so the stream falls from the top into its opening and the ripple spreads across the rim */
-.k .ripple{position:absolute;left:38.7%;top:26.5%;width:58%;aspect-ratio:6/1;border-radius:50%;border:3px solid rgba(190,130,70,.7);pointer-events:none;
-  transform:translate(-50%,-50%) scale(.15);opacity:0;animation:ripple 1.1s .45s ease-out 2}
-@keyframes ripple{0%{opacity:.9;transform:translate(-50%,-50%) scale(.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-.k .w{transition:opacity .6s}
+.k .ripple{position:absolute;left:43.5%;top:50%;width:12%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(110,63,30,.55);pointer-events:none;
+  transform:translate(-50%,-50%) scale(.2);opacity:0;animation:ripple 1.1s .45s ease-out 2}
+@keyframes ripple{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(5)}}
 .k.pouring .w{opacity:0}
 .k.pouring::before,.k.pouring::after{animation-play-state:paused;opacity:0}
 @media (prefers-reduced-motion:reduce){.k{transition:opacity .3s,left .35s,top .35s;transform:translate(-50%,-50%) scale(var(--sc,1))}}
@@ -87,7 +85,8 @@ body = body.replace('aria-label="Pop">🍿</button>', 'aria-label="Pour">' + ICO
 h = h.slice(0, b0) + body + h.slice(b1);
 // three mugs seen from the side: the words go on the body of the mug (box = left, top, right, bottom, as parts of the picture)
 // Ken, 9 Dec: "turn the cup sideways so it looks like the scripture is actually written on the side of the coffee cup": a mug seen from the side, the words printed on its body
-const CUPS = Array.from({ length: 12 }, (_, i) => i + 1).map(n => ({ src: "/jehovahjava/cup-" + n + ".svg", ar: 230 / 200, box: [0.14, 0.34, 0.64, 0.86] }));
+// Ken, 10 Dec: "I thought you were going to give me different sizes and shapes, and they're all the same coffee cup. Let's go back to the way it was originally, being poured into the top of the coffee cup." Back to the three cups seen from above (kept in java-cups-original/).
+const CUPS = [1, 2, 3].map(n => ({ src: "/jehovahjava/cup-" + n + ".svg", ar: 1.15, box: [0.21, 0.25, 0.66, 0.75] }));
 one('<script src="data.js"></script>', '<script src="/popcorn/app/data.js"></script>\n<script>window.POPCORN.kernels = ' + JSON.stringify(CUPS) + ";</script>");
 one('document.querySelector("footer .row").getBoundingClientRect().top - 4', 'document.querySelector("footer").getBoundingClientRect().top - 2');
 all("between kernels", "between cups");
@@ -175,31 +174,7 @@ fs.writeFileSync(path.join(ROOT, "jehovahjava/index.html"), h);
 fs.writeFileSync(path.join(ROOT, "jehovahjava/manifest.webmanifest"), JSON.stringify({ name: "Jehovah Java", short_name: "Jehovah Java",
   start_url: "/jehovahjava/", scope: "/jehovahjava/", display: "standalone", background_color: DARK, theme_color: DARK,
   icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2) + "\n");
-// the three mugs, seen from the side (Ken, 9 Dec: "turn the cup sideways so it looks like the scripture is actually written on the side
-// of the coffee cup"): the open top with the coffee in it, the body where the words are printed, a handle, a shadow. Three ceramics.
-// 12 ceramics (Ken, 9 Dec: "alternate them, maybe 12 different ones"). [light, middle, shade, thin band colour]. The words are printed in the
-// middle of the body, so nothing is drawn there: only a thin band under the rim and one above the foot.
-const MUGS = [["#ffffff", "#e6dfd3", "#d4cbbd", "#8a5530"], ["#f7efe1", "#e4d6bf", "#cdbd9f", "#6b3d1b"], ["#efe6d6", "#d9c9ad", "#bba988", "#8a5530"],
-  ["#eef3ea", "#d3dec9", "#b7c6a8", "#4f6b43"], ["#eaf1f6", "#cfdde8", "#aec4d4", "#35566e"], ["#f9eceb", "#ecd0cc", "#d4aea9", "#8c4a44"],
-  ["#fbf3d6", "#efe2a8", "#d9c77c", "#8a6a1c"], ["#ececec", "#d2d2d2", "#b4b4b4", "#444444"], ["#e9f4ef", "#c9e3d8", "#a6cbbb", "#2f6b57"],
-  ["#f1ecf6", "#ddd2e8", "#c1b2d3", "#5a437a"], ["#f6e6d8", "#e8c9ad", "#cfa684", "#7a4020"], ["#f4efe6", "#e0d6c3", "#c3b79d", "#1f3a5f"]];
-MUGS.forEach((M, i) => {
-  const hi = M[0], mid = M[1], lo = M[2], band = M[3];
-  const stripe = `<path d="M17 58 L161 58 L160 63 L18 63 Z" fill="${band}" opacity=".55"/><path d="M26 172 L153 172 L152 177 L27 177 Z" fill="${band}" opacity=".55"/>`;
-  fs.writeFileSync(path.join(ROOT, "jehovahjava/cup-" + (i + 1) + ".svg"),
-`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 200" width="230" height="200">
-<defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="${mid}"/><stop offset=".22" stop-color="${hi}"/><stop offset=".6" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
-<radialGradient id="c" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#6b3d1b"/><stop offset=".7" stop-color="#3b1f0e"/><stop offset="1" stop-color="#24120a"/></radialGradient></defs>
-<ellipse cx="90" cy="187" rx="84" ry="8" fill="#000" opacity=".3"/>
-<path d="M162 76 C 214 66, 226 138, 152 150" fill="none" stroke="${lo}" stroke-width="17" stroke-linecap="round"/>
-<path d="M162 76 C 214 66, 226 138, 152 150" fill="none" stroke="${hi}" stroke-width="11" stroke-linecap="round"/>
-<path d="M14 52 L164 52 L154 164 Q152 184 130 184 L48 184 Q26 184 24 164 Z" fill="url(#b)" stroke="${lo}" stroke-width="2"/>
-${stripe}
-<ellipse cx="89" cy="52" rx="75" ry="13" fill="${hi}" stroke="${lo}" stroke-width="2"/>
-<ellipse cx="89" cy="53" rx="67" ry="10" fill="url(#c)"/>
-<ellipse cx="89" cy="51" rx="52" ry="5" fill="#a56a33" opacity=".35"/>
-<path d="M30 70 C 28 110, 30 150, 36 172" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".4"/>
-</svg>
-`);
-});
+// the three cups seen from above (the original look): copied as they are; the side-view mugs tried on 9 Dec are gone
+for (let i = 1; i <= 12; i++) { const f = path.join(ROOT, "jehovahjava/cup-" + i + ".svg"); if (i > 3 && fs.existsSync(f)) fs.unlinkSync(f); }
+for (let i = 1; i <= 3; i++) fs.copyFileSync(path.join(__dirname, "java-cups-original", "cup-" + i + ".svg"), path.join(ROOT, "jehovahjava/cup-" + i + ".svg"));
 console.log("jehovahjava/index.html written,", h.length, "bytes");

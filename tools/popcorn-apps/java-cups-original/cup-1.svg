@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 200" width="230" height="200">
+<defs><radialGradient id="foam" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f7ead6"/><stop offset=".74" stop-color="#f0dcbc"/><stop offset=".86" stop-color="#c8925c"/><stop offset="1" stop-color="#6e3f1e"/></radialGradient>
+<radialGradient id="sau" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f0ea"/></radialGradient></defs>
+<circle cx="100" cy="100" r="98" fill="url(#sau)" stroke="#d9d2c8" stroke-width="1.5"/>
+<circle cx="100" cy="100" r="88" fill="#000" opacity=".06"/>
+<path d="M176 82 C 206 78, 224 88, 224 100 C 224 112, 206 122, 176 118" fill="none" stroke="#d9d2c8" stroke-width="16" stroke-linecap="round"/>
+<path d="M176 82 C 206 78, 224 88, 224 100 C 224 112, 206 122, 176 118" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="84" fill="#ffffff" stroke="#d9d2c8" stroke-width="2"/>
+<circle cx="100" cy="100" r="76" fill="url(#foam)"/>
+<path d="M100 150 C 60 120, 50 86, 74 74 C 88 67, 98 76, 100 84 C 102 76, 112 67, 126 74 C 150 86, 140 120, 100 150 Z" fill="#fff8ec" opacity=".35"/>
+<ellipse cx="70" cy="58" rx="16" ry="6" fill="#fff" opacity=".35" transform="rotate(-35 70 58)"/>
+</svg>
