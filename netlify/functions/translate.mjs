@@ -137,6 +137,7 @@ export default async (req, context) => {
         body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice: speaker(voice, lang).voice, input: text, response_format: speaker(voice, lang).pitch ? 'pcm' : 'mp3',
           instructions: speaker(voice, lang).style + `Speak warmly, clearly and a little slowly, like a kind friend talking face to face, in ${lname}.` }) });
       if (r.status === 401 || r.status === 403) return bad('Key not allowed', 503, 'key');
+      if (r.status === 429 || r.status === 402) return bad('Voice is in high demand', 503, 'demand');   // OpenAI's limit or balance is used up (Ken, 12 Dec: ask sponsors pop-up)
       if (!r.ok) return bad('Voice service error', 502);
       // Ken, 21 Oct: "there is a great delay" -- the sound goes to the phone as it is made, not after the whole clip is done;
       // a copy is kept (in the background) so the same words come back at once next time

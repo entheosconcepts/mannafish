@@ -776,19 +776,33 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function halt(){ OGP++; try{ if(OGA) OGA.pause(); }catch(e){} }
   /* Ken, 14 Nov: "a more natural flow, not to pause in between sentences": the voice for the next pieces is fetched while the current one is playing,
      so each starts at once when the last ends (it used to start asking only then). */
-  var AUC={}, AUK=[];
+  var AUC={}, AUK=[], VF='';
   function auUrl(t,l,v){ return '/api/say?t='+encodeURIComponent(t)+'&l='+encodeURIComponent(l)+'&v='+encodeURIComponent(v); }
   function auGet(t,l,v){ var u=auUrl(t,l,v); if(AUC[u]) return AUC[u]; AUK.push(u);
-    AUC[u]=fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return URL.createObjectURL(b); }).catch(function(){ delete AUC[u]; return u; });   /* if it cannot be fetched ahead, play it straight from the address */
+    AUC[u]=fetch(u).then(function(r){ if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ VF=j&&j.error||'x'; throw 0; }); } VF=''; return r.blob(); }).then(function(b){ return URL.createObjectURL(b); }).catch(function(){ delete AUC[u]; return u; });   /* if it cannot be fetched ahead, play it straight from the address */
     while(AUK.length>14){ var o=AUK.shift(), p0=AUC[o]; delete AUC[o]; if(p0) p0.then(function(x){ if(/^blob:/.test(x)) try{ URL.revokeObjectURL(x); }catch(e){} }); } return AUC[u]; }
   function auAhead(t,l){ var v=bvoice(), P=chunk(t,280); if(P[0]) auGet(P[0],l,v); if(P[1]) auGet(P[1],l,v); }
   function sayP(t,l,ahead){ var me=OGP, parts=chunk(t,280), v=bvoice();
     return new Promise(function(done){ if(!OGA) OGA=new Audio();
       (function nx(i){ if(me!==OGP||i>=parts.length){ done(); return; } var a=OGA;
-        var bad=function(){ if(me===OGP){ toast('The voice could not play just now. Please try again.'); stopSay(); ogStop(); } done(); };
+        var bad=function(){ if(me===OGP){ if(VF==='busy'||VF==='demand') demandUI(); else toast('The voice could not play just now. Please try again.'); stopSay(); ogStop(); } done(); };
         a.onended=function(){ nx(i+1); }; a.onerror=bad; a.defaultPlaybackRate=spd();
         if(parts[i+1]) auGet(parts[i+1],l,v); else if(ahead&&ahead.length){ ahead.slice(0,2).forEach(function(x){ auAhead(x,l); }); }
         auGet(parts[i],l,v).then(function(src){ if(me!==OGP) return; a.src=src; a.playbackRate=spd(); var pr=a.play(); if(pr&&pr.catch) pr.catch(function(e){ if(e&&e.name==='AbortError') return; bad(); }); }); })(0); }); }
+
+  /* Ken, 12 Dec: when the voice stops because its limit or money ran out, a short pop-up: "in high demand", ask sponsors to support Listen (one count a day, no names; Ken is emailed) */
+  var DEMT=0;
+  function demandUI(){ if(Date.now()-DEMT<600000||document.getElementById('demBox')) return; var es=ls('mf-lang')==='es', today=new Date().toISOString().slice(0,10), done=ls('mf-voiceask')===today;
+    var T=es?{h:'Esta voz tiene mucha demanda.',p:'Toque aquí para pedir a los patrocinadores que apoyen la función Escuchar, para que pueda continuar.',go:'Pedir a los patrocinadores',no:'Ahora no',ok:'Hemos enviado su solicitud.'}:{h:'This voice is in high demand.',p:'Tap here to ask sponsors to support the Listen feature, so it can keep going.',go:'Ask sponsors',no:'Not now',ok:"We've submitted your request."};
+    var d=document.createElement('div'); d.id='demBox'; d.setAttribute('role','dialog'); d.setAttribute('aria-live','polite'); d.style.cssText='position:fixed;left:0;right:0;bottom:0;top:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px';
+    d.innerHTML='<div style="background:#fff;color:#16324f;max-width:340px;width:100%;border-radius:18px;padding:20px;text-align:center;font:600 1rem/1.4 Archivo,sans-serif"><b style="display:block;font-size:1.15rem;margin-bottom:8px">'+T.h+'</b><p id="demP" style="margin:0 0 14px">'+(done?T.ok:T.p)+'</p>'+(done?'':'<button type="button" id="demGo" style="display:block;width:100%;margin:0 0 8px;border:0;background:#438FF1;color:#fff;border-radius:999px;padding:12px;font:800 1rem Archivo,sans-serif">'+T.go+'</button>')+'<button type="button" id="demNo" style="border:0;background:none;color:#16324f;font:700 .95rem Archivo,sans-serif;padding:8px">'+(done?'OK':T.no)+'</button></div>';
+    document.body.appendChild(d); DEMT=Date.now();
+    function shut(){ if(d.parentNode) d.parentNode.removeChild(d); }
+    d.querySelector('#demNo').addEventListener('click',shut); d.addEventListener('click',function(e){ if(e.target===d) shut(); });
+    var g=d.querySelector('#demGo'); if(g) g.addEventListener('click',function(){ var part='bible'; try{ if(!$('exSheet').hidden) part=EX.tab; }catch(e){}
+      try{ ls('mf-voiceask',today); }catch(e){}
+      fetch('/api/voice-ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({part:part})}).catch(function(){});
+      d.querySelector('#demP').textContent=T.ok; g.parentNode.removeChild(g); d.querySelector('#demNo').textContent='OK'; }); }
   function hearUI(){ [].forEach.call(document.querySelectorAll('#txt [data-hear]'),function(b){ var id=b.dataset.hear, on=id==='m'?SAY.on:CP.i===+id;
     b.setAttribute('aria-pressed',on?'true':'false'); b.innerHTML=on?'&#9632;&#xFE0E;<span class="hlab"> Stop</span>':'&#9654;&#xFE0E;<span class="hlab"> Hear</span>'; }); }
   function ogStop(){ if(window.MFambient&&!SAY.on) MFambient.narr(false); halt(); CP.i=-1; [].forEach.call(document.querySelectorAll('#txt .ogc.saying,#txt .ow.saying,#txt .v2.saying'),function(x){ x.classList.remove('saying'); }); hearUI(); }
