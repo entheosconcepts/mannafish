@@ -15,4 +15,4 @@ function load(){ fetch('/api/usage',{headers:{'x-mf-key':key()},cache:'no-store'
 document.getElementById('out').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'), u=e.target.getAttribute('data-u'); if(f&&confirm('Freeze '+f+'? Everything they try on MannaFish will be refused until you unfreeze.')) post({freeze:f}); else if(u) post({unfreeze:u}); });
 document.getElementById('go').onclick=function(){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} load(); };
 load();
-</script></main></body></html>
+</script></main><script src="/fish-lang/showpw.js"></script></body></html>

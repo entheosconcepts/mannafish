@@ -16,4 +16,4 @@ plain(); load(); document.getElementById('l').onchange=load;
 if(!key()) document.getElementById('gate').hidden=false;
 document.getElementById('go').onclick=function(){ var m=document.getElementById('msg'); if(!key()&&document.getElementById('k').value){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} }
   m.textContent='Sending…'; fetch('/api/devo-test',{method:'POST',headers:{'content-type':'application/json','x-mf-key':key()},body:JSON.stringify({to:document.getElementById('to').value,date:sel.value,kind:document.getElementById('kd').value,lang:document.getElementById('l').value})}).then(function(r){ return r.json().then(function(j){ m.textContent=r.ok?'Sent: '+j.subject+(j.double?' (double portion)':'')+'. Check your inbox.':(r.status===401?'The admin key was not right.':(j.error||'Could not send.')); if(r.status===401) document.getElementById('gate').hidden=false; }); }).catch(function(){ m.textContent='Could not reach the site.'; }); };
-</script></main></body></html>
+</script></main><script src="/fish-lang/showpw.js"></script></body></html>
