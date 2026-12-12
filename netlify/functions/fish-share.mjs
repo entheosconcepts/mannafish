@@ -6,7 +6,7 @@ import { getStore } from '@netlify/blobs';
 import { limited } from './lib/limit.mjs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 import { idFor, tokenFor, siteOf } from './lib/devo.mjs';
-import { fishInfo } from './lib/manna.mjs';
+import { fishInfo, isWordFish } from './lib/manna.mjs';
 
 const NS = { 'cache-control': 'no-store' };
 const j = (o, s = 200) => Response.json(o, { status: s, headers: NS });
@@ -26,8 +26,8 @@ export default async (req, context) => {
   if (req.method !== 'POST') return j({ error: 'Not allowed' }, 405);
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: 'bad' }, 400); }
   if (b.website) return j({ ok: true });                                   // a bot filled the hidden field: pretend it worked
-  const w = String(b.w || '').toUpperCase(), to = String(b.to || '').trim().toLowerCase().slice(0, 120), name = String(b.name || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 20);
-  const f = /^[A-Z0-9]{2,24}$/.test(w) ? fishInfo(w, 'en') : null;
+  const raw = String(b.w || '').trim(), w = fishInfo(raw, 'en') ? raw : raw.toUpperCase(), to = String(b.to || '').trim().toLowerCase().slice(0, 120), name = String(b.name || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 20);
+  const f = /^[A-Za-z0-9]{2,24}$/.test(w) ? fishInfo(w, 'en') : null;   // word fish keys are CAPITALS (HOPE); catch fish keys are mixed (W01a)
   if (!f) return j({ error: 'fish' }, 400);
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(to)) return j({ error: 'email' }, 400);
   if (!hasMail()) return j({ error: 'later' }, 503);
@@ -37,8 +37,9 @@ export default async (req, context) => {
   const last = Date.parse(await st.get('sent/' + id) || '');
   if (last && Date.now() - last < 7 * 864e5) return j({ ok: true });       // already sent this week
   await st.set('sent/' + id, new Date().toISOString());
-  const site = SITE(u.origin), link = site + '/?w=' + w.toLowerCase(), es = false;
-  const pic = /^[DW]\d/i.test(w) ? site + '/api/fish-img?k=' + w : site + '/w/img/' + w.toLowerCase() + '.png';
+  const site = SITE(u.origin), word = isWordFish(w);
+  const link = word ? site + '/?w=' + w.toLowerCase() : site + '/?fish=' + w;   // a word fish opens by ?w=, a catch fish by ?fish= (the wrong one lands on today's fish)
+  const pic = word ? site + '/w/img/' + w.toLowerCase() + '.png' : site + '/api/fish-img?k=' + encodeURIComponent(w) + '&w=800';
   const stop = site + '/api/fish-share?stop=' + encodeURIComponent(to) + '&t=' + await tokenFor('share-stop:' + to);
   const who = name || 'A friend', subject = name ? `A free MannaFish from ${name}` : 'A free MannaFish for you';
   const html = `<!doctype html><html style="background:#000"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"></head><body style="margin:0;background:#000000;color:#eaf0f0;font-family:Georgia,serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000"><tr><td align="center" style="padding:20px 12px"><table role="presentation" width="100%" style="max-width:520px" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:8px 0 16px"><a href="${esc(link)}"><img src="${esc(pic)}" alt="${esc(f.title)}" width="480" style="width:100%;max-width:480px;height:auto;border:0"></a></td></tr>
