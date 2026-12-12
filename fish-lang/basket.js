@@ -42,6 +42,7 @@
       +'.mfbk .ct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mfbk select,.mfbk input,.mfbk textarea{font:inherit;color:inherit;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:7px 9px}'
       +'.mfbk .ct select{max-width:120px;font-size:.85rem;padding:5px 6px}.mfbk .qt{display:inline-flex;align-items:center;border:1px solid rgba(128,128,128,.35);border-radius:999px}'
       +'.mfbk .qt button{border:0;background:none;color:inherit;width:32px;height:32px;font:800 1.1rem Archivo,sans-serif;cursor:pointer}.mfbk .qt span{min-width:26px;text-align:center;font-weight:800}'
+      +'.mfbk .sh{border:0;background:#438FF1;color:#fff;border-radius:999px;padding:8px 16px;font:800 .9rem system-ui,sans-serif;cursor:pointer}'
       +'.mfbk .rm{margin-left:auto;border:0;background:none;color:inherit;opacity:.6;font-size:1.2rem;cursor:pointer}'
       +'.mfbk .seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.mfbk .seg button{flex:1 1 auto;border:1px solid rgba(128,128,128,.4);background:none;color:inherit;border-radius:999px;padding:9px 12px;font:700 .88rem Archivo,sans-serif;cursor:pointer}'
       +'.mfbk .seg button[aria-pressed=true]{background:#2a5fb0;border-color:#2a5fb0;color:#fff}'
@@ -209,11 +210,11 @@
         +askHTML(!real)+'<p><a href="/hubs/">See every MannaFish Hub</a></p><button type="button" class="go" data-a="close">Keep fishing</button></div>'; return; }
     h='<div class="hd"><h3>🧺 MY BASKET · FISH TO SHARE</h3><button type="button" class="x" data-a="close" aria-label="Close">&#10005;</button></div>'
       +'<p class="sub">Five loaves and two fish fed the crowd, and twelve baskets were left over (John 6:9–13). This basket holds the fish you want to share. Like the boy with two fish, put what you have in the basket and give it away. Cast your bread, MannaFish, upon the waters (Ecclesiastes 11:1). Hubs are filled with the fish people favor most, and sponsors give the decals, 100 to 1,000 for a Hub. <a href="/#sponsor" target="_top">Sponsor a Hub</a>.</p>';
-    var was=P.length?'<div class="was"><h4>MY FAVORITE MANNAFISH</h4>'+P.slice(0,24).map(function(x,i){ return '<div class="row" data-p="'+i+'"><span class="th" data-a="zoom" role="button" tabindex="0" aria-label="See '+esc(x.word)+' bigger"></span><span class="nm"><b>'+esc(x.word)+'</b><small>'+esc(x.sname||'')+'</small></span><span class="ct">'+(ST?how(x,x.station):'')+'</span></div>'; }).join('')+'</div>':'';
+    var was=P.length?'<div class="was"><h4>MY FAVORITE MANNAFISH</h4>'+P.slice(0,24).map(function(x,i){ return '<div class="row" data-p="'+i+'"><span class="th" data-a="zoom" role="button" tabindex="0" aria-label="See '+esc(x.word)+' bigger"></span><span class="nm"><b>'+esc(x.word)+'</b><small>'+esc(x.sname||'')+'</small></span><span class="ct">'+(ST?how(x,x.station):'')+'<button type="button" class="sh" data-a="share" aria-label="Share '+esc(x.word)+'">Share</button></span></div>'; }).join('')+'</div>':'';
     if(!a.length){ BOX.firstChild.innerHTML=h+'<p class="empty">Nothing in the basket yet. Tap 🧺 Add to my basket on any fish.</p>'+askHTML(false)+was+'<p style="text-align:center"><a href="/hubs/">See every MannaFish Hub</a></p><button type="button" class="keep" data-a="close">Keep looking</button>'; thumbs(P); return; }
     h+=a.map(function(x,i){ return '<div class="row" data-i="'+i+'"><span class="th" data-a="zoom" role="button" tabindex="0" aria-label="See '+esc(x.word)+' bigger"></span><span class="nm"><b>'+esc(x.word)+'</b><small>'+esc(x.ref||'')+'</small></span>'
       +'<span class="ct">'+(x.main?'<select data-f="l" aria-label="Language">'+LANGS.map(function(L){ return '<option value="'+L[0]+'"'+(L[0]===x.l?' selected':'')+'>'+L[1]+'</option>'; }).join('')+'</select>':'')
-      +'<button type="button" class="rm" data-a="rm" aria-label="Take out">&#10005;</button></span></div>'; }).join('');
+      +'<button type="button" class="sh" data-a="share" aria-label="Share '+esc(x.word)+'">Share</button><button type="button" class="rm" data-a="rm" aria-label="Take out">&#10005;</button></span></div>'; }).join('');
     h+='<h4>Which MannaFish Hub?'+(near()?'':'<button type="button" class="near" data-a="near">📍 Nearest to me</button>')+'</h4>'
       +(H?'<div class="stn" role="radiogroup">'+H.map(function(x){ return '<label><input type="radio" name="bkStn" value="'+esc(x.id)+'"'+(x.id===sid?' checked':'')+'><span style="flex:1"><span class="d">'+esc(mi(x))+'</span><b>'+esc(x.name)+'</b>'+(x.city?' · '+esc(x.city):'')
       +'<small>'+(x.address?esc(x.address)+' · ':x.where?esc(x.where)+' · ':'')+(x.total||0)+' of '+(x.threshold||100)+' loves</small></span></label>'; }).join('')+'</div>'
@@ -234,6 +235,11 @@
       +'<span class="zb">'+(window.MFfeedback?'<button type="button" data-z="fb">🎨 Something looks wrong</button>':'')+(admin&&main?'<a href="/edit/?find='+encodeURIComponent(x.word)+'&code='+encodeURIComponent(x.l||'en')+'">✏️ Fix it in the edit sheet</a>':'')+'</span><small>Tap anywhere to close</small>';
     document.body.appendChild(ZM); var f=ZM.querySelector('.zf'); thumb(f,x);
     ZM.addEventListener('click',function(e){ if(e.target.closest('a')) return; if(e.target.closest('[data-z=fb]')){ unzoom(); MFfeedback.open({kind:'design',feature:'The fish',fish:x.word+(main&&lang?' · '+lang:'')}); return; } unzoom(); }); }
+  /* Ken, 12 Dec: every fish in the basket is to share, one button. A main fish opens the Share MannaFish page (text or app, or a friend's email with your first name); any other fish goes straight to the phone's share sheet. */
+  function shareFish(x){ var id=String(x.id||''), k=id.split(':')[1]||'', main=id.indexOf('M:')===0, es=false; try{ es=localStorage.getItem('mf-lang')==='es'; }catch(e){}
+    if(main&&/^[A-Za-z0-9]{2,24}$/.test(k)){ location.href='/share/?w='+encodeURIComponent(k.toLowerCase())+(es?'&lang=es':''); return; }
+    var link=location.origin+'/?fish='+encodeURIComponent(k), t=(es?'Un MannaFish gratis para ti:':'A free MannaFish for you:')+' '+link;
+    if(navigator.share){ navigator.share({text:t}).catch(function(){}); } else { try{ navigator.clipboard.writeText(t); }catch(e){} } }
   function unzoom(){ if(ZM){ ZM.remove(); ZM=null; } }
   function redraw(){ var d=BOX.querySelector('details.ask'), o=d&&d.open, y=BOX.firstChild.scrollTop; keepForm(); draw(); var d2=BOX.querySelector('details.ask'); if(d2&&o) d2.open=true; BOX.firstChild.scrollTop=y; }
   function click(e){ var t=e.target, b=t.closest('[data-a]');
@@ -243,6 +249,7 @@
     if(act==='vt'){ var id=b.dataset.id, row=b.closest('.hubrow'), box=row&&row.querySelector('.vsi'), go=function(){ vote([id],!MINE[id]).then(function(){ draw(); }).catch(function(){ if(box) box.innerHTML='<p class="pr">That could not be saved just now. Please try again.</p>'; }); };
       signedIn().then(function(ok){ if(ok) go(); else if(box) signin(box,go,'Sign in to nominate this place (free, no password: we email you a code).'); }); return; }
     if(act==='zoom'&&r){ var x=r.dataset.i!=null?a[+r.dataset.i]:prayed()[+r.dataset.p]; if(x) zoom(x); return; }
+    if(act==='share'&&r){ var sx=r.dataset.i!=null?a[+r.dataset.i]:prayed()[+r.dataset.p]; if(sx) shareFish(sx); return; }
     if(act==='rm'&&r&&r.dataset.i!=null){ keepForm(); a.splice(+r.dataset.i,1); save(a); draw(); return; }
     if(act==='near'){ b.disabled=true; b.textContent='📍 Finding you…'; locate().then(redraw,function(){ b.textContent='📍 Location is off'; }); return; }
     if(act==='nom'){ var f=BOX.querySelector('#bkNomF'); if(f){ f.hidden=!f.hidden; if(!f.hidden){ var n1=BOX.querySelector('#nmPlace'); if(n1) n1.focus(); } } return; } }
