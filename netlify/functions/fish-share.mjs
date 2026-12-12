@@ -6,7 +6,8 @@ import { getStore } from '@netlify/blobs';
 import { limited } from './lib/limit.mjs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 import { idFor, tokenFor, siteOf } from './lib/devo.mjs';
-import { fishInfo, isWordFish } from './lib/manna.mjs';
+import { fishInfo } from './lib/manna.mjs';
+import { shareEmail } from './lib/share-mail.mjs';
 
 const NS = { 'cache-control': 'no-store' };
 const j = (o, s = 200) => Response.json(o, { status: s, headers: NS });
@@ -37,17 +38,9 @@ export default async (req, context) => {
   const last = Date.parse(await st.get('sent/' + id) || '');
   if (last && Date.now() - last < 7 * 864e5) return j({ ok: true });       // already sent this week
   await st.set('sent/' + id, new Date().toISOString());
-  const site = SITE(u.origin), word = isWordFish(w);
-  const link = word ? site + '/?w=' + w.toLowerCase() : site + '/?fish=' + w;   // a word fish opens by ?w=, a catch fish by ?fish= (the wrong one lands on today's fish)
-  const pic = word ? site + '/w/img/' + w.toLowerCase() + '.png' : site + '/api/fish-img?k=' + encodeURIComponent(w) + '&w=800';
+  const site = SITE(u.origin);
   const stop = site + '/api/fish-share?stop=' + encodeURIComponent(to) + '&t=' + await tokenFor('share-stop:' + to);
-  const who = name || 'A friend', subject = name ? `A free MannaFish from ${name}` : 'A free MannaFish for you';
-  const html = `<!doctype html><html style="background:#000"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"></head><body style="margin:0;background:#000000;color:#eaf0f0;font-family:Georgia,serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000"><tr><td align="center" style="padding:20px 12px"><table role="presentation" width="100%" style="max-width:520px" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:8px 0 16px"><a href="${esc(link)}"><img src="${esc(pic)}" alt="${esc(f.title)}" width="480" style="width:100%;max-width:480px;height:auto;border:0"></a></td></tr>
-<tr><td align="center" style="font:italic 18px/1.55 Georgia,serif;color:#c6d2d4;padding:0 18px">“${esc(f.top)} ${esc(f.bottom)}”<br><span style="font:normal 14px Arial,sans-serif;color:#8a9aa0">${esc(f.ref)}</span></td></tr>
-<tr><td align="center" style="font:16px/1.6 Georgia,serif;color:#eaf0f0;padding:18px 22px 6px">${esc(who)} thought of you and sent this free MannaFish: one word of Scripture in the middle of a fish, with its verse around it.</td></tr>
-<tr><td align="center" style="padding:10px 0 20px"><a href="${esc(link)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:#438FF1;color:#ffffff;font:bold 17px Arial,sans-serif;text-decoration:none">Open your MannaFish</a></td></tr>
-<tr><td align="center" style="font:12px/1.7 Arial,sans-serif;color:#8a9aa0;padding:6px 22px 20px;border-top:1px solid #222">You got this once because ${esc(who)} shared it. We will not email you again unless you sign up. <a href="${esc(stop)}" style="color:#8a9aa0">Do not send me these</a><br>${esc(ADDRESS())}</td></tr></table></td></tr></table></body></html>`;
-  const text = `${who} thought of you and sent this free MannaFish: ${f.title}\n“${f.top} ${f.bottom}” (${f.ref})\n\nOpen it: ${link}\n\nYou got this once because ${who} shared it. We will not email you again unless you sign up.\nDo not send me these: ${stop}\n${ADDRESS()}`;
+  const { subject, html, text } = shareEmail({ w, name, stop, site });
   try { await sendMail({ to, subject, html, text, tag: 'fish-share', headers: { 'List-Unsubscribe': `<${stop}>` } }); } catch (e) { await st.delete('sent/' + id).catch(() => {}); return j({ error: 'send' }, 502); }
   return j({ ok: true });
 };

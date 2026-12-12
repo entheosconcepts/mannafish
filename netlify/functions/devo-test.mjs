@@ -5,6 +5,7 @@ import { adminOk, limited } from './lib/limit.mjs';
 import { sendMail, hasMail } from './lib/mail.mjs';
 import { emailFor, siteOf } from './lib/devo.mjs';
 import { todaysCatch } from './lib/manna.mjs';
+import { shareEmail } from './lib/share-mail.mjs';
 const NS = { 'cache-control': 'no-store' };
 export default async (req) => {
   if (req.method !== 'POST') return Response.json({ error: 'Not allowed' }, { status: 405, headers: NS });
@@ -18,6 +19,11 @@ export default async (req) => {
   if (/^\d{4}-\d{2}-\d{2}$/.test(d)) now.setTime(Date.parse(d + 'T15:00:00Z'));
   const m = todaysCatch(now, undefined, lang) || todaysCatch(new Date(now.getTime() - 86400000), undefined, lang);
   if (!m) return Response.json({ error: 'No fish for that day.' }, { status: 404, headers: NS });
+  if (b.kind === 'share') {   // the invitation a friend gets when a fish is shared by email, sent to the admin as a sample (sender name "Ken")
+    const site = (process.env.MF_LINK_URL || process.env.URL || siteOf(new URL(req.url).origin)).replace(/\/$/, ''), x = shareEmail({ w: m.key, name: 'Ken', stop: '', site });
+    try { await sendMail({ to, subject: '[TEST] ' + x.subject, html: x.html, text: x.text, tag: 'devo-test' }); } catch (e) { return Response.json({ error: 'The mail service refused it: ' + String(e.message || e).slice(0, 120) }, { status: 502, headers: NS }); }
+    return Response.json({ ok: true, subject: '[TEST] ' + x.subject }, { headers: NS });
+  }
   const e = emailFor(m, lang, '#unsubscribe', { site: siteOf(new URL(req.url).origin), freq: 'Daily' });
   try { await sendMail({ to, subject: '[TEST] ' + e.subject, html: e.html, text: e.text, tag: 'devo-test' }); } catch (x) { return Response.json({ error: 'The mail service refused it: ' + String(x.message || x).slice(0, 120) }, { status: 502, headers: NS }); }
   return Response.json({ ok: true, subject: '[TEST] ' + e.subject, double: !!m.friday }, { headers: NS });

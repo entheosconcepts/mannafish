@@ -3,6 +3,7 @@
 <p><a href="/admin/">&larr; Dashboard</a></p><h1>Send me a test email</h1><p class="n">Sends the daily devotional email exactly as subscribers get it, from the MannaFish address, to the one address you type. The address is not kept.</p>
 <div id="gate" hidden><label>Admin key (kept only in this browser)</label><input id="k" type="password" autocomplete="off"></div>
 <label for="to">Send it to</label><input id="to" type="email" autocomplete="email">
+<label for="kd">Which email</label><select id="kd"><option value="daily">The daily devotional</option><option value="share">The invitation a friend gets (Share by email)</option></select>
 <label for="d">Which day</label><select id="d"></select>
 <label for="l">Language</label><select id="l"><option value="en">English</option><option value="es">Spanish</option></select>
 <button id="go" type="button">Send test email</button><div id="msg" role="status"></div>
@@ -12,5 +13,5 @@ var sel=document.getElementById('d'), now=new Date();
 for(var i=0;i<8;i++){ var x=new Date(now.getTime()-i*864e5), iso=x.toISOString().slice(0,10), nm=x.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}); var o=document.createElement('option'); o.value=iso; o.textContent=(i===0?'Today · ':i===1?'Yesterday · ':'')+nm+(x.getUTCDay()===5?' (double portion)':''); sel.appendChild(o); }
 if(!key()) document.getElementById('gate').hidden=false;
 document.getElementById('go').onclick=function(){ var m=document.getElementById('msg'); if(!key()&&document.getElementById('k').value){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} }
-  m.textContent='Sending…'; fetch('/api/devo-test',{method:'POST',headers:{'content-type':'application/json','x-mf-key':key()},body:JSON.stringify({to:document.getElementById('to').value,date:sel.value,lang:document.getElementById('l').value})}).then(function(r){ return r.json().then(function(j){ m.textContent=r.ok?'Sent: '+j.subject+(j.double?' (double portion)':'')+'. Check your inbox.':(r.status===401?'The admin key was not right.':(j.error||'Could not send.')); if(r.status===401) document.getElementById('gate').hidden=false; }); }).catch(function(){ m.textContent='Could not reach the site.'; }); };
+  m.textContent='Sending…'; fetch('/api/devo-test',{method:'POST',headers:{'content-type':'application/json','x-mf-key':key()},body:JSON.stringify({to:document.getElementById('to').value,date:sel.value,kind:document.getElementById('kd').value,lang:document.getElementById('l').value})}).then(function(r){ return r.json().then(function(j){ m.textContent=r.ok?'Sent: '+j.subject+(j.double?' (double portion)':'')+'. Check your inbox.':(r.status===401?'The admin key was not right.':(j.error||'Could not send.')); if(r.status===401) document.getElementById('gate').hidden=false; }); }).catch(function(){ m.textContent='Could not reach the site.'; }); };
 </script></main></body></html>
