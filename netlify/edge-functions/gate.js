@@ -24,6 +24,15 @@ main{max-width:30rem}h1{font:800 2rem/1.15 system-ui,sans-serif;margin:0 0 .6rem
 const cookieOf = (req, name) => { const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]*)').exec(req.headers.get('cookie') || ''); return m ? decodeURIComponent(m[1]) : ''; };
 const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
+/* Ken, 12 Dec: the invite pass. Opening a shared fish (/?fish=ID) or scanning a gift QR code (/q/<code>) lets that phone in to the whole site for 30 days
+   (accounts, notes, Bible), so friends and gifts are the way in. Typing the address alone only shows the plain devotional and its sign-up.
+   The pass is a signed, expiring cookie (signed with MF_PREVIEW_KEY, so nobody can make one by hand); no key set = no passes. */
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+async function sign(key, exp) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('invite|' + exp))); }
+async function passOk(key, v) { const m = /^(\d{10,13})\.([0-9a-f]{64})$/.exec(v || ''); if (!key || !m || Number(m[1]) < Date.now()) return false; return same(m[2], await sign(key, m[1])); }
+async function passCookie(key) { const exp = Date.now() + 30 * 864e5; return `mf-invite=${exp}.${await sign(key, exp)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`; }
+const isShare = (url, get) => get && ((url.pathname === '/' && /^[\w-]{1,60}$/.test(url.searchParams.get('fish') || url.searchParams.get('w') || '')) || /^\/q\/[\w-]{1,60}$/.test(url.pathname) || url.pathname === '/today');   // the links the Share button and gift codes make: /?w=word, /?fish=ID, /today, /q/code
+
 export default async (request, context) => {
   const url = new URL(request.url);
   if (!HOSTS.test(url.hostname)) return context.next();                       // the test site and previews: never gated
@@ -32,16 +41,18 @@ export default async (request, context) => {
   const full = async () => { const res = await context.next(); if (hadLite) res.headers.append('set-cookie', 'mf-lite=; Path=/; Max-Age=0; Secure; SameSite=Lax'); return res; };   // the plain devotional ends when the full site opens
   /* Ken, 12 Dec: invite-only, no public opening and no automatic opening date. The site opens to everyone only if MF_LAUNCHED=1 is set by hand in Netlify. */
   if (env('MF_LAUNCHED') === '1') return full();         // launched
+  const key = env('MF_PREVIEW_KEY'), getm = request.method === 'GET' || request.method === 'HEAD';
+  if (key && await passOk(key, cookieOf(request, 'mf-invite'))) return full();     // this phone came in through a shared fish or a gift QR code
+  if (key && isShare(url, getm)) { const res = url.pathname === '/' ? await full() : await context.next(); if (res.status < 400) res.headers.append('set-cookie', await passCookie(key)); return res; }   // a shared fish opens the whole site (with sign-in), and a gift QR scan gives the pass
   if (OPEN.some((r) => r.test(url.pathname))) return context.next();
-  const key = env('MF_PREVIEW_KEY');
   const given = url.searchParams.get('preview');
   if (key && same(given || '', key)) {                                        // first visit with the private link: set the cookie, drop the key from the address
     url.searchParams.delete('preview');
     return new Response(null, { status: 302, headers: { location: url.pathname + (url.search || ''), 'set-cookie': `mf-preview=${encodeURIComponent(key)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`, 'cache-control': 'no-store' } });
   }
   if (key && same(cookieOf(request, 'mf-preview'), key)) return full();
-  const get = request.method === 'GET' || request.method === 'HEAD';
-  if (get && url.pathname === '/') { const res = await context.next(); res.headers.append('set-cookie', 'mf-lite=1; Path=/; Max-Age=86400; Secure; SameSite=Lax'); return res; }   // the plain devotional
+  const get = getm;
+  if (get && url.pathname === '/') { const res = await context.next(); res.headers.append('set-cookie', 'mf-lite=1; Path=/; Max-Age=86400; Secure; SameSite=Lax'); return res; }   // the plain devotional   // the plain devotional
   if (get && STATIC.test(url.pathname) && !NOSTATIC.test(url.pathname)) return context.next();
   if (LITE_API.some((r) => r.test(url.pathname))) return context.next();
   if (url.pathname.startsWith('/api/')) return Response.json({ error: 'closed' }, { status: 403, headers: { 'cache-control': 'no-store' } });   // the app's other routes: closed until opening day (a plain answer, not a page)
