@@ -4544,6 +4544,7 @@ window.MF=(function(){
           if(sd.h&&!D2.hbw){ D2.hbw=sd.h.w; D2.hbs=sd.h.t; D2.hbm=sd.h.m; STRONGS[id][1]=num2(sd.h.n); }
           return id; }); }); }); }
   (function(){ var m=(location.search+location.hash).match(/[?&#]fish=([A-Za-z0-9]+)/);
+    if(!m){ var mw=(location.search+location.hash).match(/[?&#]w=([A-Za-z]\d{2,4}[A-Za-z]?)(?![A-Za-z0-9])/); if(mw&&!DATA[mw[1].toUpperCase()]) m=[0,mw[1]]; }   /* Ken, 12 Dec: a link made with ?w= for a catch fish (d075) opened today's fish; ?w= with a fish number now opens that fish like ?fish= */
     if(!m&&!/[?&#]w=/.test(location.search+location.hash)){ try{ var tf=JSON.parse(localStorage.getItem('mf-today-fish')||'null'); if(tf&&tf.d===new Date().toDateString()&&tf.k) m=[0,tf.k]; }catch(e){} }   // the fish picked in Go Fish, for today
     if(!m){ if(/[?&#]w=/.test(location.search+location.hash)) return;
       /* Ken, 8 Nov: Today opens on today's catch, the same fish as the email and the Bible page card: one mixed pot (the original 24 among them) */
