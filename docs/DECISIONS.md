@@ -1036,3 +1036,5 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 - 12 Dec: Ken: "nothing happens when you click on the 2-fish story"; rename "Sponsor decals" to "Sponsor MannaFish"; new tagline second sentence. Cause: story and sponsor sections were hidden in plain (lite) mode. Now shown there; texts changed in index.html.
 
 - 12 Dec: Ken: "extend the option to choose this week's or last week's, back 4 weeks, showing the word of the day and the double portion words." Done: GET /api/devo-test (admin key) lists 4 weeks of words; page uses it (falls back to the old plain list).
+
+- 12 Dec: Ken: "Add the Share the gift buttons to the fish page." Done: #giftShareBtn in index.html opens /share/?w=word or /share/?fish=KEY for the fish on screen; visible in plain (lite) mode.

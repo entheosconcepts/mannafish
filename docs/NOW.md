@@ -264,3 +264,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **12 Dec (footer):** footer links "The 2 Fish Story" and "Sponsor MannaFish" now work for public visitors (the sections show in plain mode); "Sponsor decals" renamed; tagline now ends "Give a man a fish, feed him a meal. Teach a man to fish, feed him for life." On test-site only; needs "push it live".
 
 **12 Dec (test email picker):** the "Which day" list on /admin/test-email/ now covers the last 4 weeks and shows each day's word, and both words on double-portion Fridays. Test-site only.
+
+**12 Dec (Share the gift):** a "Share the gift" button on the fish page, under the fish; opens the Share page for the fish on screen (shows to public visitors too). Test-site only.

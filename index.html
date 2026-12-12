@@ -19,7 +19,7 @@ html.lite #signBar,html.lite .mftabs,html.lite .mfbkfab,html.lite #bkFab,html.li
 html.lite #cmpBtn,html.lite #ptBtn,html.lite #siteMore,html.lite #siteMenu,html.lite #ftTwo,html.lite #fsBtn,html.lite #shBtn,html.lite #bkAdd,html.lite .fishlang,html.lite .vpc,
 html.lite #dgMusic,html.lite #dvPrayLink,html.lite #dgSkip,html.lite .offerbtn,html.lite #reach,html.lite #reach2,html.lite #give,html.lite #devotional,
 html.lite #stories,html.lite #ministry,html.lite #signup-section,html.lite #fishnet,html.lite #meaning,html.lite #hlSel,html.lite #scrSel,html.lite #hearSel,html.lite #hearBox{display:none!important}
-html.lite .offerrow,html.lite #devoBox,html.lite #giftBox,html.lite .spklang{display:none!important}
+html.lite .offerrow:not(#giftShare),html.lite #devoBox,html.lite #giftBox,html.lite .spklang{display:none!important}
 html.lite #rLang,html.lite #rVer,html.lite #rPen,html.lite #rHlMore,html.lite #rYouV,html.lite #rYouVHint,html.lite #rNote a{display:none!important}   /* the verse reader keeps listening, the original-language and expand buttons; no other versions, highlighting or notes */
 html.lite #today{padding-bottom:12px}
 html.lite .nav .navc{justify-content:center}
@@ -2075,6 +2075,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   <!-- Ken, 7 Oct: the two buttons side by side under the fish; the one tapped opens below them. -->
   <!-- Ken, 12 Oct: say what the two buttons are: sign up, it's free -->
   <div class="offerhd"></div>
+  <div class="offerrow" id="giftShare" style="margin:6px 0 2px"><a class="btn btn-primary" id="giftShareBtn" href="/share/" style="text-align:center">Share the gift</a></div>
   <!-- Ken, 25 Oct: one clear path for launch -- today's fish, then the free devotional every morning; decals are coming soon -->
   <div class="offerrow offercap"><span>Subscribe</span><span>Decals: coming soon</span></div>
   <div class="offerrow offerbtns">
@@ -5609,6 +5610,8 @@ window.MF=(function(){
   function catchKey(){ try{ var c=JSON.parse(localStorage.getItem('mf-catch-today')||'null'); if(c&&c.d===new Date().toDateString()&&c.k) return c.k; }catch(e){} return null; }
   function todayCatchP(){ var k=catchKey(); if(k) return Promise.resolve(k); var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
     return fetch('/api/today-fish?tz='+encodeURIComponent(tz)+'&lang='+((window.MF&&MF.lang==='es')?'es':'en')).then(function(r){ return r.ok?r.json():null; }).then(function(j){ var K=j&&j.key; if(K){ try{ localStorage.setItem('mf-catch-today',JSON.stringify({d:new Date().toDateString(),k:K})); }catch(e){} return K; } return null; }).catch(function(){ return null; }); }
+  /* Ken, 12 Dec: "Add the Share the gift button to the fish page": opens the Share page for the fish on screen */
+  (function(){ var g=$('giftShareBtn'); if(!g) return; function go(){ try{ var k=cur||''; g.href='/share/?'+(ORDER.indexOf(k)>=0?'w='+encodeURIComponent(k.toLowerCase()):'fish='+encodeURIComponent(k)); }catch(e){} } g.addEventListener('click',go); g.addEventListener('touchstart',go,{passive:true}); go(); })();
   function ftUI(){ var two=cmpShown(), mine=false; try{ mine=cur===(catchKey()||planFish()); }catch(e){} $('ftOne').setAttribute('aria-pressed',String(!two&&mine)); $('ftTwo').setAttribute('aria-pressed','false'); ftPlace(); }
   // Ken, 12 Oct: the two pills sit just above the fish card, not inside it
   function ftPlace(){ var t=$('fishTog'), card=cmpShown()?$('cmp'):$('stage'); if(!card||!card.offsetWidth){ t.style.visibility='hidden'; return; }
