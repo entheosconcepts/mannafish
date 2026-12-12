@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Test email · MannaFish</title>
+<style>body{margin:0;background:#111;color:#eee;font:17px/1.5 system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:18px 16px 60px}h1{font-size:22px}label{display:block;margin:14px 0 4px;font-weight:700}input,select,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #444;background:#222;color:#eee;width:100%;box-sizing:border-box}button{background:#438FF1;border:0;color:#fff;font-weight:800;margin-top:16px;cursor:pointer}p.n{color:#aaa;font-size:14px}#msg{margin-top:14px;font-weight:700}a{color:#7fb1ff}</style></head><body><main>
+<p><a href="/admin/">&larr; Dashboard</a></p><h1>Send me a test email</h1><p class="n">Sends the daily devotional email exactly as subscribers get it, from the MannaFish address, to the one address you type. The address is not kept.</p>
+<div id="gate" hidden><label>Admin key (kept only in this browser)</label><input id="k" type="password" autocomplete="off"></div>
+<label for="to">Send it to</label><input id="to" type="email" autocomplete="email">
+<label for="d">Which day</label><select id="d"></select>
+<label for="l">Language</label><select id="l"><option value="en">English</option><option value="es">Spanish</option></select>
+<button id="go" type="button">Send test email</button><div id="msg" role="status"></div>
+<script>
+function key(){ try{ return localStorage.getItem('mf-admin-key')||''; }catch(e){ return ''; } }
+var sel=document.getElementById('d'), now=new Date();
+for(var i=0;i<8;i++){ var x=new Date(now.getTime()-i*864e5), iso=x.toISOString().slice(0,10), nm=x.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}); var o=document.createElement('option'); o.value=iso; o.textContent=(i===0?'Today · ':i===1?'Yesterday · ':'')+nm+(x.getUTCDay()===5?' (double portion)':''); sel.appendChild(o); }
+if(!key()) document.getElementById('gate').hidden=false;
+document.getElementById('go').onclick=function(){ var m=document.getElementById('msg'); if(!key()&&document.getElementById('k').value){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} }
+  m.textContent='Sending…'; fetch('/api/devo-test',{method:'POST',headers:{'content-type':'application/json','x-mf-key':key()},body:JSON.stringify({to:document.getElementById('to').value,date:sel.value,lang:document.getElementById('l').value})}).then(function(r){ return r.json().then(function(j){ m.textContent=r.ok?'Sent: '+j.subject+(j.double?' (double portion)':'')+'. Check your inbox.':(r.status===401?'The admin key was not right.':(j.error||'Could not send.')); if(r.status===401) document.getElementById('gate').hidden=false; }); }).catch(function(){ m.textContent='Could not reach the site.'; }); };
+</script></main></body></html>
