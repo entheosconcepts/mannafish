@@ -247,7 +247,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .mgrid .ic{font-size:1.15rem}.mgrid small{color:var(--dim);font-weight:600;font-size:.7rem}
 .mrc{display:flex;gap:6px;overflow-x:auto;padding:0 6px 4px;scrollbar-width:none}.mrc button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.84rem;cursor:pointer}
 .menu .mnone{margin:0 12px 6px;font-size:.85rem;color:var(--mu,#8a96a3)}
-.easy1 .txt,.easy2 .txt{letter-spacing:.012em;font-weight:500}.easy1 .txt{word-spacing:.2em}.easy2 .txt{word-spacing:.34em;letter-spacing:.02em;font-weight:600}
+.easy1 .txt,.easy2 .txt{letter-spacing:.012em;font-weight:500}.easy1 .txt{word-spacing:.2em}.easy2 .txt{word-spacing:.12em;letter-spacing:.02em;font-weight:600}
 .easy1 .txt .v .vn,.easy2 .txt .v .vn{font-size:.85rem;color:var(--text);opacity:.8}
 html.ec-white.ec-white{--bg:#fff;--card:#fff;--card2:#f0f0f0;--text:#000;--dim:#222;--line:rgba(0,0,0,.35)}html.ec-cream.ec-cream{--bg:#f7efd9;--card:#fbf5e4;--card2:#eee4c8;--text:#1a1408;--dim:#3a3220;--line:rgba(60,45,10,.35)}html.ec-night.ec-night{--bg:#000;--card:#0a0a0a;--card2:#1a1a1a;--text:#fff;--dim:#dfe6e8;--line:rgba(255,255,255,.4)}
 #easySheet{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#easySheet[hidden]{display:none}
@@ -1573,7 +1573,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function easyDraw(){ var sh=$('easySheet'), es=ls('mf-lang')==='es', ez=+SET('easy',0)||0, ec=SET('ecol','');
     var V=es?'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito.':EASYV;
     var T=es?{h:'Lectura fácil',s:'Toque una opción para ver cómo se verá. Se guarda en este teléfono.',a:'Tamaño y espacio',d:'Listo',c:'Color de la página',o:['Normal','Fácil','Extra fácil'],k:['Normal','Blanco','Crema','Noche']}:{h:'Easy reading',s:'Tap a choice to see how it will look. It is kept on this phone.',a:'Size and spacing',d:'Done',c:'Page colour',o:['Standard','Easy','Extra easy'],k:['Normal','White','Cream','Night']};
-    var st=[['font-size:1.1rem;line-height:1.6'],['font-size:1.55rem;line-height:1.7;word-spacing:.2em;letter-spacing:.012em;font-weight:500'],['font-size:1.95rem;line-height:1.75;word-spacing:.34em;letter-spacing:.02em;font-weight:600']];
+    var st=[['font-size:1.1rem;line-height:1.6'],['font-size:1.55rem;line-height:1.7;word-spacing:.2em;letter-spacing:.012em;font-weight:500'],['font-size:1.95rem;line-height:1.75;word-spacing:.12em;letter-spacing:.02em;font-weight:600']];
     var cl=[['',''],['white','background:#fff;color:#000'],['cream','background:#f7efd9;color:#1a1408'],['night','background:#000;color:#fff']];
     sh.innerHTML='<div class="esb" role="dialog" aria-label="'+T.h+'"><h3>&#128083;&#xFE0E; '+T.h+'</h3><p class="s">'+T.s+'</p><h5>'+T.a+'</h5>'
       +st.map(function(x,i){ return '<button type="button" class="eo" data-ez="'+i+'" aria-pressed="'+(ez===i)+'"><b>'+T.o[i]+'</b><span style="'+x[0]+'">'+V+'</span></button>'; }).join('')
