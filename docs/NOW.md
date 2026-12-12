@@ -260,3 +260,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **2026-12-12 Share and test email:** built on the test site. Ken: open /admin/test-email/, pick Yesterday (double portion), send to himself. Not on manna-fish.com until 'push it live'.
 
 **2026-12-12 Basket Share:** Share button on every basket fish (test site). Waiting on Ken: find or reset MF_ADMIN_KEY, send himself the test email, then 'push it live'.
+
+**12 Dec (footer):** footer links "The 2 Fish Story" and "Sponsor MannaFish" now work for public visitors (the sections show in plain mode); "Sponsor decals" renamed; tagline now ends "Give a man a fish, feed him a meal. Teach a man to fish, feed him for life." On test-site only; needs "push it live".
