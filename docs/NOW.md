@@ -246,3 +246,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **2026-12-12 Bible:** edge swipe fixed (quick swipes only, never during a highlight); Listen on Apply and Church voices. Ken to try on iPhone.
 
 **2026-12-12 Voice demand pop-up:** built in the Bible reader; Ken to see it by asking me to force the message, or when the cap is truly hit. Other pages with Listen not covered yet.
+
+**2026-12-12 Easy reading:** built in the Bible reader (3 dots, bottom). Next: Ken tries it; then the other pages; maybe a slider.

@@ -247,6 +247,16 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .mgrid .ic{font-size:1.15rem}.mgrid small{color:var(--dim);font-weight:600;font-size:.7rem}
 .mrc{display:flex;gap:6px;overflow-x:auto;padding:0 6px 4px;scrollbar-width:none}.mrc button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.84rem;cursor:pointer}
 .menu .mnone{margin:0 12px 6px;font-size:.85rem;color:var(--mu,#8a96a3)}
+.easy1 .txt,.easy2 .txt{letter-spacing:.012em;font-weight:500}.easy1 .txt{word-spacing:.2em}.easy2 .txt{word-spacing:.34em;letter-spacing:.02em;font-weight:600}
+.easy1 .txt .v .vn,.easy2 .txt .v .vn{font-size:.85rem;color:var(--text);opacity:.8}
+html.ec-white.ec-white{--bg:#fff;--card:#fff;--card2:#f0f0f0;--text:#000;--dim:#222;--line:rgba(0,0,0,.35)}html.ec-cream.ec-cream{--bg:#f7efd9;--card:#fbf5e4;--card2:#eee4c8;--text:#1a1408;--dim:#3a3220;--line:rgba(60,45,10,.35)}html.ec-night.ec-night{--bg:#000;--card:#0a0a0a;--card2:#1a1a1a;--text:#fff;--dim:#dfe6e8;--line:rgba(255,255,255,.4)}
+#easySheet{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}#easySheet[hidden]{display:none}
+#easySheet .esb{background:var(--bg);color:var(--text);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 22px;border:1px solid var(--line)}
+#easySheet h3{margin:0 0 4px;font:800 1.25rem 'Archivo',sans-serif}#easySheet h5{margin:16px 0 8px;font:800 .95rem 'Archivo',sans-serif}#easySheet p.s{margin:0 0 8px;color:var(--dim);font:600 .9rem 'Archivo',sans-serif}
+#easySheet .eo{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;cursor:pointer}#easySheet .eo[aria-pressed=true]{border-color:var(--blue2);box-shadow:0 0 0 2px var(--blue2)}
+#easySheet .eo b{display:block;font:800 .9rem 'Archivo',sans-serif;margin-bottom:4px}#easySheet .eo span{display:block;font-family:'Spectral',Georgia,serif}
+#easySheet .ecg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#easySheet .ecg .eo{margin:0;padding:10px}#easySheet .ecg .eo span{font-size:1rem;line-height:1.5}
+#easySheet .edone{display:block;width:100%;margin-top:14px;border:0;background:var(--blue2);color:#fff;border-radius:999px;padding:14px;font:800 1.05rem 'Archivo',sans-serif;cursor:pointer}
 .mts{margin-left:auto;display:flex;gap:6px}.mts button{border:1px solid var(--line);background:var(--card);border-radius:999px;min-width:42px;height:34px;font-weight:800;cursor:pointer}
 /* My stuff: everything of mine in the Bible, in one place */
 .sseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 12px}.sseg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:.86rem;cursor:pointer}
@@ -517,7 +527,9 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function SET(k,d){ var o=null; try{ o=JSON.parse(localStorage.getItem('mf-set')||'{}'); }catch(e){} return o&&o[k]!==undefined&&o[k]!==null?o[k]:d; }
   var FONTS={serif:"'Spectral',Georgia,serif",sans:"'Archivo',system-ui,sans-serif",classic:"Georgia,'Times New Roman',serif"}, LH={compact:1.6,normal:1.85,roomy:2.15};
   function applySet(){ var st=document.documentElement.style, z=SET('size',0);
-    if(z) st.setProperty('--fs',z+'px'); else st.removeProperty('--fs'); st.setProperty('--ff',FONTS[SET('font','serif')]||FONTS.serif); st.setProperty('--lh',LH[SET('line','normal')]||1.85);
+    var ez=+SET('easy',0)||0, EZ={1:[25,2.15],2:[32,2.3]}[ez]; if(EZ&&(!z||z<EZ[0])) z=EZ[0];
+    if(z) st.setProperty('--fs',z+'px'); else st.removeProperty('--fs'); st.setProperty('--ff',FONTS[SET('font','serif')]||FONTS.serif); st.setProperty('--lh',EZ?EZ[1]:(LH[SET('line','normal')]||1.85));
+    document.body.classList.toggle('easy1',ez===1); document.body.classList.toggle('easy2',ez===2); var ec=SET('ecol',''); ['white','cream','night'].forEach(function(c){ document.documentElement.classList.toggle('ec-'+c,ec===c); });
     document.body.classList.toggle('novn',!SET('vnum',true)); document.body.classList.toggle('lines',SET('layout','para')==='lines'); document.body.classList.toggle('nomarks',!SET('marks',true));
     if($('aOrigT')) $('aOrigT').hidden=!SET('orig',true); }
   // change one of them (word study, side by side, text size), kept with the account like the rest of Settings
@@ -1550,11 +1562,27 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       +it('match','&#127924;&#xFE0E;','MannaFish Memory','Match a pair, then go fish')+it('translate','&#128172;&#xFE0E;','Translator','Talk with anyone')+it('hubs','&#128205;&#xFE0E;','MannaFish Hubs','Pick up free, or sponsor one')+it('card',premium()?'&#127924;&#xFE0E;':'&#128274;&#xFE0E;','Make a card','Birthday, anniversary, Christmas · Premium')+it('about','&#128065;&#xFE0E;','About MannaFish','The MannaFish Bible App: all 66 books, in any translation. Read it or listen, and put two, three or four translations side by side. The vision, a video, where to start')
       +'<hr>'+it('prof','&#128100;&#xFE0E;','My stuff','Prayers, notes, highlights, orders, history')+it('set','&#9881;&#xFE0E;','Settings','Plan, language, light or dark, listening')+it('acct','&#128273;&#xFE0E;','Sign in or make a free account','Same step for both: your email, a code, no password')
       +it('fb','&#128172;&#xFE0E;','Tell us what you think','What you like, what confused you')+it('admin','&#128736;&#xFE0E;','Admin view','For testing: edit tools and admin pages')
-      +'<hr>'+it('chapter','&#129520;&#xFE0E;','This chapter','Notes, recent chapters and Bible tools'); }
+      +'<hr>'+it('chapter','&#129520;&#xFE0E;','This chapter','Notes, recent chapters and Bible tools')+it('easy','&#128083;&#xFE0E;','Easy reading','Bigger letters, more space, clearer colours'); }
+
+  /* Ken, 12 Dec: an "Easy reading" button for poor eyesight, at the bottom of the 3-dots menu; every choice shows a preview of how it will look */
+  var EASYV='For God so loved the world, that he gave his only begotten Son.';
+  function easyOpen(){ var es=ls('mf-lang')==='es', sh=$('easySheet'); if(!sh){ sh=document.createElement('div'); sh.id='easySheet'; sh.hidden=true; document.body.appendChild(sh);
+      sh.addEventListener('click',function(e){ if(e.target===sh||e.target.closest('.edone')){ sh.hidden=true; return; } var b=e.target.closest('[data-ez],[data-ec]'); if(!b) return;
+        if(b.dataset.ez!==undefined) putSet('easy',+b.dataset.ez||undefined); else putSet('ecol',b.dataset.ec||undefined); applySet(); easyDraw(); }); }
+    easyDraw(); sh.hidden=false; }
+  function easyDraw(){ var sh=$('easySheet'), es=ls('mf-lang')==='es', ez=+SET('easy',0)||0, ec=SET('ecol','');
+    var V=es?'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito.':EASYV;
+    var T=es?{h:'Lectura fácil',s:'Toque una opción para ver cómo se verá. Se guarda en este teléfono.',a:'Tamaño y espacio',d:'Listo',c:'Color de la página',o:['Normal','Fácil','Extra fácil'],k:['Normal','Blanco','Crema','Noche']}:{h:'Easy reading',s:'Tap a choice to see how it will look. It is kept on this phone.',a:'Size and spacing',d:'Done',c:'Page colour',o:['Standard','Easy','Extra easy'],k:['Normal','White','Cream','Night']};
+    var st=[['font-size:1.1rem;line-height:1.6'],['font-size:1.55rem;line-height:1.7;word-spacing:.2em;letter-spacing:.012em;font-weight:500'],['font-size:1.95rem;line-height:1.75;word-spacing:.34em;letter-spacing:.02em;font-weight:600']];
+    var cl=[['',''],['white','background:#fff;color:#000'],['cream','background:#f7efd9;color:#1a1408'],['night','background:#000;color:#fff']];
+    sh.innerHTML='<div class="esb" role="dialog" aria-label="'+T.h+'"><h3>&#128083;&#xFE0E; '+T.h+'</h3><p class="s">'+T.s+'</p><h5>'+T.a+'</h5>'
+      +st.map(function(x,i){ return '<button type="button" class="eo" data-ez="'+i+'" aria-pressed="'+(ez===i)+'"><b>'+T.o[i]+'</b><span style="'+x[0]+'">'+V+'</span></button>'; }).join('')
+      +'<h5>'+T.c+'</h5><div class="ecg">'+cl.map(function(x,i){ return '<button type="button" class="eo" data-ec="'+x[0]+'" aria-pressed="'+(ec===x[0])+'" style="'+x[1]+'"><b style="color:inherit">'+T.k[i]+'</b><span>'+V.slice(0,26)+'</span></button>'; }).join('')+'</div>'
+      +'<button type="button" class="edone">'+T.d+'</button></div>'; }
   function siteAct(k){ closeMenu(); var go2=function(u){ location.href=u; };
     if(k==='mode'||k==='tools'||k==='study'){ var tb=$(k==='mode'?'mode':k==='tools'?'toolsRound':'studyB'); if(tb) tb.click(); } else if(k==='dash') go2('/dash/'); else if(k==='today') go2('/bible/?fish=today'); else if(k==='pen'){ var pb=$('penB'); if(pb) pb.click(); } else if(k==='devo') go2('/#signup-section'); else if(k==='bible'){ var tb=$('titleB'); if(tb) tb.click(); } else if(k==='pray') go2('/pray/'); else if(k==='vision') go2('/?today=1&do=vision'); else if(k==='plan') go2('/plan/'); else if(k==='stories') go2('/?today=1&do=stories'); else if(k==='catch') go2('/?today=1&do=catch'); else if(k==='tour') go2('/?today=1&do=tour');
     else if(k==='match') go2('/go/'); else if(k==='translate') go2('/translate/'); else if(k==='hubs') go2('/hubs/'); else if(k==='card'){ if(premium()) go2('/card/'); else premNo(); } else if(k==='about') go2('/vision/'); else if(k==='prof'||k==='acct') go2('/you/'); else if(k==='set') go2('/you/#st'); else if(k==='admin') go2('/?today=1&do=admin');
-    else if(k==='fb'){ if(window.MFfeedback) MFfeedback.open(); } else if(k==='chapter'){ closeAct(); closeWc(); menuUI(); $('menu').hidden=false; $('menu').scrollTop=0; $('dots').setAttribute('aria-expanded','true'); } }
+    else if(k==='fb'){ if(window.MFfeedback) MFfeedback.open(); } else if(k==='easy') easyOpen(); else if(k==='chapter'){ closeAct(); closeWc(); menuUI(); $('menu').hidden=false; $('menu').scrollTop=0; $('dots').setAttribute('aria-expanded','true'); } }
   $('dots').addEventListener('click',function(e){ e.stopPropagation(); if(menuOpen()){ closeMenu(); return; } closeAct(); closeWc(); siteMenuUI(); $('menu').hidden=false; $('menu').scrollTop=0; $('dots').setAttribute('aria-expanded','true'); });
   document.addEventListener('click',function(e){ if(menuOpen()&&!e.target.closest('#menu,#dots')) closeMenu(); });
   $('menu').addEventListener('change',function(e){ if(e.target.dataset.pi!=null){ putPar(+e.target.dataset.pi,e.target.value); go(AT.b,AT.c,0,true); menuUI(); } });
