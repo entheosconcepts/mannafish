@@ -248,3 +248,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **2026-12-12 Voice demand pop-up:** built in the Bible reader; Ken to see it by asking me to force the message, or when the cap is truly hit. Other pages with Listen not covered yet.
 
 **2026-12-12 Easy reading:** built in the Bible reader (3 dots, bottom). Next: Ken tries it; then the other pages; maybe a slider.
+
+**2026-12-12:** bottom tab bar removed from the Bible reader. Waiting on Ken: remove it from the other pages too?
