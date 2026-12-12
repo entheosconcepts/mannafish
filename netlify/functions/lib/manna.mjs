@@ -57,6 +57,7 @@ export function todaysManna(now = new Date(), tz = DEFAULT_TZ) {
 // Ken, 1 Nov: "I want all of them available": in English every fish with a picture goes round (catch.json, tools/fish/catch.py):
 // Sunday one of the 24, the other days the year fish, the Bible-in-a-year fish and the new designs. In Spanish, the 24 (the
 // only ones drawn in Spanish).
+export const isWordFish = (k) => !!WORDS.words[k];   // a word-study fish (link ?w=, picture /w/img/); any other fish is a catch fish (link ?fish=, picture /api/fish-img)
 export const CATCHFISH = CATCH.fish;
 export const CATCHORDER = CATCH.order;
 export function fishInfo(k, lang = 'en') { if (WORDS.words[k]) { const f = FISH[lang === 'es' ? 'es' : 'en'][k]; return { title: WORDS.words[k].title, ref: f.ref, top: f.top, bottom: f.bottom }; }
