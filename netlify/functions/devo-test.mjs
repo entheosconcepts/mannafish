@@ -4,12 +4,17 @@
 import { adminOk, limited } from './lib/limit.mjs';
 import { sendMail, hasMail } from './lib/mail.mjs';
 import { emailFor, siteOf } from './lib/devo.mjs';
-import { todaysCatch } from './lib/manna.mjs';
+import { todaysCatch, catchOn } from './lib/manna.mjs';
 import { shareEmail } from './lib/share-mail.mjs';
 const NS = { 'cache-control': 'no-store' };
 export default async (req) => {
-  if (req.method !== 'POST') return Response.json({ error: 'Not allowed' }, { status: 405, headers: NS });
+  if (req.method !== 'POST' && req.method !== 'GET') return Response.json({ error: 'Not allowed' }, { status: 405, headers: NS });
   if (!adminOk(req)) return Response.json({ error: 'Admin password needed' }, { status: 401, headers: NS });
+  if (req.method === 'GET') {   // the last four weeks: each day's word (and the Friday double portion's two words), for the picker
+    const u = new URL(req.url), lang = u.searchParams.get('lang') === 'es' ? 'es' : 'en', t0 = Date.parse(String(u.searchParams.get('today') || '').slice(0, 10) + 'T00:00:00Z') || Math.floor(Date.now() / 864e5) * 864e5, out = [];
+    for (let i = 0; i < 29; i++) { const t = t0 - i * 864e5, c = catchOn(t, lang); if (!c) continue; out.push({ date: new Date(t).toISOString().slice(0, 10), ago: i, word: c.title || c.key, second: c.second ? (c.second.title || c.second.key) : '', double: !!c.second }); }
+    return Response.json({ days: out }, { headers: NS });
+  }
   if (!hasMail()) return Response.json({ error: 'BREVO_API_KEY is not set on this site, so no email can be sent.' }, { status: 503, headers: NS });
   let b = {}; try { b = await req.json(); } catch (e) { /* none */ }
   const to = String(b.to || '').trim(), lang = b.lang === 'es' ? 'es' : 'en';
