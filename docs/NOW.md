@@ -258,3 +258,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **2026-12-12 People page:** `/admin/people/` built on the test site. Waiting on Ken: 'push it live' to put it on manna-fish.com.
 
 **2026-12-12 Share and test email:** built on the test site. Ken: open /admin/test-email/, pick Yesterday (double portion), send to himself. Not on manna-fish.com until 'push it live'.
+
+**2026-12-12 Basket Share:** Share button on every basket fish (test site). Waiting on Ken: find or reset MF_ADMIN_KEY, send himself the test email, then 'push it live'.
