@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>People · MannaFish</title>
+<style>body{margin:0;background:#111;color:#eee;font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:18px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;color:#9ad;margin:26px 0 6px}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.big div{flex:1;min-width:140px;background:#1b1b1b;border:1px solid #2c2c2c;border-radius:12px;padding:12px}.big b{display:block;font-size:26px}.big small{color:#aaa}
+.r{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #2a2a2a;flex-wrap:wrap}.r b{flex:1;min-width:170px;word-break:break-all;font-weight:600}.r small{color:#999}
+input,button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}button{cursor:pointer}p.n{color:#aaa;font-size:14px}a{color:#7fb1ff}.err{color:#f9a}</style></head><body><main>
+<p><a href="/admin/">&larr; Dashboard</a></p><h1>People</h1><p class="n">Admin only. Accounts, daily devotional sign-ups and QR scans. Nothing here can be changed. Phone numbers show the last 4 digits only.</p>
+<div id="gate" hidden><p>Enter your admin key (kept only in this browser).</p><input id="k" type="password" autocomplete="off"> <button id="go">Open</button></div>
+<div id="out"></div>
+<script>
+function key(){ try{ return localStorage.getItem('mf-admin-key')||''; }catch(e){ return ''; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function d(t){ return t?String(t).slice(0,10):''; }
+function rows(a,f){ return a.length?a.slice(0,200).map(f).join('')+(a.length>200?'<p class="n">Showing the newest 200 of '+a.length+'.</p>':''):'<p class="n">None yet.</p>'; }
+function load(){ var k=key();
+  Promise.all([fetch('/api/people',{headers:{'x-mf-key':k},cache:'no-store'}), fetch('/api/qr/stats?k='+encodeURIComponent(k),{cache:'no-store'})]).then(function(rs){
+    if(rs[0].status===401){ document.getElementById('gate').hidden=false; throw 0; } document.getElementById('gate').hidden=true;
+    return Promise.all([rs[0].json(), rs[1].ok?rs[1].json():{codes:{}}]); }).then(function(a){ var p=a[0], q=a[1].codes||{}, codes=Object.keys(q).map(function(c){ return {c:c,n:q[c].n||0,last:q[c].last||'',days:q[c].days||{}}; }).sort(function(x,y){ return y.n-x.n; }), scans=codes.reduce(function(s,x){ return s+x.n; },0), em=p.accounts.list.map(function(x){ return x.email; }).filter(Boolean);
+    document.getElementById('out').innerHTML='<div class="big"><div><b>'+p.accounts.total+'</b><small>accounts</small></div><div><b>'+p.devo.total+'</b><small>daily devotional sign-ups</small></div><div><b>'+scans+'</b><small>QR scans ('+codes.length+' codes)</small></div></div>'
+      +'<h2>Accounts</h2>'+(p.accounts.error?'<p class="err">'+esc(p.accounts.error)+'</p>':'')+(em.length?'<button id="cp">Copy all account emails</button>':'')
+      +rows(p.accounts.list,function(x){ return '<div class="r"><b>'+esc(x.email)+'</b><small>joined '+d(x.at)+(x.last?' · last in '+d(x.last):'')+(x.confirmed?'':' · not confirmed')+'</small></div>'; })
+      +'<h2>Daily devotional sign-ups</h2>'+(p.devo.error?'<p class="err">'+esc(p.devo.error)+'</p>':'')+rows(p.devo.list,function(x){ return '<div class="r"><b>'+esc(x.who)+'</b><small>'+esc(x.by)+' · '+esc(x.freq)+' · '+esc(x.lang)+' · '+d(x.at)+'</small></div>'; })
+      +'<h2>QR scans</h2>'+rows(codes,function(x){ var days=Object.keys(x.days).sort().slice(-1)[0]; return '<div class="r"><b>'+esc(x.c)+'</b><small>'+x.n+' scan'+(x.n===1?'':'s')+(x.last?' · last '+d(x.last):'')+(days?' · '+x.days[days]+' on '+days:'')+'</small></div>'; })
+      +'<p class="n">'+esc(p.note)+'</p>';
+    var cp=document.getElementById('cp'); if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(em.join('\n')); cp.textContent='Copied '+em.length; }catch(e){ cp.textContent='Could not copy'; } };
+  }).catch(function(){}); }
+document.getElementById('go').onclick=function(){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} load(); };
+load();
+</script></main></body></html>

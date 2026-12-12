@@ -254,3 +254,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **2026-12-12 Live, invite-only:** no automatic opening any more; `MF_LAUNCHED` must be set by hand. Next options: one link per friend, gift pass, daily sign-up email.
 
 **2026-12-12 Invite pass live:** shared fish and gift QR codes let a person in to make an account. Next options: daily sign-up email, per-day limit.
+
+**2026-12-12 People page:** `/admin/people/` built on the test site. Waiting on Ken: 'push it live' to put it on manna-fish.com.
