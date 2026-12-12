@@ -242,3 +242,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 10 Dec: cup picture maker built at /jehovahjava/cups/ (Ken taps Make all 6, looks, picks). Not tested with the real key.
 - 10 Dec: Share sends link only (no attached picture), so Messages shows one picture. Ken to try.
 - 10 Dec: Share is one text (words and link together). Ken to try.
+
+**2026-12-12 Bible:** edge swipe fixed (quick swipes only, never during a highlight); Listen on Apply and Church voices. Ken to try on iPhone.

@@ -1004,3 +1004,5 @@ Ken: still two pictures when sharing by text. Cause: the share sent the fish pic
 
 ### 10 Dec 2026: share as one text
 Ken: it sent as two texts. A separate url field made Messages send the words and the link as two messages. Now Share sends one piece of text: 'A free MannaFish for you: <link>'. Tested with a stand-in share only.
+
+- 2026-12-12: Ken: highlighting near the screen edge turned the Bible page; add Listen to Apply to me and Church voices; will voice cost more? Done: page swipe now needs a quick one-finger sideways move (under 0.45 s, 90px) and is ignored while words are picked, a highlight is being made or the action bar is open. Listen button added to Apply (reads the lists and the personal answer) and Church voices (reads the shown quotes). Tested in Playwright with stubs; not on a real iPhone. Cost: a clip is paid for only the first time (same words and voice are stored); Explain/Apply text is new each time so those cost a recording.
