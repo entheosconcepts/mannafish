@@ -7,7 +7,9 @@
 //   POST /api/picture {prompt, shape} -> {img: data URL (jpeg), left}
 // Settings (Netlify environment variables, all optional): PICTURE_MODEL (default gpt-image-1), PICTURE_QUALITY
 // (default low: fastest and cheapest), PICTURE_PER_DAY (default 3), PICTURE_ALL_DAY (default 300).
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
+import { premiumOk, premiumNo } from './lib/premium.mjs';
 
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const bad = (msg, status, code) => Response.json({ error: msg, code: code || '' }, { status, headers: { 'cache-control': 'no-store' } });
@@ -27,7 +29,11 @@ async function count(ip, by) {
 }
 
 // the person's words go inside a frame that keeps the picture a background: no writing in it, no real people
-function frame(words) {
+function frame(words, kind) {
+  if (kind === 'card') return 'A beautiful, cheerful, artistic background image for a greeting card: ' + words + '. '
+    + 'Leave calm, uncluttered space in the middle where words can be written over it. '
+    + 'Do not include any text, words, letters, numbers, logos, signatures or watermarks. '
+    + 'Do not show any real, famous or identifiable person.';
   return 'A beautiful, reverent background image for a Bible verse card: ' + words + '. '
     + 'Leave calm, uncluttered space where a verse can be written over it. '
     + 'Do not include any text, words, letters, numbers, logos, signatures or watermarks. '
@@ -42,8 +48,10 @@ export default async (req, context) => {
   const key = env('OPENAI_API_KEY', '');
   if (!key) return bad('Pictures are not set up yet', 503, 'off');
   let b; try { b = await req.json(); } catch (e) { return bad('Bad request', 400); }
+  if (b && b.kind === 'card' && !premiumOk(req)) return premiumNo();   // the card maker's pictures are premium; the Picture verse page stays free
   const words = String(b.prompt || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (words.length < 3) return bad('Say what the picture should show', 400, 'empty');
+  if (await isFrozen(ip)) return bad('No more pictures today', 429, 'mine');
   const [me, all] = await used(ip);
   if (me >= PER_DAY()) return bad('No more pictures today', 429, 'mine');
   if (all >= ALL_DAY()) return bad('No more pictures today', 429, 'all');
@@ -51,7 +59,7 @@ export default async (req, context) => {
   try {
     const r = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env('PICTURE_MODEL', 'gpt-image-1'), prompt: frame(words), size: SIZES[b.shape] || SIZES.square,
+      body: JSON.stringify({ model: env('PICTURE_MODEL', 'gpt-image-1'), prompt: frame(words, b.kind === 'card' ? 'card' : ''), size: SIZES[b.shape] || SIZES.square,
         quality: env('PICTURE_QUALITY', 'low'), n: 1, output_format: 'jpeg', output_compression: 88, moderation: 'auto' }),
       signal: AbortSignal.timeout(27000) });
     const j = await r.json().catch(() => ({}));

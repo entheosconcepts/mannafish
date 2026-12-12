@@ -22,6 +22,7 @@
 //        stock {id, fish, word, l, kind, qty, status:'coming'|'in'} · unstock {id, i} · cfg {voteGoal}
 //        sponsorStatus {sid, status:'new'|'talking'|'done'} · suggestion {sid, do:'add'|'dismiss'}
 // /api/stations/* is the same (the first name).
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 
@@ -79,7 +80,7 @@ async function cfg(s) {
     c.seeded2 = 1; await s.setJSON('cfg', c); }
   return { voteGoal: c.voteGoal || 50, ...c };
 }
-async function limited(ip, what, max) {
+async function limited(ip, what, max) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `${what}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= max) return true; await s.set(k, String(n + 1)); } catch (e) { /* a counter failure never blocks anyone */ }
   return false;

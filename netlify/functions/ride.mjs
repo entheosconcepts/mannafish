@@ -7,6 +7,7 @@
 //   GET  /api/ride?c=CODE&s=d|r&after=N  -> {list:[{i, at, t, ...}]}  (the lines from that side after N)
 //   GET  /api/ride?today=1              -> {key, title, ref, url, img}: today's MannaFish, for the rider when the ride ends
 //   GET  /api/ride?qr=CODE              -> the QR code (SVG) the rider scans: <this site>/ride/?j=CODE
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import QRCode from 'qrcode';
 import { welcomeCatch } from './lib/manna.mjs';
@@ -18,7 +19,7 @@ const CODE = /^[A-HJ-NP-Z2-9]{6}$/, KEEP = 40, DAY = 86400000;
 const db = () => getStore({ name: 'mannafish-ride', consistency: 'strong' });
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, n);
 const lang = (l) => (/^[a-z]{2,3}$/.test(String(l || '')) ? String(l) : '');
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `ride/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= 600) return true; await s.set(k, String(n + 1)); } catch (e) { /* never blocks a ride */ }
   return false;

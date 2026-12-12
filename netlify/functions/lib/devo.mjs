@@ -40,6 +40,17 @@ async function secret() {
   return k;
 }
 export async function tokenFor(email) { return createHmac('sha256', await secret()).update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32); }
+// Confirm your email (Ken, 1 Dec, security check): nobody is put on the list, or changed, by typing someone else's address.
+// A new, returning or changed sign-up waits (confirmed:false, or a pend) until the person taps the link sent to that inbox.
+export async function confirmUrl(email) { return SITE() + '/api/devo-confirm?e=' + encodeURIComponent(email) + '&t=' + await tokenFor('confirm:' + String(email).trim().toLowerCase()); }
+export async function confirmMail(rec) {
+  const es = rec.lang === 'es', url = await confirmUrl(rec.email), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const subject = es ? 'Confirma tu correo para MannaFish' : 'Please confirm your email for MannaFish';
+  const line = es ? 'Alguien (esperamos que tú) pidió el devocional gratuito de MannaFish con este correo. Toca el botón para confirmar. Si no fuiste tú, ignora este mensaje y no pasará nada.' : 'Someone (we hope you) asked for the free MannaFish devotional with this email address. Tap the button to confirm. If it was not you, ignore this message and nothing will happen.';
+  const btn = es ? 'Sí, confirmo mi correo' : 'Yes, confirm my email';
+  const html = `<div style="font:16px/1.55 Georgia,serif;color:#1c2228;max-width:34rem"><p>${esc(line)}</p><p><a href="${esc(url)}" style="display:inline-block;background:#2a5fb0;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font:bold 16px Arial,sans-serif">${esc(btn)}</a></p><p style="color:#5b6570;font-size:13px">${esc(ADDRESS())}</p></div>`;
+  return sendMail({ to: rec.email, name: rec.name, subject, html, text: line + '\n\n' + url + '\n\n' + ADDRESS(), tag: 'confirm' });
+}
 export async function unsubUrl(email) { return SITE() + '/api/devo-unsubscribe?e=' + encodeURIComponent(email) + '&t=' + await tokenFor(email); }
 
 // a word on a day: the day's verse, and the verse on the fish
@@ -197,13 +208,22 @@ export async function subscribe(f, now = new Date(), site = null) {
   for (let hop = 0; hop < 3 && old && old.unsub && old.merged && old.merged !== key; hop++) {
     const mk = old.merged, mo = await s.get(mk, { type: 'json' }); if (!mo) break; old = mo;
     if (!mo.unsub) { await s.setJSON(mk, { ...mo, unsub: true, merged: key, updated: now.toISOString() }); break; } }
-  const rec = { ...(old || {}), by, email, phone, name: String(f.name || '').slice(0, 120),
+  let rec = { ...(old || {}), by, email, phone, name: String(f.name || '').slice(0, 120),
     freq: FREQS.includes(f['how-often']) ? f['how-often'] : 'Daily',
     tz: validTz(f['time-zone']) ? f['time-zone'] : DEFAULT_TZ, lang: f.language === 'es' ? 'es' : 'en',
     form: f['form-name'] || '', site: site || (old && old.site) || null, unsub: false, at: (old && old.at) || now.toISOString(), updated: now.toISOString() };
+  const isNew = !old || old.unsub; let needsConfirm = false;
+  if (by === 'Email') {
+    if (!isNew && old.confirmed !== false) {
+      // already on the list and confirmed: a change (Daily to Weekly, language...) waits for a tap in the inbox; nothing else changes
+      const chg = ['freq', 'tz', 'lang', 'name'].some((k) => rec[k] !== old[k]);
+      rec = chg ? { ...old, pend: { freq: rec.freq, tz: rec.tz, lang: rec.lang, name: rec.name }, updated: now.toISOString() } : old; needsConfirm = chg;
+    } else { rec.confirmed = false; rec.pend = undefined; needsConfirm = true; }   // new, returning, or not yet confirmed
+    if (needsConfirm && rec.confirmSent && now - Date.parse(rec.confirmSent) < 10 * 60 * 1000) needsConfirm = 'wait';   // never mail the same inbox twice in 10 minutes
+    else if (needsConfirm) rec.confirmSent = now.toISOString();
+  }
   await s.setJSON(key, rec);
-  // already signed up: this sign-up replaces the old one (the newest choice of Daily, Weekly or Monthly wins)
-  return { rec, key, isNew: !old || old.unsub, was: old && !old.unsub ? old.freq : null };
+  return { rec, key, isNew, needsConfirm, was: old && !old.unsub ? old.freq : null };
 }
 
 // Ken, 19 Oct: a Daily sign-up gets the catch of the day (a different fish each day, two on Friday); Weekly and Monthly the week's fish
@@ -224,7 +244,7 @@ export async function sendDue(now = new Date()) {
   // one person signed up more than once (the same inbox under different spellings): keep the newest sign-up,
   // stop the others, and remember whether today's email already went to that inbox
   const recs = [];
-  for (const b of blobs) { const rec = await s.get(b.key, { type: 'json' }); if (rec && !rec.unsub && rec.by === 'Email') recs.push({ key: b.key, rec }); }
+  for (const b of blobs) { const rec = await s.get(b.key, { type: 'json' }); if (rec && !rec.unsub && rec.by === 'Email' && rec.confirmed !== false) recs.push({ key: b.key, rec }); }
   const byInbox = new Map();
   for (const x of recs) { const c = canon(x.rec.email); if (!byInbox.has(c)) byInbox.set(c, []); byInbox.get(c).push(x); }
   const keep = [];

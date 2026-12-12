@@ -8,6 +8,7 @@
 //   GET  /api/pond/admin?k=                -> every excursion and every gift request (k = MF_ADMIN_KEY, or PROOF_KEY)
 //   POST /api/pond/admin {k, action, ...}  -> create {name,sponsor,url,msg,stocked} · restock {id,add} · edit {id,...}
 //        close {id} · open {id} · ship {claim} · unship {claim} · forget {claim} (lets that address ask again)
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 
@@ -33,7 +34,7 @@ function addrKey(street, region) {
 async function hash(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join(''); }
 async function ponds() { const s = db(), { blobs } = await s.list({ prefix: 'p/' }); return (await Promise.all(blobs.map((b) => s.get(b.key, { type: 'json' })))).filter(Boolean); }
 async function active() { return (await ponds()).filter((p) => p.active).sort((a, b) => (a.at < b.at ? 1 : -1))[0] || null; }
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `pond/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= 12) return true; await s.set(k, String(n + 1)); } catch (e) { /* never block a gift because the counter failed */ }
   return false;

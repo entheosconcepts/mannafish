@@ -21,6 +21,12 @@ Ken, 25 Oct: launch the free devotional first (digital only), decals "coming soo
 - Before sharing: on the **manna-fish.com** Netlify site check `MF_PREVIEW_KEY` is set, `MF_LAUNCHED` is not set, `MF_SEND_OFF` = `1`, and the keys in step 3 above. In Supabase (Authentication, URL configuration) add `https://manna-fish.com` and `https://manna-fish.com/**` to the redirect URLs, or the confirmation email in an account sign-up will send people to the wrong place.
 - Testers can use everything, including `/sponsor/`; admin pages still ask for the admin password.
 
+## Switching over: copy the lists, then point the test address at manna-fish.com (built 2 Dec; both are OFF until Ken acts)
+1. **Same admin password on both sites.** `MF_ADMIN_KEY` must have the same value on the test site and on manna-fish.com (Netlify, Environment variables).
+2. **Copy the lists** (Claude runs it when Ken says "copy the lists", after "push it live" so the new site has the code): `POST https://manna-fish.com/api/migrate` with `{from:"https://yadamannafishtest.netlify.app", apply:false}` is a dry run (counts per store), then `apply:true` writes what is missing. Nothing on manna-fish.com is overwritten; a person who unsubscribed on the test site stays unsubscribed. Phone push sign-ups are not copied (tied to the old address).
+3. **Open the public:** on manna-fish.com set `MF_LAUNCHED`=1 and remove `MF_SEND_OFF`; on the test site set `MF_SEND_OFF`=1.
+4. **Point the test address at manna-fish.com:** on the TEST site only, set `MF_REDIRECT_TO`=`https://manna-fish.com` (and keep `MF_PREVIEW_KEY` set there). Everyone is then sent to the same page on manna-fish.com (printed QR codes included; `/api/*` stays open). Ken opens `https://yadamannafishtest.netlify.app/?dev=<MF_PREVIEW_KEY>` once on each phone to keep using the test site. Remove `MF_REDIRECT_TO` to switch it off. Do step 4 only after step 3, or visitors land on "Coming soon".
+
 ## Claude's part, on "push it live"
 
 1. Bring the test-site branch into `main`, so manna-fish.com gets everything.
@@ -115,3 +121,15 @@ Ken, 25 Oct: launch the free devotional first (digital only), decals "coming soo
   and the Bible-in-a-year fish 267 of 624. All can become action words and keep the daily readings: most switch to a verb in
   their own verse, about 61 need another verse from the same day's reading. Waiting on Ken: he may update the word list
   first. Then a draft list (old word, new word, verse) for him to approve on the edit sheet, and the builder redraws them.
+
+## Three stages (Ken, 6 Dec 2026)
+1. **Now, public:** after Ken says "push it live", manna-fish.com shows the plain devotional (today's fish, flip, Listen, Read, verses, sign-up). Everything else is closed. On the manna-fish.com Netlify site set `MF_SEND_FROM` = `2027-01-01` and REMOVE `MF_SEND_OFF` (the date now holds the daily sends). Keep `MF_PREVIEW_KEY`. Leave `MF_LAUNCHED` unset.
+2. **17 Dec soft launch:** friends open `https://manna-fish.com/?preview=<MF_PREVIEW_KEY>` once; that phone then sees the whole site for 30 days.
+3. **1 Jan 2027, midnight Eastern:** the gate opens by itself and daily sends begin (7am local). On the TEST site set `MF_SEND_OFF` = `1` that day so no one gets two. Check the Google Search Console steps.
+
+## Update 7 Dec: no start hold
+Set NOTHING for sends: leave `MF_SEND_FROM` unset and `MF_SEND_OFF` unset on manna-fish.com, so sign-ups get the devotional daily. Keep `MF_PREVIEW_KEY` (testers' private link). Ken sets `MF_LAUNCHED=1` himself on 1 Jan (or the date opens it by itself).
+
+## 1 Jan 2027: the real launch (Ken's meaning, 7 Dec)
+Ken's launch is the marketing push: social media, SEO, ads, infomercials, MannaFish Hubs. Until then the plain devotional is quietly public and signing people up.
+On the day: (1) full site opens (automatic at midnight Eastern, or `MF_LAUNCHED=1`); (2) Google is allowed to list it (the noindex ends by itself on the same date); (3) Ken adds the site in Google Search Console and submits https://manna-fish.com/sitemap.xml; (4) check link previews (a shared fish shows its own picture); (5) post.

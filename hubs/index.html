@@ -57,7 +57,7 @@ main>h1,main>h2,.lead,.verse,main>p.meta,.how div,.st,.host,.empty,.bar0,#kinds,
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">Manna<b>Fish</b></a><nav><a href="#ask">Pick up</a><a href="#sponsor">Sponsor</a><a href="/">Today’s fish</a></nav></header>
+<header><a class="brand" href="/">Manna<b>Fish</b></a><nav><a href="#ask">Pick up</a><a href="/">Today’s fish</a></nav></header>
 <main>
 <h1>MannaFish Hubs</h1>
 <!-- Ken, 1 Nov: "justify all text block to center ... change pray for fish here to cast your bread upon the waters: this puts a request in
@@ -84,6 +84,7 @@ main>h1,main>h2,.lead,.verse,main>p.meta,.how div,.st,.host,.empty,.bar0,#kinds,
 <input type="text" id="sgHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <div class="w"><button type="submit" class="go">Send the nomination</button><p class="msg" id="sgMsg" aria-live="polite"></p></div></form></details>
 
+<div id="spBlock" hidden>
 <h2 id="sponsor">Sponsor a Hub, or sponsor yourself to be a gift giver</h2>
 <p class="meta" style="margin:0 0 10px">A church, a business or anyone can give the fish for a place, on this list or not. A sponsored place doesn’t wait for requests: we reach out to the host, set it up with them, and write back to you. Every fish is free to the person who receives it: never sold, never resold.</p>
 <form class="f" id="spF" novalidate>
@@ -105,6 +106,10 @@ main>h1,main>h2,.lead,.verse,main>p.meta,.how div,.st,.host,.empty,.bar0,#kinds,
 <label class="w" style="flex-direction:row;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="spAnon" style="width:auto"> Give anonymously (your name is never shown)</label>
 <input type="text" id="spHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <div class="w"><button type="submit" class="go w">Ask to sponsor</button><p class="msg" id="spMsg" aria-live="polite"></p></div></form>
+
+</div>
+<p class="meta" id="spSoon">Sponsoring a Hub is opening soon.</p>
+<script>(function(){ function adm(){ try{ return localStorage.getItem("mf-admin-on")==="1"&&!!localStorage.getItem("mf-admin-key"); }catch(e){ return false; } } var on=adm(); var b=document.getElementById("spBlock"), s=document.getElementById("spSoon"); if(b) b.hidden=!on; if(s) s.hidden=on; })();</script>
 
 <div class="host"><b>Want your place to be a MannaFish Hub?</b><p class="meta" style="margin:6px 0 0">A shop, a church, a coffee house, a gathering. You give fish away; we send them, already given by a sponsor. <a href="mailto:2fish@manna-fish.com?subject=A%20MannaFish%20Hub">Write to us</a>.</p></div>
 </main>

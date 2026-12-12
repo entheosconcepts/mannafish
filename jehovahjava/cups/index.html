@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Jehovah Java cups: pictures to look at</title>
+<style>
+body{margin:0;background:#2a1a10;color:#fff;font:16px/1.4 system-ui,sans-serif;padding:16px}
+h1{font-size:20px;margin:4px 0 6px}p{margin:6px 0;opacity:.85}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:#c07a3a;color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+.c{background:#4a3322;border-radius:14px;padding:8px;text-align:center}
+.c img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:repeating-conic-gradient(#5a4230 0 25%,#4a3322 0 50%) 0 0/20px 20px;border-radius:10px}
+.c small{display:block;opacity:.8;margin:6px 0}.c .ph{aspect-ratio:1;display:flex;align-items:center;justify-content:center;opacity:.6;font-size:14px}
+#msg{min-height:1.4em;color:#ffd66b}
+</style></head><body>
+<h1>Jehovah Java: cup pictures made by ChatGPT's image maker</h1>
+<p>Tap Make all, wait, and look. Each takes up to a minute. Not on the live app yet; this is only for looking.</p>
+<p><button id="all">Make all 6</button></p><div id="msg"></div><div class="g" id="g"></div>
+<script>
+(function(){
+  var g=document.getElementById('g'),msg=document.getElementById('msg'),key='';
+  try{key=localStorage.getItem('mf-admin-key')||'';}catch(e){}
+  function card(it){var d=document.createElement('div');d.className='c';d.id='c-'+it.slot;
+    d.innerHTML=(it.id?'<img alt="" src="/api/cup-art?id='+encodeURIComponent(it.id)+'">':'<div class="ph">not made yet</div>')+'<small>'+it.slot+'</small><button data-s="'+it.slot+'">'+(it.id?'Make another':'Make')+'</button>';return d;}
+  function load(){return fetch('/api/cup-art').then(function(r){return r.json();}).then(function(j){g.innerHTML='';(j.items||[]).forEach(function(it){g.appendChild(card(it));});}).catch(function(){msg.textContent='Could not load the list.';});}
+  function ask(){if(!key){key=(window.prompt('Admin password (the edit sheet’s password):')||'').trim();if(key)try{localStorage.setItem('mf-admin-key',key);}catch(e){}}return key;}
+  function make(slot){if(!ask())return Promise.resolve();var c=document.getElementById('c-'+slot);if(c)c.querySelector('button').textContent='Making…';
+    return fetch('/api/cup-art',{method:'POST',headers:{'content-type':'application/json','x-mf-key':key},body:JSON.stringify({slot:slot})}).then(function(r){
+      if(r.status===401){key='';try{localStorage.removeItem('mf-admin-key');}catch(e){}throw new Error('That password is not right.');}
+      return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Failed');return j;});}).then(function(j){
+      var n=card({slot:slot,id:j.id});if(c)c.replaceWith(n);}).catch(function(e){msg.textContent=slot+': '+e.message;if(c)c.querySelector('button').textContent='Try again';});}
+  g.addEventListener('click',function(e){var s=e.target.getAttribute&&e.target.getAttribute('data-s');if(s){msg.textContent='';make(s);}});
+  document.getElementById('all').addEventListener('click',function(){msg.textContent='';var slots=[].map.call(g.querySelectorAll('button[data-s]'),function(b){return b.getAttribute('data-s');});slots.reduce(function(p,s){return p.then(function(){return make(s);});},Promise.resolve());});
+  load();
+})();
+</script></body></html>

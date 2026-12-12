@@ -6,6 +6,7 @@
 // needs the key to allow "Chat completions" (OpenAI → API keys → Permissions); without it this answers 503
 // {error:'key'} and the page says what to change. Only the site's own pages may call it, with short texts and
 // an hourly limit per visitor, so it cannot be used as a free translator by others.
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { NAMES, MODEL, translatePair, translateTo, polish } from './lib/tr.mjs';
 const VOICE = process.env.MF_TTS_VOICE || 'thunder';
@@ -14,7 +15,7 @@ const VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'ony
 const MAX = 300, PER_HOUR = 80, SAY_PER_HOUR = 400;  // the Bible reader reads a chapter verse by verse
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const bad = (msg, status, error) => Response.json({ error: error || 'bad', msg }, { status });
-async function limited(ip, kind, max = PER_HOUR) {
+async function limited(ip, kind, max = PER_HOUR) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `${kind}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0;
@@ -136,6 +137,7 @@ export default async (req, context) => {
         body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice: speaker(voice, lang).voice, input: text, response_format: speaker(voice, lang).pitch ? 'pcm' : 'mp3',
           instructions: speaker(voice, lang).style + `Speak warmly, clearly and a little slowly, like a kind friend talking face to face, in ${lname}.` }) });
       if (r.status === 401 || r.status === 403) return bad('Key not allowed', 503, 'key');
+      if (r.status === 429 || r.status === 402) return bad('Voice is in high demand', 503, 'demand');   // OpenAI's limit or balance is used up (Ken, 12 Dec: ask sponsors pop-up)
       if (!r.ok) return bad('Voice service error', 502);
       // Ken, 21 Oct: "there is a great delay" -- the sound goes to the phone as it is made, not after the whole clip is done;
       // a copy is kept (in the background) so the same words come back at once next time

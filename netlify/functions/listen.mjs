@@ -4,6 +4,7 @@
 //   GET /api/listen?w=rest&r=7&lang=en[&v=sage]
 // Each day's clip is made once and kept in Blobs. Without the voice key it sends the person to the reader instead.
 import { getStore } from '@netlify/blobs';
+import { limited, adminOk } from './lib/limit.mjs';
 import { createHash } from 'node:crypto';
 import WORDS from './lib/words.json';
 import ES from './lib/es.json';
@@ -42,7 +43,7 @@ function sendAudio(req, audio) {
   return new Response(req.method === 'HEAD' ? null : buf, { headers: { ...H, 'content-length': String(n) } });
 }
 
-export default async (req) => {
+export default async (req, context) => {
   const u = new URL(req.url), key = String(u.searchParams.get('w') || '').toUpperCase();
   const lang = u.searchParams.get('lang') === 'es' ? 'es' : 'en', i = +u.searchParams.get('r') || 0;
   const voice = ALL.includes(u.searchParams.get('v')) ? u.searchParams.get('v') : VOICE;
@@ -65,6 +66,7 @@ export default async (req) => {
   const id = `listen/${lang}/${key}-${i}-${voice}-${createHash('sha256').update(script).digest('hex').slice(0, 8)}.mp3`;
   let audio = await store.get(id, { type: 'arrayBuffer' });
   if (!audio) {
+    if (await limited(context && context.ip, 'listen', 60)) return new Response('Please wait a little', { status: 429 });   // security check, 1 Dec: new clips only
     const r = await fetch('https://api.openai.com/v1/audio/speech', { method: 'POST',
       headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
       body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice: speaker(voice, lang).voice, input: script, response_format: 'mp3',

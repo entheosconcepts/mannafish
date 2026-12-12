@@ -1,9 +1,11 @@
 // Records each Free Decals request as an order in Supabase (Yadah project), so the person can see it
 // in "My MannaFish" after signing in with the same email. Needs SUPABASE_SECRET_KEY in Netlify
 // (never in the page). Without it, it answers 501 and the request is still kept by Netlify Forms.
+import { limited } from './lib/limit.mjs';
 const SB_URL = process.env.SUPABASE_URL || 'https://oblttpxqjvaglwfdszdg.supabase.co';
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
+  if (await limited(context && context.ip, 'order', 10)) return new Response('Too many', { status: 429 });
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) return new Response('Not set up yet', { status: 501 });
   let f; try { f = Object.fromEntries(new URLSearchParams(await req.text())); } catch (e) { return new Response('Bad request', { status: 400 }); }

@@ -8,6 +8,7 @@
 //   GET  /api/stories/media?id=[&k=]           -> the recording, in byte ranges (phones play video this way)
 //   GET  /api/stories/admin?k=                  -> every story, waiting ones too (k = MF_ADMIN_KEY, or PROOF_KEY)
 //   POST /api/stories/admin {k,id,action: approve|hide|delete, title?, text?, name?}
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 
@@ -26,7 +27,7 @@ const rid = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 const pub = (r) => ({ id: r.id, kind: r.kind, title: r.title, text: r.text, name: r.name, word: r.word, lang: r.lang, at: r.at, mime: r.mime || '', size: r.size || 0, dur: r.dur || 0 });
 
-async function limited(ip, what, max) {
+async function limited(ip, what, max) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `story-${what}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0;

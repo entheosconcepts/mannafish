@@ -7,6 +7,7 @@
 //   GET  /api/feedback/media?id=&t=&w=a|i   -> the voice note or the picture (t: the private token in the email)
 //   GET  /api/feedback/admin?k=             -> every one, newest first (k = MF_ADMIN_KEY, or PROOF_KEY)
 //   POST /api/feedback/admin {k, id, done}  -> mark one done (or not)
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 
@@ -24,7 +25,7 @@ const KINDS = { bug: '🐞 Bug', idea: '💡 Idea', design: '🎨 Fish design', 
 const AUD = ['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/aac', 'audio/x-m4a', 'audio/wav'], IMG = ['image/jpeg', 'image/png', 'image/webp'];
 const EXT = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/aac': 'm4a', 'audio/x-m4a': 'm4a', 'audio/wav': 'wav' };
 
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `feedback/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0; if (n >= 30) return true; await s.set(k, String(n + 1));

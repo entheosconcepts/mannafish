@@ -4,6 +4,7 @@
 // (OPENAI_API_KEY), it answers 501 and the page uses the phone's or computer's own voice.
 // Each clip is made once and kept in Blobs, so a line costs a fraction of a cent one time only.
 import { getStore } from '@netlify/blobs';
+import { limited, adminOk } from './lib/limit.mjs';
 import { createHash } from 'node:crypto';
 import SPEAK from './lib/speak.json';
 import TONGUE from './lib/tongue.json';
@@ -25,7 +26,7 @@ function wav(pcm, rate = 24000) {
   h.write('data', 36); h.writeUInt32LE(data.length, 40);
   return Buffer.concat([h, data]);
 }
-export default async (req) => {
+export default async (req, context) => {
   const u = new URL(req.url), lang = String(u.searchParams.get('lang') || 'en'), key = String(u.searchParams.get('w') || '').toUpperCase();
   const part = u.searchParams.get('part') === 'word' ? 'word' : 'verse';
   // Every Tongue (8 Oct): a ready-made phrase or one of its four verses, by id (?p=pray_for&lang=ko)
@@ -43,6 +44,7 @@ export default async (req) => {
   const store = getStore('mannafish-tts'), idOf = (v) => { v = v.replace(':', '-'); return pid ? `${lang}/tongue-${pid}-${v}-${fp}.mp3` : `${lang}/${key}-${part}-${v}-${fp}.${word ? 'wav' : 'mp3'}`; };
   let id = idOf(voice), audio = await store.get(id, { type: 'arrayBuffer' });
   if (!audio) {
+    if (await limited(context && context.ip, 'tts', 150)) return new Response('Please wait a little', { status: 429 });   // security check, 1 Dec: new clips only; clips already made are free
     let r = null;
     if (!r) r = await fetch('https://api.openai.com/v1/audio/speech', { method: 'POST',
       headers: { 'authorization': 'Bearer ' + apiKey, 'content-type': 'application/json' },

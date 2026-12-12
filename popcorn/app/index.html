@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en" data-heard>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Prophetic Popcorn</title>
+<meta name="description" content="Scripture, testimonies and a little joy, one kernel at a time.">
+<meta name="theme-color" content="#7a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Popcorn">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!--
+  Prophetic Popcorn, the phone preview (Ken, 7 Dec 2026: "build the preview").
+  Opened from a link on his iPhone and added to the home screen, it behaves like an app. The words are the CRM's
+  (verses, jokes, kernel pictures) plus his testimonies, put into data.js by tools/build_popcorn_app.js.
+  The round button: one tap pops 1 kernel, two quick taps throw a handful of 5 (same as the desktop, 5 Dec).
+  A testimony shows "Testimony" at the bottom like a quote. No name (Ken, 7 Dec: "remove testimony of Ken ...
+  It's not necessary to give credit to anybody at this point").
+  Ken, 7 Dec, on his iPhone: the words were too small to read on the first pop and only grew when tapped. The kernel
+  picture had not loaded when the words were fitted, so the box was 0 tall and the words shrank to the minimum.
+  The kernel now has its height set before fitting, and the words are fitted again once the picture loads.
+  Also 7 Dec: "if I click on another kernel, make the first one disappear". A new pop puts away what was on the
+  screen, and tapping a kernel puts away the one tapped before it.
+  Ken, 7 Dec: "Show just testimonies and scripture for now. And mix. Hold all jokes aside." The Jokes chip is gone and
+  Mix is scripture and testimony only. The jokes stay in data.js, unused, for later.
+  The same page with <html data-heard> is the button-only version at /popcorn/heard/ ("no buttons, just the prophetic
+  popcorn"): no chips. tools/build_popcorn_app.js makes it from this file.
+  Ken, 7 Dec, on the button-only version: "keep the scripture verses available on the bottom left side of the popcorn
+  bucket and testimonies on the right side. I want to keep both." There, a Scripture button sits left of the bucket and
+  a Testimony button right of it; each pops its own kind, and the bucket pops a mix of both. Each button: one tap for
+  1, two quick taps for a handful of 5, like the bucket.
+  Ken, 7 Dec: "if I double click and several kernels of popcorn show up, make them all fit on the screen and only blow
+  up if I tap them." A handful is laid out in a grid between the title and the buttons, each kernel drawn at full size
+  and shrunk with --sc (so its words are fitted once, at full size); a tap brings it to the middle at full size.
+  Ken, 7 Dec: "Underneath the button that zips scripture ... Just go 1, 3, or 5 kernels selected. Same under testimony
+  ... If 1 is selected, they hit the popcorn button, only 1 shows up. If they hit 3, next time they hit popcorn button,
+  3 shows up. There will be very small circles underneath." On the button-only version, three small circles (1 3 5)
+  sit under Scripture and under Testimony, 1 by default, kept on the phone. Scripture pops its number of verses,
+  Testimony its number of testimonies, and the bucket pops both together (e.g. 1 verse + 3 testimonies). The
+  two-tap handful is off there; the circles replace it.
+  Ken, 7 Dec, with a screenshot of /popcorn/heard/: "Make sure we're using this no need for the mixed button." This page
+  now opens in that layout too (data-heard on <html>), so both links show Scripture | bucket | Testimony with the 1 3 5
+  circles, and the Scripture / Testimony / Mix chips are never shown. The chip code stays, unused.
+  What it cannot do: pop over other apps. That needs the real app (Apple Developer Program), told to Ken 7 Dec.
+-->
+<style>
+:root{--bg1:#7a1a1a;--bg2:#2a0d0d;--ink:#2b1a0e;--chip:rgba(255,255,255,.14);--chipOn:#ffd66b;--chipInk:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg2)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;
+  background:radial-gradient(120% 80% at 50% 0%,var(--bg1),var(--bg2));touch-action:manipulation;user-select:none;-webkit-user-select:none}
+header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px;text-align:center;z-index:5;pointer-events:none}
+header h1{margin:0;font-size:22px;letter-spacing:.02em;font-weight:800}
+header p{margin:4px 0 0;font-size:13px;opacity:.8}
+#field{position:fixed;inset:0;z-index:2}
+.k{position:absolute;transform:translate(-50%,-50%) scale(.2);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .3s,left .35s,top .35s;cursor:pointer}
+.k.in{transform:translate(-50%,-50%) scale(var(--sc,1));opacity:1}
+.k.out{transform:translate(-50%,-50%) scale(calc(var(--sc,1) * .3));opacity:0;transition:transform .25s,opacity .25s}
+.k img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.k .w{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;line-height:1.18;overflow:hidden;pointer-events:none}
+.k .w .t{font-weight:600}
+.k .w .r{font-family:-apple-system,Arial,sans-serif;font-weight:800;margin-top:.35em;font-size:.82em;letter-spacing:.02em}
+.k .w .p{font-family:-apple-system,Arial,sans-serif;font-weight:800;margin-top:.4em}
+.k .w .r.by{font-style:italic;font-weight:700}
+.k .x{position:absolute;top:2%;right:4%;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;
+  line-height:30px;padding:0;display:none;pointer-events:auto}
+.k.on .x{display:block}
+footer{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 14px);z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(to top,rgba(20,6,6,.85),rgba(20,6,6,0))}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chips button{border:0;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;background:var(--chip);color:var(--chipInk)}
+.chips button.on{background:var(--chipOn);color:#3a1d00}
+.row{display:flex;align-items:center;justify-content:center;gap:14px}
+.side{display:none;border:0;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:800;background:var(--chip);color:#fff;min-width:104px}
+.side:active{transform:scale(.95)}
+html[data-heard] .side{display:block}
+.sidecol{display:flex;flex-direction:column;align-items:center;gap:7px}
+.dots{display:none;gap:6px}
+html[data-heard] .dots{display:flex}
+.dots button{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;
+  font-size:11px;font-weight:800;padding:0;line-height:20px}
+.dots button.on{background:var(--chipOn);border-color:var(--chipOn);color:#3a1d00}
+@media (max-width:380px){.row{gap:10px}.side{min-width:0;padding:9px 12px;font-size:14px}#pop{width:76px;height:76px;font-size:40px}
+  header{padding-left:64px;padding-right:64px}header h1{font-size:19px}
+  .voice button{padding:6px 9px;font-size:13px}}
+#pop{width:84px;height:84px;border-radius:50%;border:4px solid #ffd66b;background:#fff8e6;font-size:44px;line-height:1;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);touch-action:manipulation}
+#pop:active{transform:scale(.94)}
+.hint{font-size:13px;opacity:.85;text-align:center}
+#clear{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
+  background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px;display:none}
+#install{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 96px);z-index:8;background:#fff8e6;color:#3a1d00;border-radius:14px;
+  padding:12px 40px 12px 14px;font-size:15px;line-height:1.35;box-shadow:0 8px 22px rgba(0,0,0,.4);display:none}
+.voice{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap}
+#rdbar.on ~ .voice,#rdbar.on ~ .rk{display:none}
+.rk{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px}
+.rk span{opacity:.8;font-weight:700}
+.rk button{border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;background:transparent;color:#fff}
+.rk button.on{background:var(--chipOn);border-color:var(--chipOn);color:#3a1d00}
+.voice button{border:0;border-radius:999px;padding:7px 11px;font-size:14px;white-space:nowrap;font-weight:700;background:var(--chip);color:#fff}
+.voice button:active{transform:scale(.95)}
+#rdbar{display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;background:#1e3a8a;color:#fff;border-radius:16px;padding:7px 10px;font-size:14px;font-weight:700;max-width:100%}
+#rdbar.on{display:flex}
+#rdbar span{flex:0 0 100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rdbar button{border:0;border-radius:999px;padding:6px 9px;font-size:13px;font-weight:800;background:rgba(255,255,255,.2);color:#fff;flex:none}
+#rdbar button.st{background:#991b1b}
+#rderr{display:none;font-size:12px;opacity:.9;text-align:center}
+.k .say{position:absolute;top:2%;left:4%;width:30px;height:30px;border-radius:50%;border:0;background:rgba(30,58,138,.9);color:#fff;font-size:15px;
+  line-height:30px;padding:0;display:none;pointer-events:auto}
+.k.on .say{display:block}
+#gear{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:7;border:0;border-radius:50%;width:34px;height:34px;padding:0;
+  background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:34px}
+#sets{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#sets.on{display:flex}
+#sets .card{background:#fff8e6;color:#3a1d00;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}
+#sets h2{margin:0 0 4px;font-size:18px}
+#sets h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+#sets .opts{display:flex;flex-wrap:wrap;gap:8px}
+#sets .opts button{border:1.5px solid #c9a24a;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;background:#fff;color:#3a1d00;text-align:left}
+#sets .opts button small{display:block;font-weight:500;font-size:12px;opacity:.75}
+#sets .opts button.on{background:#ffd66b;border-color:#e0a800}
+#sets .note{font-size:13px;opacity:.8;margin-top:6px}
+#mus{position:fixed;top:calc(env(safe-area-inset-top) + 54px);left:12px;z-index:7;border:0;border-radius:50%;width:34px;height:34px;padding:0;
+  background:rgba(255,255,255,.16);color:#fff;font-size:17px;line-height:34px}
+#mus.on{background:#ffd66b;color:#3a1d00}
+#sets .vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:700}
+#sets .vol input{flex:1;accent-color:#7a1a1a;min-width:0}
+#sets .done{margin-top:16px;width:100%;border:0;border-radius:999px;padding:12px;font-size:16px;font-weight:800;background:#7a1a1a;color:#fff}
+/* Ken, 9 Dec: "for both apps, provide a share this app button so I can copy and text it to anybody" */
+#share{position:fixed;top:calc(env(safe-area-inset-top) + 54px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
+  background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);z-index:30;background:#fff;color:#3a1d00;
+  border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.4);display:none;max-width:90%;text-align:center}
+#install button{position:absolute;top:6px;right:6px;border:0;background:none;font-size:20px;color:#3a1d00;width:32px;height:32px}
+/* Ken, 9 Dec 2026: pictures behind the popcorn, the same ones as InspireRain (spring rain, rolling hills, forest, the tree by
+   the stream). The red is still the first choice; html[data-day] is set while a picture is showing. */
+#scene{position:fixed;inset:0;z-index:0;pointer-events:none}
+#scene svg{width:100%;height:100%;display:block}
+#scene .beams{animation:beams 9s ease-in-out infinite alternate}
+@keyframes beams{from{opacity:.75}to{opacity:1}}
+html[data-day] header h1{color:#3a1d00;text-shadow:0 1px 6px rgba(255,255,255,.9)}
+html[data-day] header p{color:#3a1d00;text-shadow:0 1px 4px rgba(255,255,255,.9);opacity:.85}
+html[data-day] #gear,html[data-day] #mus:not(.on),html[data-day] #clear,html[data-day] #share{background:rgba(11,26,46,.5);color:#fff}
+#setScene button small{display:block}
+@media (prefers-reduced-motion:reduce){#scene .beams{animation:none}}
+/* the three: Spirit-inspired quotes, Scripture and the Word of the Prophets, lightest to boldest (each app colours them its own way) */
+:root{--b1:#ffe7a3;--b1i:#4a2a02;--b2:#e8b830;--b2i:#3b1e02;--b3:#9c1c12;--b3i:#ffe9b0;--b3e:#ffcf4a}
+#pop{display:none!important}
+.row{gap:8px}
+.side.brew{display:block;min-width:0;width:31vw;max-width:124px;min-height:66px;padding:7px 5px 8px;border-radius:16px;font-size:15px;line-height:1.12;font-weight:800;border:2px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.side.brew small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
+.side.brew[data-s="1"]{background:var(--b1);color:var(--b1i)}
+.side.brew[data-s="2"]{background:var(--b2);color:var(--b2i)}
+.side.brew[data-s="3"]{background:var(--b3);color:var(--b3i);border-color:var(--b3e)}
+.side.brew:active{transform:scale(.95)}
+#hint{display:none}
+.side.brew.on{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 14px rgba(255,255,255,.55)}
+@media (max-width:380px){.side.brew{font-size:14px}}
+/* the power switch: under the three, a big on/off */
+.pw{display:flex;justify-content:center;margin:2px 0 4px}
+#ppPower{display:flex;align-items:center;gap:10px;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 8px 6px 14px;background:rgba(0,0,0,.35);color:#fff;font-size:17px;font-weight:800;min-height:46px}
+#ppPower .ic{font-size:22px;line-height:1}
+#ppPower .lbl{min-width:30px;text-align:left}
+#ppPower .sw{position:relative;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.25);transition:background .25s}
+#ppPower .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .25s;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+#ppPower.on{border-color:var(--chipOn);background:rgba(0,0,0,.6)}
+#ppPower.on .ic{color:#7ee081;text-shadow:0 0 10px rgba(126,224,129,.8)}
+#ppPower.on .sw{background:#4caf50}
+#ppPower.on .sw i{left:27px}
+html[data-day] #ppPower{background:rgba(11,26,46,.55)}
+/* the start card, the ? button and the spoken tour */
+#ppHelp{position:fixed;top:calc(env(safe-area-inset-top) + 96px);left:12px;z-index:7;border:0;border-radius:50%;width:34px;height:34px;padding:0;font-size:18px;font-weight:800;background:var(--chip);color:#fff}
+html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
+#ppStart{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(10,6,4,.72);padding:16px}
+#ppStart.on{display:flex}
+#ppStart .card{background:#fffaf0;color:#2b1a0e;border-radius:22px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#ppStart .mug{font-size:54px;line-height:1}
+#ppStart h2{margin:8px 0 6px;font-family:Georgia,"Times New Roman",serif;font-size:24px}
+#ppStart p{margin:0 0 16px;font-size:16px;line-height:1.4}
+#ppGo{display:block;width:100%;border:0;border-radius:999px;padding:14px;font-size:19px;font-weight:800;background:var(--bg1);color:#fff}
+#ppHow{margin-top:10px;border:0;background:none;color:var(--bg1);font-size:15px;font-weight:700;text-decoration:underline;padding:8px}
+#ppTour{position:fixed;inset:0;z-index:24;display:none}
+#ppTour.on{display:block}
+#ppTour.dim{background:rgba(0,0,0,.55)}
+#ppTour .ring{position:fixed;border-radius:18px;border:3px solid var(--chipOn);box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 22px 6px rgba(255,255,255,.55);transition:all .45s ease;pointer-events:none;animation:ppglow 1.4s ease-in-out infinite alternate}
+@keyframes ppglow{from{opacity:1}to{opacity:.65}}
+#ppTour .say{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 70px);margin:0 auto;max-width:420px;background:#fffaf0;color:#2b1a0e;border-radius:16px;padding:14px 16px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#ppTour.low .say{top:auto;bottom:calc(env(safe-area-inset-bottom) + 24px)}
+#ppTour.dim .say{top:40%}
+#ppTour .say p{margin:0 0 6px;font-size:17px;line-height:1.4}
+#ppTour .say button{float:right;border:0;background:none;color:var(--bg1);font-weight:800;font-size:15px;padding:4px 6px}
+</style>
+</head>
+<body>
+<header><h1>Prophetic Popcorn</h1><p>Scripture and testimony</p></header>
+<button id="clear" title="Clear every kernel off the screen">Clear</button>
+<button id="gear" title="Settings: the reading voice, the time between kernels and the background music" aria-label="Settings">⚙</button>
+<button id="mus" title="Background music: tap to turn it on or off (volume is in Settings)" aria-label="Background music">♪</button>
+<button id="share" title="Share this app: send the link to anyone in a text">Share</button>
+<div id="toast"></div>
+<div id="sets"><div class="card">
+  <h2>Settings</h2>
+  <h3>Scene</h3>
+  <div class="opts" id="setScene"></div>
+  <div class="note">The picture in the background.</div>
+  <h3>Voice</h3>
+  <div class="opts" id="setVoice"></div>
+  <div class="note">Tap a voice to hear it. While it is reading, the new voice starts with the next one.</div>
+  <h3>Time between kernels</h3>
+  <div class="opts" id="setGap"></div>
+  <div class="note">How long it waits after one kernel before reading the next, in Read all and Shuffled.</div>
+  <h3>How many over time</h3>
+  <div class="opts" id="setPaceN"></div>
+  <div class="opts" id="setPaceM" style="margin-top:8px"></div>
+  <div class="note">Pick a stretch of time to have that many read in it, spread out evenly. Off uses the time between kernels above.</div>
+  <h3>Background music</h3>
+  <div class="opts" id="setMus"></div>
+  <div class="opts" id="setMusKind" style="margin-top:8px"></div>
+  <div class="vol"><span>Volume</span><input type="range" id="musVol" min="5" max="100" step="5" title="Background music volume" aria-label="Background music volume"><span id="musPct"></span></div>
+  <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a kernel is being read. The ♪ button at the top turns it on and off.</div>
+  <button class="done" id="setsDone" title="Close settings">Done</button>
+</div></div>
+<div id="install"><button title="Close this tip" aria-label="Close">✕</button>To keep Popcorn on your home screen, tap the Share button <b>⬆︎</b> at the bottom of Safari, then <b>Add to Home Screen</b>.</div>
+<div id="scene" aria-hidden="true"></div>
+<button id="ppHelp" title="How to use this app: a short spoken tour" aria-label="How to use it">?</button>
+<div id="ppStart"><div class="card">
+  <div class="mug" aria-hidden="true"></div>
+  <h2></h2>
+  <p id="ppSub"></p>
+  <button id="ppGo" title="Start: turns the power on and reads aloud">Start</button>
+  <button id="ppHow" title="Hear and see how this app works">Show me how</button>
+</div></div>
+<div id="ppTour" aria-live="polite"><div class="ring"></div><div class="say"><p></p><button title="Stop the tour" id="ppSkip">Skip</button></div></div>
+<div id="field"></div>
+<footer>
+  <div class="chips" id="chips">
+    <button data-k="s" title="Pop only scripture">Scripture</button>
+    <button data-k="t" title="Pop only testimonies">Testimony</button>
+    <button data-k="mix" title="Pop a mix of scripture and testimony">Mix</button>
+  </div>
+  <div class="row">
+    <div class="sidecol"><button class="side brew" id="popT" data-s="1" title="Spirit-inspired quotes: one, shared anonymously"><small></small><span></span></button></div>
+    <div class="sidecol"><button class="side brew" id="popS" data-s="2" title="Scripture: one verse"><small></small><span></span></button></div>
+    <button id="pop" title="Pop one: a scripture or a testimony" aria-label="Pop">🍿</button>
+    <div class="sidecol"><button class="side brew" id="popP" data-s="3" title="Word of the Prophets: God speaking in the Scriptures"><small></small><span></span></button></div>
+  </div>
+  <div class="hint" id="hint">Tap once for 1. Tap twice for a handful of 5.</div>
+  <div class="pw"><button id="ppPower" role="switch" aria-checked="false" title="Power: turn the reading on or off. Left on, it starts reading by itself when you open the app."><span class="ic">⏻</span><span class="lbl">Off</span><span class="sw"><i></i></span></button></div>
+  <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
+  <div id="rderr"></div>
+  <div class="voice" id="voice">
+    <button id="sayOne" title="Pop one and read it aloud">🔊 Read one</button>
+    <button id="sayMix" title="Read them all aloud, shuffled, with no repeats until all are heard">🔀 Shuffled</button>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="/popcorn/app/prophecy.js"></script>
+<script src="/popcorn/app/scenes.js"></script>
+<script>
+(function () {
+  var D = window.POPCORN, field = document.getElementById("field");
+  var MAX = 10, HANDFUL = 5, DOUBLE_MS = 320, SIZES = [1, 0.74, 0.9, 0.62, 0.82, 0.68];
+  var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var HEARD = document.documentElement.hasAttribute("data-heard");
+  var kind = HEARD ? "mix" : store.get("pp_kind", "t");
+  if (["s", "t", "mix"].indexOf(kind) < 0) kind = "t";  // jokes are held aside (7 Dec)
+  if (HEARD) document.getElementById("chips").style.display = "none";
+  var turn = { k: +store.get("pp_kernel", "-1"), s: +store.get("pp_size", "-1") };
+  // Ken, 9 Dec 2026: "make sure when it's the popcorn app is scrolling through or shuffling that it doesn't repeat itself
+  // and that there are no duplicates." The same words twice in the list (in any capitals or punctuation) are kept once,
+  // so Read all, Shuffled and the pops never say one twice. (One near-twin testimony was also taken off the server list.)
+  function sameKey(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function uniq(list) { var seen = {}; return (list || []).filter(function (x) { var k = sameKey(x.text); if (!k || seen[k]) return false; seen[k] = 1; return true; }); }
+  D.prophecies = uniq(D.prophecies); D.verses = uniq(D.verses); D.testimonies = uniq(D.testimonies); D.jokes = uniq(D.jokes);
+  function loadJ(k) { try { return JSON.parse(store.get(k, "") || "null"); } catch (e) { return null; } }
+  function saveJ(k, v) { store.set(k, JSON.stringify(v)); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // no repeats until every one has been shown (5 Dec: "no repeats on screen"), and a new round never starts with the
+  // one that ended the last round (9 Dec), so the same kernel never comes twice in a row.
+  // Ken, 9 Dec: "I don't want it to lose sequence or repeat until it's looped completely on any particular device". What is
+  // left in each round is kept on the phone, by the words themselves, so closing the app or changing a setting does not start
+  // the round again. A testimony added in the middle of a round joins the next one.
+  function draw(name, list) {
+    var key = "pp_bag_" + name, st = loadJ(key) || {}, idx = {};
+    list.forEach(function (x, i) { idx[sameKey(x.text)] = i; });
+    var bag = (st.bag || []).filter(function (k) { return k in idx; }), last = st.last;
+    if (!bag.length) {
+      bag = shuffle(list.map(function (x) { return sameKey(x.text); }));
+      if (bag.length > 1 && bag[bag.length - 1] === last) { var x = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = x; }
+    }
+    last = bag.pop(); saveJ(key, { bag: bag, last: last });
+    return list[idx[last]];
+  }
+  function nextItem(only) {
+    var k = only ? only : kind === "mix" ? ["s", "t", "p"][Math.floor(Math.random() * 3)] : kind;
+    if (k === "p" && D.prophecies && D.prophecies.length) { var pr = draw("p", D.prophecies); return { kind: "p", text: pr.text, ref: pr.ref }; }
+    if (k === "t" && D.testimonies.length) { var t = draw("t", D.testimonies); return { kind: "t", text: t.text }; }
+    if (k === "j") { var j = draw("j", D.jokes); return { kind: "j", text: j.text, punch: j.punch }; }
+    var v = draw("s", D.verses); return { kind: "s", text: v.text, ref: v.ref };
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fit(w) {
+    // shrink the words until they sit inside the popcorn's flat middle
+    var size = 26;
+    w.style.fontSize = size + "px";
+    while (size > 8 && (w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1)) { size -= 1; w.style.fontSize = size + "px"; }
+  }
+  function placeFree(wPx, hPx) {
+    var A = area(), W = A.W, top = A.top, bottom = A.bottom, best = null;
+    var others = [].slice.call(field.children).filter(function (n) { return !n.classList.contains("out"); }).map(function (n) { return n._r; });
+    for (var a = 0; a < 40; a++) {
+      var x = wPx / 2 + Math.random() * Math.max(1, W - wPx), y = top + hPx / 2 + Math.random() * Math.max(1, bottom - top - hPx);
+      var overlap = 0;
+      others.forEach(function (r) { var dx = Math.max(0, Math.min(x + wPx / 2, r.x + r.w / 2) - Math.max(x - wPx / 2, r.x - r.w / 2));
+        var dy = Math.max(0, Math.min(y + hPx / 2, r.y + r.h / 2) - Math.max(y - hPx / 2, r.y - r.h / 2)); overlap += dx * dy; });
+      if (!best || overlap < best.o) best = { x: x, y: y, o: overlap };
+      if (!overlap) break;
+    }
+    return best;
+  }
+  // the free space between the title and the buttons
+  function area() {
+    // below the title, and below the add-to-home-screen tip while it is showing (7 Dec: it covered the top kernels)
+    var tip0 = document.getElementById("install"), tipB = tip0 && tip0.style.display === "block" ? tip0.getBoundingClientRect().bottom : 0;
+    var t = Math.max(document.querySelector("header").getBoundingClientRect().bottom, tipB) + 6, b = document.querySelector("footer .row").getBoundingClientRect().top - 4;
+    return { top: t, bottom: Math.max(t + 200, b), W: innerWidth };
+  }
+  // a handful: every kernel gets its own cell, two across, so they all fit (7 Dec)
+  function slots(n) {
+    // up to 10 (5 verses + 5 testimonies): use the number of columns that gives the biggest kernels
+    var a = area(), H = a.bottom - a.top, cols = 1, best = 0;
+    for (var cc = 1; cc <= 3; cc++) { var sz = Math.min(a.W / cc, H / Math.ceil(n / cc)); if (sz > best + 1) { best = sz; cols = cc; } }
+    var rows = Math.ceil(n / cols), cw = a.W / cols, ch = H / rows, out = [];
+    for (var i = 0; i < n; i++) {
+      var r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols);
+      out.push({ x: cw * (c + 0.5) + (cols - inRow) * cw / 2, y: a.top + ch * (r + 0.5), w: cw, h: ch });
+    }
+    return out;
+  }
+  var lastTapped = null;
+  function pop(n, only) {
+    // a new pop clears what was on the screen (7 Dec)
+    [].slice.call(field.children).forEach(function (k) { if (!k.classList.contains("out")) remove(k); });
+    lastTapped = null;
+    var cells = n > 1 ? slots(n) : null;
+    // only may be one kind ("s"/"t"), null (the chosen kind or mix), or a list of kinds, one per kernel
+    for (var i = 0; i < n; i++) (function (cell, k) { setTimeout(function () { popOne(k, cell); }, i * 180); })(cells && cells[i], Array.isArray(only) ? only[i] : only);
+    document.getElementById("clear").style.display = "block";
+  }
+  function popOne(only, cell, forced) {
+    var live = [].slice.call(field.children).filter(function (n) { return !n.classList.contains("out"); });
+    if (live.length >= MAX) remove(live[0]);
+    turn.k = (turn.k + 1) % D.kernels.length; turn.s = (turn.s + 1) % SIZES.length;
+    store.set("pp_kernel", turn.k); store.set("pp_size", turn.s);
+    var ker = D.kernels[turn.k], it = forced || nextItem(only);
+    var base = Math.min(innerWidth * 0.82, 360), wPx = base * (0.78 + 0.22 * SIZES[turn.s]), hPx = wPx / ker.ar;
+    var el = document.createElement("div"); el.className = "k"; el.style.width = wPx + "px"; el.style.height = hPx + "px";
+    // Ken, 7 Dec: "All testimonies need to be in quotations. And saved as anonymous testimony. Replace the word
+    // testimony with anonymous and make anonymous italicized."
+    var shown = it.kind === "t" ? "\u201C" + it.text + "\u201D" : it.text;
+    var b = ker.box, words = '<div class="t">' + esc(shown) + "</div>";
+    if (it.kind === "s" || it.kind === "p") words += '<div class="r">' + esc(it.ref) + "</div>";
+    // Ken, 7 Dec (later): "Take anonymous off of the popcorn. Just leave it in quotes. If it's a testimony, people will
+    // know it's not a scripture. Because if it's a scripture, I'll have the scripture reference there." No label at all.
+    if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
+    el.innerHTML = '<img alt="" src="' + esc(ker.src) + '"><div class="w" style="left:' + b[0] * 100 + "%;top:" + b[1] * 100 +
+      "%;width:" + (b[2] - b[0]) * 100 + "%;height:" + (b[3] - b[1]) * 100 + '%">' + words + '</div><button class="x" title="Put this kernel away" aria-label="Close">✕</button><button class="say" title="Read this one aloud" aria-label="Read aloud">🔊</button>';
+    var spot, sc = 1, centred = false;
+    if (cell) { spot = cell; sc = Math.min(1, cell.w * 0.98 / wPx, cell.h * 0.98 / hPx); }
+    else {
+      // Ken, 10 Dec: "if I tap on the popcorn, it centers in the middle of the screen. Make sure I don't have to do that. Make sure it just
+      // pops up in the middle of the screen." One at a time: a new one comes up already in the middle, as big as the space allows, and
+      // the one before it goes away.
+      var a0 = area(); sc = Math.min(1, (a0.bottom - a0.top) / hPx, a0.W * 0.98 / wPx);
+      spot = { x: a0.W / 2, y: (a0.top + a0.bottom) / 2 }; centred = true;
+      live.forEach(function (n) { if (!n.classList.contains("out")) remove(n); });
+    }
+    el.style.left = spot.x + "px"; el.style.top = spot.y + "px"; el.style.setProperty("--sc", sc);
+    el._r = { x: spot.x, y: spot.y, w: wPx * sc, h: hPx * sc }; el._it = it;
+    field.appendChild(el);
+    if (centred) { el.classList.add("on"); lastTapped = el; }
+    fit(el.querySelector(".w"));
+    var img = el.querySelector("img");
+    if (!img.complete) img.addEventListener("load", function () { fit(el.querySelector(".w")); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
+    el.addEventListener("click", function (e) {
+      if (e.target.classList.contains("x")) { remove(el); return; }
+      if (e.target.classList.contains("say")) { reader.run([{ label: label(it), text: speech(it) }]); return; }
+      // the kernel tapped before this one goes away (7 Dec)
+      if (lastTapped && lastTapped !== el && lastTapped.parentNode) remove(lastTapped);
+      lastTapped = el;
+      el.classList.add("on"); field.appendChild(el);
+      // blow it up: to the middle, full size (or as big as the space allows)
+      var a = area();
+      el.style.left = a.W / 2 + "px"; el.style.top = (a.top + a.bottom) / 2 + "px";
+      el.style.setProperty("--sc", Math.min(1, (a.bottom - a.top) / hPx, a.W * 0.98 / wPx));
+      var w = el.querySelector(".w");
+      if (it.kind === "j") { w.querySelector(".p").style.visibility = "visible"; }
+      fit(w);
+    });
+  }
+  function remove(el) { el.classList.add("out"); setTimeout(function () { el.remove(); if (!field.children.length) document.getElementById("clear").style.display = "none"; }, 260); }
+  // the round button: one tap = 1, two quick taps = a handful
+  // (button-only version: Scripture on the left pops verses, Testimony on the right pops testimonies)
+  function tapper(id, only) {
+    var t0 = null;
+    document.getElementById(id).addEventListener("click", function () {
+      if (t0) { clearTimeout(t0); t0 = null; pop(HANDFUL, only); return; }
+      t0 = setTimeout(function () { t0 = null; pop(1, only); }, DOUBLE_MS);
+    });
+  }
+  // Ken, 7 Dec 2026: "Get rid of the 1, 3, and 5 options underneath the popcorn options. We'll just do one at a time."
+  // Scripture pops one verse, Testimony one testimony, the bucket one of either.
+  if (HEARD) {
+    document.getElementById("hint").textContent = "One at a time.";
+    document.getElementById("popS").addEventListener("click", function () { pop(1, "s"); });
+    document.getElementById("popT").addEventListener("click", function () { pop(1, "t"); });
+    document.getElementById("popP").addEventListener("click", function () { pop(1, "p"); });
+    document.getElementById("pop").addEventListener("click", function () { pop(1, [Math.random() < 0.5 ? "s" : "t"]); });
+  } else tapper("pop", null);
+  document.getElementById("clear").addEventListener("click", function () { [].slice.call(field.children).forEach(remove); });
+  var chips = document.getElementById("chips");
+  function showKind() { [].forEach.call(chips.children, function (b) { b.classList.toggle("on", b.getAttribute("data-k") === kind); }); }
+  chips.addEventListener("click", function (e) { if (HEARD) return; var k = e.target.getAttribute && e.target.getAttribute("data-k"); if (!k) return; kind = k; store.set("pp_kind", k); showKind(); });
+  showKind();
+  // the add-to-home-screen tip, only in Safari on an iPhone and only until it is closed
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  var tip = document.getElementById("install");
+  if (ios && !standalone && store.get("pp_tip", "") !== "closed") tip.style.display = "block";
+  tip.querySelector("button").addEventListener("click", function () { tip.style.display = "none"; store.set("pp_tip", "closed"); });
+  // Ken, 9 Dec 2026: "Make pop corn speakable with most realistic deep voice like inuse on manna fish. Give feature where
+  // is reads/speaks the whole list, all randomly or just one at a time". The voice is MannaFish's Thunder (/api/say, the
+  // deepest; it lets this site's address through). Read one pops a kernel and reads it; Read all and Shuffled read every
+  // scripture and testimony, popping each kernel as it is read. The CRM has the same reader (popcornReader in index.html).
+  var SAY = "https://yadamannafishtest.netlify.app/api/say";
+  // Ken, 9 Dec: "I need setting for other voices and spacing between popcorm, 5, 10, 30, 60 second increments". Both are
+  // kept on the phone. The voices are MannaFish's (the CRM offers the same six); Thunder and 5 seconds at first.
+  var VOICES = [["thunder", "Thunder", "very deep"], ["titan", "Titan", "deepest bass"], ["elder", "Elder", "wise grandfather"],
+    ["narrator", "Narrator", "Bible reader"], ["pastor", "Pastor", "warm"], ["grace", "Grace", "deep woman's voice"],
+    // Ken, 9 Dec: "make thunder a whisper voice as well? So he's not talking out loud, but whispering". MannaFish's "midnight" is
+    // Thunder's own deep voice (onyx), whispering.
+    ["midnight", "Thunder whisper", "deep, quiet"],
+    // Ken, 9 Dec: "if you found those whispers, I'd like both of those options on both apps as well": MannaFish's other two whispers
+    ["murmur", "Gentle whisper", "soft man's whisper"], ["hush", "Hush", "soft woman's whisper"]];
+  // Ken, 9 Dec: "Let's do 3 seconds, 15 seconds, and 45-second options. Also add 2-minute and 3-minute options ... add 5-minute
+  // and 10-minute options as well, and 15 minutes."
+  var GAPS = [3, 5, 10, 15, 30, 45, 60, 120, 180, 300, 600, 900];
+  function gapName(g) { return g < 60 ? g + " seconds" : g === 60 ? "1 minute" : (g / 60) + " minutes"; }
+  // Ken, 9 Dec: "how many scriptures or how many testimonies to be spoken over each duration ... 1 minute, 5 minute, 15 minutes,
+  // and 30-minute options". With a stretch of time picked, that many are read in each stretch, spread out evenly (from the start
+  // of one to the start of the next), instead of the fixed time between. Off at first.
+  var PACE_N = [1, 2, 3, 5, 10], PACE_M = [0, 1, 5, 15, 30];
+  var paceN = +store.get("pp_pace_n", "3"); if (PACE_N.indexOf(paceN) < 0) paceN = 3;
+  var paceM = +store.get("pp_pace_m", "0"); if (PACE_M.indexOf(paceM) < 0) paceM = 0;
+  function paceMs() { return paceM ? paceM * 60000 / paceN : 0; }
+  var VOICE = store.get("pp_voice", "thunder"); if (!VOICES.some(function (v) { return v[0] === VOICE; })) VOICE = "thunder";
+  var GAP = +store.get("pp_gap", "5"); if (GAPS.indexOf(GAP) < 0) GAP = 5;
+  // Ken, 9 Dec 2026: "I would also like some background music, like lo-fi, calming meditation music to play in the background,
+  // where I can adjust the volume of it and choose to turn it off or on in the Popcorn app." The music is made on the phone
+  // (Web Audio): slow warm chords (Fmaj7, Em7, Dm7, Cmaj7), a soft bass, a few gentle piano notes and a quiet rain-like hiss,
+  // through a soft echo. Nothing to download and no licence to worry about. It dips while the narrator reads (duck), so the
+  // voice stays clear. On/off and volume are kept on the phone (pp_music, pp_music_vol); off at first.
+  function calmMusic(c, dest) {
+    var CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], BAR = 4.8, t = c.currentTime + 0.05, n = 0;
+    function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = 0.4;
+    var dry = c.createGain(); dry.gain.value = 0.85; var wet = c.createGain(); wet.gain.value = 0.4;
+    var conv = c.createConvolver(), L = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, L, c.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3); }
+    conv.buffer = ir; lp.connect(dry); dry.connect(dest); lp.connect(conv); conv.connect(wet); wet.connect(dest);
+    // the soft hiss under it all (brown noise, filtered low)
+    var NL = c.sampleRate * 3, nb = c.createBuffer(1, NL, c.sampleRate), nd = nb.getChannelData(0), last = 0;
+    for (var k = 0; k < NL; k++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[k] = last * 3.5; }
+    var ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true; var nf = c.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 650;
+    var ng = c.createGain(); ng.gain.value = 0.05; ns.connect(nf); nf.connect(ng); ng.connect(dest); ns.start(t);
+    function tone(type, f, at, peak, rise, hold, fall, detune) {
+      var o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; if (detune) o.detune.value = detune;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(peak, at + rise);
+      if (hold) g.gain.setValueAtTime(peak, at + rise + hold);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + rise + hold + fall);
+      o.connect(g); g.connect(lp); o.start(at); o.stop(at + rise + hold + fall + 0.05);
+    }
+    // schedule chords up to the time given; returns nothing
+    return function schedule(until) {
+      if (t < c.currentTime) t = c.currentTime + 0.05;   // caught up after the phone slept
+      while (t < until) {
+        var chord = CH[n % CH.length];
+        chord.forEach(function (m) { tone("triangle", hz(m), t, 0.028, 1.4, BAR - 1.2, 2.2, -5); tone("triangle", hz(m), t, 0.028, 1.4, BAR - 1.2, 2.2, 5); });
+        tone("sine", hz(chord[0] - 12), t, 0.11, 0.06, 0.4, BAR, 0);
+        for (var b = 0; b < 4; b++) if (Math.random() < 0.5) {
+          var m = chord[Math.floor(Math.random() * chord.length)] + 12, at = t + b * BAR / 4 + Math.random() * 0.08;
+          tone("sine", hz(m), at, 0.05, 0.012, 0, 1.8, 0); tone("sine", hz(m) * 2, at, 0.012, 0.012, 0, 0.9, 0);
+        }
+        t += BAR; n++;
+      }
+    };
+  }
+  // Ken, 9 Dec 2026: "could you do one of the musical backgrounds sound like rain or a rainforest, a gentle rain." Made on the
+  // phone like the music: a soft steady shower (two layers of filtered noise that swell slowly), drops pattering near and far
+  // (tiny filtered ticks, left and right), now and then a bigger drop off a leaf, and far away a soft bird now and then.
+  function gentleRain(c, dest) {
+    var t = c.currentTime + 0.05;
+    function noise(sec, brown) { var L = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, L, c.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), last = 0; for (var i = 0; i < L; i++) { var w = Math.random() * 2 - 1;
+        if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } } return b; }
+    function bed(buf, type, f, q, g0) { var s = c.createBufferSource(); s.buffer = buf; s.loop = true;
+      var f1 = c.createBiquadFilter(); f1.type = type; f1.frequency.value = f; f1.Q.value = q;
+      var g = c.createGain(); g.gain.value = g0; s.connect(f1); f1.connect(g); g.connect(dest); s.start(t); return g; }
+    var white = noise(4, false), brown = noise(4, true);
+    var hiss = bed(white, "bandpass", 2600, 0.5, 0.05);     // the shower itself
+    var hush = bed(white, "lowpass", 900, 0.3, 0.04);       // the soft wash under it
+    var roof = bed(brown, "lowpass", 400, 0.4, 0.09);       // rain on a roof, far off
+    var tick = noise(0.05, false);
+    function drop(at, big) {
+      var s = c.createBufferSource(); s.buffer = tick; var f = c.createBiquadFilter(); f.type = "bandpass";
+      f.frequency.value = big ? 900 + Math.random() * 700 : 2200 + Math.random() * 4200; f.Q.value = big ? 6 : 2.5;
+      var g = c.createGain(), pk = big ? 0.12 : 0.012 + Math.random() * 0.03, len = big ? 0.09 : 0.012 + Math.random() * 0.02;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(pk, at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      var out = g; if (c.createStereoPanner) { var p = c.createStereoPanner(); p.pan.value = Math.random() * 1.8 - 0.9; g.connect(p); out = p; }
+      s.connect(f); f.connect(g); out.connect(dest); s.start(at); s.stop(at + len + 0.02);
+    }
+    function bird(at) { // a far soft bird: two or three quick falling whistles
+      var n = 2 + Math.floor(Math.random() * 2), f0 = 2600 + Math.random() * 1400;
+      for (var i = 0; i < n; i++) { var o = c.createOscillator(), g = c.createGain(), a = at + i * 0.16; o.type = "sine";
+        o.frequency.setValueAtTime(f0, a); o.frequency.exponentialRampToValueAtTime(f0 * 0.72, a + 0.12);
+        g.gain.setValueAtTime(0.0001, a); g.gain.linearRampToValueAtTime(0.012, a + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.14);
+        o.connect(g); g.connect(dest); o.start(a); o.stop(a + 0.16); }
+    }
+    return function schedule(until) {
+      if (t < c.currentTime) t = c.currentTime + 0.05;
+      while (t < until) {
+        // the shower swells and eases over the seconds
+        var sw = 0.75 + 0.5 * Math.random(); hiss.gain.setTargetAtTime(0.05 * sw, t, 1.5); hush.gain.setTargetAtTime(0.04 * sw, t, 1.5);
+        for (var k = 0; k < 18; k++) drop(t + Math.random() * 0.5, false);
+        if (Math.random() < 0.12) drop(t + Math.random() * 0.5, true);
+        if (Math.random() < 0.012) bird(t + Math.random() * 0.5);
+        t += 0.5;
+      }
+    };
+  }
+  // Ken, 9 Dec 2026: "a background soundtrack ... that would make you feel like you're in a movie studio for the prophetic popcorn,
+  // waiting for the movie ... like they're in the theater", "one nature walk. Not too loud, but occasional tweets", "maybe even a
+  // thunderstorm. Or, occasional thunder, not really bad", "a few variations for background music on both apps". All made here.
+  function noiseBuf(c, sec, brown) { var L = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, L, c.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), last = 0; for (var i = 0; i < L; i++) { var w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } } return b; }
+  function loopNoise(c, buf, type, f, q, g0, dest, at) { var s = c.createBufferSource(); s.buffer = buf; s.loop = true;
+    var fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    var g = c.createGain(); g.gain.value = g0; s.connect(fl); fl.connect(g); g.connect(dest); s.start(at, Math.random() * 2); return g; }
+  function panTo(c, node, dest, p) { if (c.createStereoPanner) { var pn = c.createStereoPanner(); pn.pan.value = p; node.connect(pn); pn.connect(dest); } else node.connect(dest); }
+  // far-off thunder now and then, a long low roll, never a crack overhead
+  function farThunder(c, dest) {
+    var t = c.currentTime + 5 + Math.random() * 10, b = noiseBuf(c, 9, true);
+    function roll(at) {
+      var s = c.createBufferSource(); s.buffer = b; var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 120 + Math.random() * 110;
+      var g = c.createGain(), pk = 0.3 + Math.random() * 0.3, len = 5 + Math.random() * 3;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(pk * 0.5, at + 0.4 + Math.random() * 0.6);
+      g.gain.linearRampToValueAtTime(pk, at + 1.3 + Math.random()); g.gain.exponentialRampToValueAtTime(pk * 0.4, at + 3 + Math.random());
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      s.connect(f); panTo(c, f, g, Math.random() * 1.2 - 0.6); g.connect(dest); s.start(at, Math.random()); s.stop(at + len + 0.1);
+    }
+    return function schedule(until) { if (t < c.currentTime) t = c.currentTime + 3 + Math.random() * 10; while (t < until) { roll(t); t += 20 + Math.random() * 35; } };
+  }
+  // a walk outside: a soft breeze in the leaves, a little brook, and a bird now and then (several kinds)
+  // o (Ken, 9 Dec, later: "the wind blow through the trees occasionally, the birds sing ... during the day ... some different sounds
+  // ... for background relaxation"): the same walk tuned three more ways -- breeze, leaves, brook and birds are how loud / how often,
+  // gusts how often the wind swells through the trees and dies away again
+  function natureWalk(c, dest, o) {
+    o = o || {}; var BZ = o.breeze || 0.09, LV = o.leaves || 0.007, BK = o.brook == null ? 0.012 : o.brook, BR = o.birds == null ? 0.1 : o.birds, GU = o.gusts || 0, gustEnd = 0;
+    var t = c.currentTime + 0.05, w = noiseBuf(c, 4, false);
+    var breeze = loopNoise(c, w, "lowpass", 500, 0.4, BZ, dest, t), leaves = loopNoise(c, w, "bandpass", 4200, 0.7, LV, dest, t);
+    var brook = loopNoise(c, w, "bandpass", 1300, 1.4, BK ? BK + 0.003 : 0.0001, dest, t);
+    function tw(at, f0, f1, len, pk, pan) { pk *= 3.5; var o = c.createOscillator(), g = c.createGain(); o.type = "sine";
+      o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len);
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(pk, at + Math.min(0.02, len / 3)); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      o.connect(g); panTo(c, g, dest, pan); o.start(at); o.stop(at + len + 0.02); }
+    function bird(at) {
+      var kind = Math.floor(Math.random() * 4), p = Math.random() * 1.6 - 0.8, f = 2600 + Math.random() * 1800, i;
+      if (kind === 0) for (i = 0; i < 2 + Math.floor(Math.random() * 3); i++) tw(at + i * 0.13, f, f * 1.25, 0.08, 0.02, p);               // chirps
+      else if (kind === 1) { tw(at, f * 0.8, f, 0.28, 0.018, p); tw(at + 0.36, f * 0.95, f * 0.7, 0.32, 0.016, p); }                        // a two-note whistle
+      else if (kind === 2) for (i = 0; i < 8 + Math.floor(Math.random() * 6); i++) tw(at + i * 0.07, f * 1.1, f * 0.95, 0.05, 0.012, p);   // a trill
+      else { var d = 480 + Math.random() * 80; tw(at, d, d * 0.92, 0.35, 0.03, p); tw(at + 0.5, d * 1.06, d * 0.9, 0.55, 0.035, p); tw(at + 1.2, d, d * 0.9, 0.4, 0.025, p); } // a dove
+    }
+    return function schedule(until) {
+      if (t < c.currentTime) t = c.currentTime + 0.05;
+      while (t < until) {
+        if (GU && t >= gustEnd && Math.random() < GU) {   // a gust: the wind rises through the trees for a few seconds, then settles
+          var up = 3.5 + Math.random() * 1.5, big = 2.5 + Math.random() * 1.5;
+          breeze.gain.setTargetAtTime(BZ * big, t, 1.1); leaves.gain.setTargetAtTime(LV * big * 1.6, t, 1.0);
+          breeze.gain.setTargetAtTime(BZ * 0.8, t + up, 1.6); leaves.gain.setTargetAtTime(LV * 0.8, t + up, 1.6); gustEnd = t + up + 5;
+        } else if (t >= gustEnd) { var sw = 0.5 + Math.random(); breeze.gain.setTargetAtTime(BZ * sw, t, 1.2); leaves.gain.setTargetAtTime(LV * sw, t, 1.2); }
+        if (BK) brook.gain.setTargetAtTime(BK + Math.random() * BK * 0.66, t, 0.15);
+        if (Math.random() < BR) bird(t + Math.random() * 0.5);
+        t += 0.5;
+      }
+    };
+  }
+  // waiting in a movie theater: the hum of a big room, people talking quietly, popcorn, a cough now and then, and soft music
+  // from the speakers before the film, all with the echo of a large hall
+  function movieTheater(c, dest) {
+    var t = c.currentTime + 0.05, room = c.createGain(); room.connect(dest);
+    var conv = c.createConvolver(), L = Math.floor(c.sampleRate * 2.2), ir = c.createBuffer(2, L, c.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.5); }
+    conv.buffer = ir; var wet = c.createGain(); wet.gain.value = 0.35; room.connect(conv); conv.connect(wet); wet.connect(dest);
+    var white = noiseBuf(c, 4, false), brown = noiseBuf(c, 4, true);
+    loopNoise(c, brown, "lowpass", 200, 0.5, 0.05, room, t);
+    var talkers = [];
+    for (var v = 0; v < 9; v++) { var s = c.createBufferSource(); s.buffer = white; s.loop = true;
+      var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 350 + Math.random() * 600; f.Q.value = 5;
+      var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1600;
+      var g = c.createGain(); g.gain.value = 0.0001; s.connect(f); f.connect(lp); lp.connect(g); panTo(c, g, room, Math.random() * 1.8 - 0.9);
+      s.start(t, Math.random() * 3); talkers.push({ g: g, f: f, next: t + Math.random() * 2 }); }
+    var lobby = c.createGain(); lobby.gain.value = 0.45; var lf = c.createBiquadFilter(); lf.type = "lowpass"; lf.frequency.value = 1000;
+    lobby.connect(lf); lf.connect(room); var tune = calmMusic(c, lobby);
+    function burst(at, f, q, len, pk, pan) { var s = c.createBufferSource(); s.buffer = white; var fl = c.createBiquadFilter(); fl.type = "bandpass";
+      fl.frequency.value = f; fl.Q.value = q; var g = c.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(pk, at + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len); s.connect(fl); fl.connect(g); panTo(c, g, room, pan); s.start(at, Math.random() * 3); s.stop(at + len + 0.02); }
+    function popcorn(at) { var p = Math.random() * 1.6 - 0.8; for (var i = 0; i < 3 + Math.floor(Math.random() * 5); i++) burst(at + Math.random() * 0.5, 2500 + Math.random() * 2500, 3, 0.02, 0.05, p); }
+    function cough(at) { var p = Math.random() * 1.6 - 0.8; burst(at, 600, 1.5, 0.14, 0.06, p); if (Math.random() < 0.6) burst(at + 0.25, 550, 1.5, 0.12, 0.045, p); }
+    return function schedule(until) {
+      if (t < c.currentTime) t = c.currentTime + 0.05;
+      tune(until);
+      talkers.forEach(function (k) {
+        if (k.next < c.currentTime) k.next = c.currentTime + 0.05;
+        while (k.next < until) {
+          if (Math.random() < 0.12) { k.next += 0.8 + Math.random() * 2.5; continue; }   // a pause between words
+          var syl = 0.1 + Math.random() * 0.2;
+          k.g.gain.setTargetAtTime(0.012 + Math.random() * 0.02, k.next, 0.03); k.g.gain.setTargetAtTime(0.0001, k.next + syl, 0.05);
+          k.f.frequency.setTargetAtTime(350 + Math.random() * 600, k.next, 0.05);
+          k.next += syl + 0.03 + Math.random() * 0.12;
+        }
+      });
+      while (t < until) { if (Math.random() < 0.12) popcorn(t + Math.random()); if (Math.random() < 0.015) cough(t + Math.random()); t += 1; }
+    };
+  }
+  // the background choices: which sounds each one plays together, and how loud each sound is
+  var SOUNDS = [["theater", "Movie theater"], ["music", "Calm music"], ["rain", "Gentle rain"], ["both", "Rain and music"],
+    ["storm", "Rain with far thunder"], ["nature", "Nature walk"]];
+  var LAYERS = { music: ["music"], rain: ["rain"], both: ["rain", "music"], storm: ["rain", "thunder"], nature: ["nature"], theater: ["theater"] };
+  var MAKERS = { music: calmMusic, rain: gentleRain, thunder: farThunder, nature: natureWalk, theater: movieTheater };
+  // Ken, 9 Dec: "the wind blow through the trees occasionally, the birds sing ... during the day ... like there's apps out there that
+  // already do that". Three more daytime sounds, each a nature walk tuned its own way. No crickets (those are night).
+  SOUNDS.push(["wind", "Wind in the trees"], ["birds", "Morning birds"], ["brook", "Babbling brook"]);
+  LAYERS.wind = ["wind"]; LAYERS.birds = ["birds"]; LAYERS.brook = ["brook"];
+  MAKERS.wind = function (c, d) { return natureWalk(c, d, { breeze: 0.11, leaves: 0.011, brook: 0, birds: 0.05, gusts: 0.06 }); };
+  MAKERS.birds = function (c, d) { return natureWalk(c, d, { breeze: 0.05, leaves: 0.005, brook: 0, birds: 0.32 }); };
+  MAKERS.brook = function (c, d) { return natureWalk(c, d, { breeze: 0.06, leaves: 0.005, brook: 0.04, birds: 0.06 }); };
+  var music = (function () {
+    var on = store.get("pp_music", "off") === "on", vol = +store.get("pp_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null;
+    if (!(vol >= 5 && vol <= 100)) vol = 35;
+    // what plays: "music", "rain" or "both" (kept on the phone)
+    var kind = store.get("pp_music_kind", "theater"); if (!LAYERS[kind]) kind = "theater";
+    var layers = {};   // each sound is made the first time it is wanted, then kept (silent when not chosen)
+    function lvl(n) { return n === "rain" ? (kind === "rain" ? 2.2 : 1.3) : n === "theater" ? 1.6 : /^(nature|wind|birds|brook)$/.test(n) ? 1.8 : 1; }
+    function layer(n) { if (!layers[n]) { var g = ctx.createGain(); g.gain.value = 0.0001; g.connect(vg); layers[n] = { g: g, sched: MAKERS[n](ctx, g) }; } return layers[n]; }
+    function mix() { if (!ctx) return; LAYERS[kind].forEach(layer);
+      Object.keys(layers).forEach(function (n) { layers[n].g.gain.setTargetAtTime(LAYERS[kind].indexOf(n) >= 0 ? lvl(n) : 0.0001, ctx.currentTime, 0.6); }); }
+    function level() { return Math.pow(vol / 100, 1.4) * 2.2; }
+    function start() {
+      try {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // play even with the ring switch on silent
+          ctx = new AC(); vg = ctx.createGain(); dg = ctx.createGain(); vg.gain.value = 0.0001; vg.connect(dg); dg.connect(ctx.destination);
+          mix();
+          // only what is heard is scheduled
+          sched = function (u) { LAYERS[kind].forEach(function (n) { layer(n).sched(u); }); };
+        }
+        if (ctx.resume) ctx.resume();
+        vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.8);
+        sched(ctx.currentTime + 3);
+        if (!timer) timer = setInterval(function () { if (ctx && ctx.state === "running") sched(ctx.currentTime + 3); }, 500);
+      } catch (e) {}
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (!ctx) return;
+      try { vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+        setTimeout(function () { if (!on && ctx && ctx.suspend) ctx.suspend(); }, 1500); } catch (e) {}
+    }
+    function draw() { var b = document.getElementById("mus"); if (b) b.classList.toggle("on", on); }
+    // a phone only lets sound start from a tap: if it was left on, it starts at the first tap anywhere
+    if (on) document.addEventListener("pointerdown", function first() { document.removeEventListener("pointerdown", first, true); if (on) start(); }, true);
+    return {
+      isOn: function () { return on; }, volume: function () { return vol; }, kind: function () { return kind; },
+      setKind: function (k) { if (!LAYERS[k]) return; kind = k; store.set("pp_music_kind", k); mix(); },
+      set: function (v) { on = !!v; store.set("pp_music", on ? "on" : "off"); if (on) start(); else stop(); draw(); },
+      setVolume: function (v) { vol = Math.max(5, Math.min(100, +v || 35)); store.set("pp_music_vol", String(vol));
+        if (ctx && on) { vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.1); } },
+      duck: function (d) { if (ctx && dg) dg.gain.setTargetAtTime(d ? 0.4 : 1, ctx.currentTime, 0.3); },
+      draw: draw
+    };
+  })();
+  function refSpoken(ref) { return String(ref || "").replace(/(\d+):(\d+)(?:\s*[-–]\s*(\d+))?/, function (m, c, a, b) { return c + ", verse" + (b ? "s " + a + " to " + b : " " + a); }); }
+  function plain(t) { return String(t || "").replace(/["“”]/g, "").replace(/\s+/g, " ").trim(); }
+  function speech(it) { return it.kind === "s" || it.kind === "p" ? plain(it.text) + " " + refSpoken(it.ref) + "." : it.kind === "j" ? plain(it.text) + " ... " + plain(it.punch) : plain(it.text); }
+  function label(it) { var t = it.kind === "s" || it.kind === "p" ? it.ref : plain(it.text); return t.length > 34 ? t.slice(0, 32) + "…" : t; }
+  // MannaFish takes at most 300 letters a clip: cut between sentences, then between words
+  function chunks(text, max) {
+    var M = max || 280, out = [], cur = "", sent = String(text || "").match(/[^.!?]+[.!?]*["”’)]*\s*|[.!?]+\s*/g) || [];
+    function put(t) { t = t.trim(); if (!t) return; if ((cur + " " + t).trim().length <= M) { cur = (cur + " " + t).trim(); return; } if (cur) out.push(cur); cur = "";
+      if (t.length <= M) { cur = t; return; }
+      var w = ""; t.split(/\s+/).forEach(function (x) { if ((w + " " + x).trim().length > M) { if (w) out.push(w); w = x.slice(0, M); } else w = (w + " " + x).trim(); }); cur = w; }
+    sent.forEach(put); if (cur) out.push(cur);
+    return out;
+  }
+  function sayUrl(t) { return SAY + "?t=" + encodeURIComponent(t) + "&l=en&v=" + VOICE; }
+  // one <audio> for every clip: the phone lets sound go on playing on the element first started by a tap
+  var reader = (function () {
+    // Ken, 9 Dec: "Need a pause button too". Pause holds the clip where it is (or the wait between kernels); Resume
+    // carries on from there.
+    var seq = 0, el = null, curRes = null, paused = false, pbtn = document.getElementById("rdpause");
+    function setPaused(v) { paused = v; pbtn.textContent = v ? "Resume" : "Pause"; pbtn.title = v ? "Carry on reading" : "Pause the reading"; }
+    function holdWhilePaused(my) { return new Promise(function (res) { (function chk() { if (!paused || my !== seq) return res(); setTimeout(chk, 200); })(); }); }
+    var bar = document.getElementById("rdbar"), txt = document.getElementById("rdtxt"), err = document.getElementById("rderr");
+    function say(msg) { err.textContent = msg || ""; err.style.display = msg ? "block" : "none"; }
+    function quiet() { try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("stop"); } }
+    function stop() { seq++; quiet(); setPaused(false); bar.classList.remove("on"); }
+    // Ken, 9 Dec: "the voice is being cut off. It's not going all the way through the verse." The clip arrives as a stream; a phone that
+    // stalls for a moment on a stream can treat it as finished. So the whole clip is fetched first (the next one is fetched while this
+    // one plays), and the phone plays the finished file.
+    var pre = {};
+    function fetchClip(url) { if (!pre[url]) pre[url] = fetch(url).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { return b && b.size > 800 ? URL.createObjectURL(b) : null; }).catch(function () { return null; }); return pre[url]; }
+    function play(url) { return new Promise(function (res) { curRes = res; el.onended = function () { curRes = null; res("ok"); }; el.onerror = function () { curRes = null; res("err"); };
+      fetchClip(url).then(function (obj) { if (curRes !== res) return;
+        if (!obj) { curRes = null; delete pre[url]; res("err"); return; }
+        el.src = obj; var p = el.play(); if (p && p.catch) p.catch(function () { if (curRes === res) { curRes = null; res("blocked"); } });
+        setTimeout(function () { try { URL.revokeObjectURL(obj); } catch (e) {} delete pre[url]; }, 120000); }); }); }
+    // if MannaFish does not answer, the phone's own voice reads it, as low as it goes
+    function own(t) { return new Promise(function (res) { try { var u = new SpeechSynthesisUtterance(t); u.pitch = 0.4; u.rate = 0.92; curRes = res;
+      u.onend = function () { curRes = null; res("ok"); }; u.onerror = function () { curRes = null; res("err"); }; window.speechSynthesis.speak(u); } catch (e) { res("err"); } }); }
+    function wait(ms, my) { return new Promise(function (res) { curRes = res; var left = ms;
+      var t = setInterval(function () { if (curRes !== res || my !== seq) { clearInterval(t); return; } if (paused) return; left -= 250;
+        if (left <= 0) { clearInterval(t); curRes = null; res("ok"); } else txt.textContent = "Next in " + secs(left); }, 250);
+      txt.textContent = "Next in " + secs(ms); }); }
+    function secs(ms) { var n = Math.ceil(ms / 1000); return n < 60 ? n + " s" : Math.floor(n / 60) + ":" + ("0" + n % 60).slice(-2); }
+    function warm(t) { try { if (t) fetchClip(sayUrl(t)); } catch (e) {} }
+    // items: [{ label, text, show }], read one after another; show() pops that kernel as its reading starts.
+    // from: where in the list to start; at(i, done): told when item i starts and when it has been read, so the place is kept
+    function run(items, from, at) {
+      seq++; quiet(); setPaused(false); var my = seq; say("");
+      if (!el) { el = new Audio(); el.preload = "auto";
+        el.addEventListener("playing", function () { music.duck(true); });
+        el.addEventListener("pause", function () { music.duck(false); }); el.addEventListener("ended", function () { music.duck(false); }); }
+      var list = (items || []).filter(function (x) { return x && String(x.text || "").trim(); });
+      if (!list.length) return;
+      bar.classList.add("on");
+      (async function () {
+        for (var i = Math.min(from || 0, list.length - 1); i < list.length; i++) {
+          await holdWhilePaused(my);
+          if (my !== seq) return;
+          var t0 = Date.now(); if (at) at(i, false);
+          txt.textContent = (list.length > 1 ? (i + 1) + " of " + list.length + ": " : "") + (list[i].label || "");  // short, so it fits beside Pause, Skip and Stop
+          if (list[i].show) list[i].show();
+          var parts = chunks(list[i].text), r = "";
+          for (var j = 0; j < parts.length; j++) {
+            if (my !== seq) return;
+            await holdWhilePaused(my); if (my !== seq) return;
+            warm(parts[j + 1] || (list[i + 1] ? chunks(list[i + 1].text)[0] : ""));
+            r = await play(sayUrl(parts[j]));
+            if (my !== seq) return;
+            if (r === "skip" || r === "back") break;
+            if (r === "blocked") { say("The phone blocked the sound. Tap a speaker button again."); stop(); return; }
+            if (r === "err") { say("The MannaFish voice did not answer, so the phone's own voice is reading."); r = await own(parts[j]); if (r === "skip" || r === "back") break; }
+          }
+          if (my !== seq) return;
+          // Back: the one before the kernel on the screen (the first one is read again)
+          if (r === "back") { i = Math.max(-1, i - 2); continue; }
+          if (at) at(i, true);
+          // the time between kernels (Settings), counting down; Skip ends the wait, Pause holds it
+          // Skip goes straight to the next kernel, without the wait
+          var gapMs = paceMs() ? Math.max(0, paceMs() - (Date.now() - t0)) : GAP * 1000;
+          if (r !== "skip" && i < list.length - 1 && gapMs > 0 && (await wait(gapMs, my)) === "back") { i = Math.max(-1, i - 2); continue; }
+        }
+        if (my === seq) { say(""); stop(); }
+      })();
+    }
+    function pause() {
+      if (!bar.classList.contains("on")) return;
+      if (!paused) { setPaused(true); try { if (el && !el.paused) el.pause(); } catch (e) {} try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.pause(); } catch (e) {} return; }
+      setPaused(false);
+      try { if (el && el.paused && el.src && curRes && !el.ended) { var p = el.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
+      try { if (window.speechSynthesis && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+    }
+    // Ken, 9 Dec: "I need a back button and a pause button"
+    function back() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("back"); } }
+    function skip() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("skip"); } }
+    return { run: run, stop: stop, skip: skip, pause: pause, back: back, busy: function () { return bar.classList.contains("on"); } };
+  })();
+  // Ken, 9 Dec 2026, on InspireRain: "when I push when I want to hear testimonies ... it's playing popcorn stuff too." Popcorn and
+  // InspireRain are two pages on the same site, so a reading or a background sound left going in one kept playing while he used
+  // the other. Now, when one of them starts reading or starts its background sound, the other one goes quiet.
+  (function () {
+    var me = location.pathname, ch = null;
+    try { ch = new BroadcastChannel("popcorn-rain-quiet"); } catch (e) {}
+    if (!ch) return;
+    ch.onmessage = function (e) { if (!e.data || e.data.from === me) return; reader.stop(); if (music.isOn()) music.set(false);
+      /* Ken, 9 Dec: with two of the apps open and Power on, each one restarted every 4 seconds and hushed the other, so they overlapped and looped. The one that is hushed now turns its own Power off. */
+      if (window.__powerOff) window.__powerOff(); };
+    function hushOthers() { try { ch.postMessage({ from: me }); } catch (e) {} }
+    var run0 = reader.run, set0 = music.set;
+    reader.run = function () { hushOthers(); return run0.apply(reader, arguments); };
+    music.set = function (v) { if (v) hushOthers(); return set0.apply(music, arguments); };
+    window.__hushOthers = hushOthers;
+  })();
+  window.__popcornReader = reader;
+  document.getElementById("rdback").addEventListener("click", function () { reader.back(); });
+  document.getElementById("rdpause").addEventListener("click", function () { reader.pause(); });
+  document.getElementById("rdskip").addEventListener("click", function () { reader.skip(); });
+  document.getElementById("rdstop").addEventListener("click", function () { reader.stop(); });
+  function show(it) { return function () { [].slice.call(field.children).forEach(function (k) { if (!k.classList.contains("out")) remove(k); }); lastTapped = null; popOne(null, null, it); document.getElementById("clear").style.display = "block"; }; }
+  // what is on: Scripture, Testimony or both (the chips on /popcorn/app/; both on /popcorn/heard/)
+  // Ken, 9 Dec: "To hear testimonies only, or scripture only, or mix." The Read: choice (kept on the phone, Mix at first)
+  // decides what Read one, Read all and Shuffled read.
+  var readKind = store.get("pp_read", "t");
+  if (["s", "t", "p"].indexOf(readKind) < 0) readKind = "t";
+  // Ken, 9 Dec: the lit brew tab is the kind. No mixing: Read one, Read all and Shuffled use only that tab.
+  var TABS = { t: "popT", s: "popS", p: "popP" };
+  function showRead() { Object.keys(TABS).forEach(function (k) { var b = document.getElementById(TABS[k]); b.classList.toggle("on", k === readKind); b.setAttribute("aria-pressed", k === readKind ? "true" : "false"); }); }
+  Object.keys(TABS).forEach(function (k) { document.getElementById(TABS[k]).addEventListener("click", function () { readKind = k; store.set("pp_read", k); showRead(); }, true); });
+  showRead();
+  function wholeList() {
+    var k = readKind, out = [];
+    if (k === "s") D.verses.forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
+    if (k === "t") D.testimonies.forEach(function (t) { out.push({ kind: "t", text: t.text }); });
+    if (k === "p") (D.prophecies || []).forEach(function (p) { out.push({ kind: "p", text: p.text, ref: p.ref }); });
+    return out;
+  }
+  function readList(list) { reader.run(list.map(function (it) { return { label: label(it), text: speech(it), show: show(it) }; })); }
+  document.getElementById("sayOne").addEventListener("click", function () { var it = nextItem(readKind); readList([it]); });
+  // Ken, 9 Dec: "even if I pause and change settings ... I don't want it to lose sequence or repeat until it's looped completely on
+  // any particular device, unless the user goes backwards or goes forward." Read all (in order) and Shuffled each keep their
+  // round and their place on the phone, for Scripture, Testimony and Mix apart. Pressing it again carries on where it stopped;
+  // a new round (newly shuffled) starts only once every one has been read. Back and Forward move through the same round.
+  function readRound() {
+    // Ken, 9 Dec: shuffled like a deck of cards, and nothing heard again until every one in that tab has been heard. One deck per tab,
+    // shared with Read one: whatever is read (one, all or shuffled) is taken out of the deck. When it is empty it is shuffled again.
+    var all = wholeList(), byKey = {}, key = "pp_bag_" + readKind, st = loadJ(key) || {};
+    all.forEach(function (it) { byKey[sameKey(it.text)] = it; });
+    var keys = Object.keys(byKey); if (!keys.length) return;
+    var bag = (st.bag || []).filter(function (k) { return k in byKey; });   // drawn from the end, so the order read is the bag backwards
+    if (!bag.length) { bag = shuffle(keys.slice()); if (bag.length > 1 && bag[bag.length - 1] === st.last) { var x = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = x; } }
+    var order = bag.slice().reverse();
+    reader.run(order.map(function (k) { var it = byKey[k]; return { label: label(it), text: speech(it), show: show(it) }; }), 0,
+      function (i, done) { if (!done) saveJ(key, { bag: order.slice(i + 1).reverse(), last: order[i] }); });
+  }
+  document.getElementById("sayMix").addEventListener("click", function () { readRound(); });
+  // Ken, 9 Dec 2026, on Jehovah Java and then all three: "Just remember, what you do for one, you do for the others ... I want all
+  // three of them to have the three options for the word of the prophets, Bible scripture, and testimonies. And the testimonies are
+  // inspired words that are anonymous, inspired by the Holy Spirit." Each app names the three its own way (BRAND, swapped in by
+  // the InspireRain and Jehovah Java builds): Spirit-inspired quotes (the testimonies), Scripture, and the Word of the Prophets (167
+  // places where God speaks in the first person, King James, prophecy.js). They sit lightest to boldest across the bottom.
+  var BRAND = { app: "Prophetic Popcorn", one: "kernel", many: "kernels", sound: "movie theater sounds", icon: "🍿",
+    t: ["Kettle Corn", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],
+    p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"],
+    hello: "Welcome to Prophetic Popcorn. Grab a seat. The show is about to begin.", ready: "Your popcorn is ready", bye: "Now sit back, and enjoy the show." };
+  [["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popS", "s", "one scripture"], ["popP", "p", "the Word of the Prophets: God speaking in the Scriptures"]].forEach(function (x) {
+    var b = document.getElementById(x[0]), n = BRAND[x[1]]; b.querySelector("small").textContent = n[1]; b.querySelector("span").textContent = n[0];
+    b.title = n[0] + ": " + x[2]; });
+  (function () {
+    // Ken, 9 Dec (later): "I think we need something easy to start the audio working, like a power button, maybe. Turn on and off
+    // switch. If it's on, it starts playing automatically." The power switch sits under the three. On: Read all, and when the round
+    // ends the next one begins. Off (or Stop): quiet. It is remembered, and left on it starts by itself when the app opens. A phone
+    // may still refuse sound until it has been touched once (iPhones always do; Android lets an app on the home screen play): then
+    // the card says "Tap anywhere to start" and the first touch starts it.
+    // Ken, 9 Dec: "maybe create something that tells the user how to use this. Using the voice and doing a demonstration,
+    // highlighting areas." The first time, Start gives the tour: the voice picked in Settings explains each part while a ring lights
+    // it up, and one of each of the three is shown as it is explained; then the power comes on. The ? button brings the tour back.
+    var startCard = document.getElementById("ppStart"), tour = document.getElementById("ppTour"), ring = tour.querySelector(".ring"), cap = tour.querySelector("p");
+    var pw = document.getElementById("ppPower"), sub = document.getElementById("ppSub"), go = document.getElementById("ppGo"), how = document.getElementById("ppHow");
+    var toured = store.get("pp_toured", "") === "yes", power = store.get("pp_power", "") === "on", tseq = 0, au = null, cur = null, curSel = null, blocked = false;
+    startCard.querySelector(".mug").textContent = BRAND.icon; startCard.querySelector("h2").textContent = BRAND.ready;
+    sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";
+    var STEPS = [
+      [null, BRAND.hello],
+      ["#popT", "For " + BRAND.t[2] + ", tap " + BRAND.t[0] + ". Anonymous quotes, words inspired by the Holy Spirit.", "t"],
+      ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture.", "s"],
+      ["#popP", "For " + BRAND.p[2] + ", tap " + BRAND.p[0] + ". The Word of the Prophets. The prophetic voice of God, through the Scriptures.", "p"],
+      ["#ppPower", "This is the power switch. Turn it on, and " + BRAND.app + " reads to you, one after another. Leave it on, and it starts by itself whenever you open it."],
+      ["#popT", "The lit tab is what gets read. Tap another tab to hear something else."],
+      ["#voice", "Read one reads just one, and Shuffled mixes them up."],
+      ["#gear", "The gear changes the voice, the time between " + BRAND.many + ", the sounds, and the picture."],
+      ["#mus", "And the music note turns the " + BRAND.sound + " on and off."],
+      [null, BRAND.bye]];
+    function drawPower() { pw.classList.toggle("on", power); pw.setAttribute("aria-checked", power ? "true" : "false"); pw.querySelector(".lbl").textContent = power ? "On" : "Off"; }
+    function setPower(v) { power = !!v; store.set("pp_power", power ? "on" : "off"); drawPower();
+      if (power) { blocked = false; if (music.isOn()) music.set(true); readRound(); } else reader.stop(); }
+    pw.addEventListener("click", function () { setPower(!power); });
+    document.getElementById("rdstop").addEventListener("click", function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } });
+    window.__powerOff = function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } };
+    // while the power is on, a round that has finished (or a single one read in between) is followed by Read all again
+    setInterval(function () { if (power && !blocked && !reader.busy() && !tour.classList.contains("on") && !startCard.classList.contains("on")) readRound(); }, 4000);
+    function place(sel) {
+      curSel = sel; var el = sel && document.querySelector(sel);
+      if (!el) { ring.style.display = "none"; tour.classList.add("dim"); tour.classList.remove("low"); return; }
+      var r = el.getBoundingClientRect(), pad = 6; tour.classList.remove("dim");
+      ring.style.display = "block"; ring.style.left = (r.left - pad) + "px"; ring.style.top = (r.top - pad) + "px";
+      ring.style.width = (r.width + pad * 2) + "px"; ring.style.height = (r.height + pad * 2) + "px";
+      tour.classList.toggle("low", r.top < innerHeight / 2);   // the words go below a ring at the top, above one at the bottom
+    }
+    function speak(text) {
+      return new Promise(function (res) {
+        var done = false; function end() { if (!done) { done = true; cur = null; res(); } } cur = end;
+        function timed() { setTimeout(end, 1200 + text.length * 55); }   // no voice: the words stay up long enough to read
+        try {
+          if (!au) { au = new Audio(); au.addEventListener("playing", function () { music.duck(true); }); au.addEventListener("ended", function () { music.duck(false); }); }
+          au.onended = end; au.onerror = timed; au.src = sayUrl(text);
+          var p = au.play(); if (p && p.catch) p.catch(timed);
+        } catch (e) { timed(); }
+      });
+    }
+    async function run() {
+      var my = ++tseq; reader.stop(); startCard.classList.remove("on"); tour.classList.add("on");
+      for (var i = 0; i < STEPS.length; i++) {
+        if (my !== tseq) return;
+        var s = STEPS[i]; cap.textContent = s[1]; place(s[0]);
+        if (s[2]) pop(1, s[2]);   // the demonstration: one of that kind is shown while it is explained
+        try { var nx = STEPS[i + 1]; if (nx) fetch(sayUrl(nx[1]), { mode: "no-cors" }).catch(function () {}); } catch (e) {}
+        await speak(s[1]);
+        if (my !== tseq) return;
+        await new Promise(function (r) { setTimeout(r, 450); });
+      }
+      if (my === tseq) finish();
+    }
+    function finish() { tseq++; try { if (au) au.pause(); } catch (e) {} music.duck(false); if (cur) cur(); tour.classList.remove("on"); store.set("pp_toured", "yes"); toured = true;
+      setPower(true); }   // the tour always ends with the power on, reading
+    document.getElementById("ppSkip").addEventListener("click", finish);
+    go.addEventListener("click", function (e) { e.stopPropagation(); startCard.classList.remove("on"); if (toured) setPower(true); else run(); });
+    how.addEventListener("click", function (e) { e.stopPropagation(); run(); });
+    startCard.addEventListener("click", function () { if (toured) { startCard.classList.remove("on"); setPower(true); } });   // "Tap anywhere to start"
+    document.getElementById("ppHelp").addEventListener("click", run);
+    addEventListener("resize", function () { if (tour.classList.contains("on")) place(curSel); });
+    drawPower();
+    if (!toured) startCard.classList.add("on");      // the first time: the Start card and the tour
+    else if (power) {
+      // left on: try to start by itself; if the phone will not play sound before a touch, ask for one touch
+      var probe = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="), ok = function () { readRound(); },
+        no = function () { sub.textContent = "Tap anywhere to start."; go.style.display = "none"; how.style.display = "none"; startCard.classList.add("on"); };
+      try { var pr = probe.play(); if (pr && pr.then) pr.then(ok, no); else ok(); } catch (e) { no(); }
+    }
+    window.__ppTour = { run: run, finish: finish, steps: STEPS, setPower: setPower };
+  })();
+  // Settings
+  var sets = document.getElementById("sets"), sv = document.getElementById("setVoice"), sg = document.getElementById("setGap");
+  var spn = document.getElementById("setPaceN"), spm = document.getElementById("setPaceM"), smk = document.getElementById("setMusKind"), sm = document.getElementById("setMus"), mv = document.getElementById("musVol"), mp = document.getElementById("musPct");
+  function drawSets() {
+    sv.innerHTML = VOICES.map(function (v) { return '<button data-v="' + v[0] + '" title="Read with ' + v[1] + ' (' + v[2] + ')"' + (v[0] === VOICE ? ' class="on"' : "") + ">" + v[1] + "<small>" + v[2] + "</small></button>"; }).join("");
+    sm.innerHTML = '<button data-m="on" title="Play soft background music"' + (music.isOn() ? ' class="on"' : "") + ">On</button>"
+      + '<button data-m="off" title="No background music"' + (music.isOn() ? "" : ' class="on"') + ">Off</button>";
+    smk.innerHTML = SOUNDS.map(function (m) {
+      return '<button data-mk="' + m[0] + '" title="Play ' + m[1].toLowerCase() + ' in the background"' + (music.kind() === m[0] ? ' class="on"' : "") + ">" + m[1] + "</button>"; }).join("");
+    mv.value = music.volume(); mp.textContent = music.volume() + "%";
+    sg.innerHTML = GAPS.map(function (g) { return '<button data-g="' + g + '" title="Wait ' + gapName(g) + ' between kernels"' + (g === GAP ? ' class="on"' : "") + ">" + gapName(g) + "</button>"; }).join("");
+    spn.innerHTML = PACE_N.map(function (n) { return '<button data-pn="' + n + '" title="Read ' + n + ' in each stretch of time"' + (n === paceN ? ' class="on"' : "") + ">" + n + "</button>"; }).join("");
+    spm.innerHTML = PACE_M.map(function (m) { var t = m ? "every " + gapName(m * 60) : "Off";
+      return '<button data-pm="' + m + '" title="' + (m ? "Read " + paceN + " " + t : "Use the time between kernels") + '"' + (m === paceM ? ' class="on"' : "") + ">" + t + "</button>"; }).join("");
+  }
+  document.getElementById("gear").addEventListener("click", function () { drawSets(); sets.classList.add("on"); });
+  document.getElementById("setsDone").addEventListener("click", function () { sets.classList.remove("on"); });
+  sets.addEventListener("click", function (e) { if (e.target === sets) sets.classList.remove("on"); });
+  sv.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    VOICE = b.getAttribute("data-v"); store.set("pp_voice", VOICE); drawSets();
+    // while it is reading, the new voice simply takes over from the next one (the reading is not stopped)
+    if (!reader.busy()) reader.run([{ label: "Voice: " + b.firstChild.textContent, text: "The Lord is my shepherd; I shall not want." }]); });
+  sg.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    GAP = +b.getAttribute("data-g"); store.set("pp_gap", String(GAP)); drawSets(); });
+  spn.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    paceN = +b.getAttribute("data-pn"); store.set("pp_pace_n", String(paceN)); drawSets(); });
+  spm.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    paceM = +b.getAttribute("data-pm"); store.set("pp_pace_m", String(paceM)); drawSets(); });
+  sm.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    music.set(b.getAttribute("data-m") === "on"); drawSets(); });
+  // choosing what plays also turns it on
+  smk.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
+    music.setKind(b.getAttribute("data-mk")); if (!music.isOn()) music.set(true); drawSets(); });
+  mv.addEventListener("input", function () { music.setVolume(mv.value); mp.textContent = music.volume() + "%"; if (!music.isOn()) { music.set(true); drawSets(); } });
+  /* the music is on at first: it starts with the first touch anywhere (phones need a touch before any sound) */
+  var firstTouch = function () { document.removeEventListener("pointerdown", firstTouch, true); if (music.isOn()) music.set(true); };
+  document.addEventListener("pointerdown", firstTouch, true);
+  document.getElementById("mus").addEventListener("click", function () { music.set(!music.isOn()); });
+  music.draw();
+  function toast(msg) { var el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 3500); }
+  document.getElementById("share").addEventListener("click", function () {
+    var url = location.origin + location.pathname, text = document.title + ": scripture and testimony. Tap to open it:";
+    // the phone's own share sheet (Messages, mail ...); where there is none, the link is copied to paste into a text
+    if (navigator.share) { navigator.share({ title: document.title, text: text, url: url }).catch(function () {}); return; }
+    var copied = function () { toast("Link copied. Paste it into a text."); };
+    try { navigator.clipboard.writeText(text + " " + url).then(copied, function () { window.prompt("Copy this link:", url); }); }
+    catch (e) { window.prompt("Copy this link:", url); }
+  });
+  // one kernel to say hello
+  setTimeout(function () { pop(1); }, 500);
+})();
+</script>
+<script>
+// the scene picker (Settings > Scene). The pictures are in scenes.js, made by tools/build_popcorn_app.js from tools/rain_scenes.js.
+(function () {
+  var SC = window.SCENES || {}, ALL = window.SCENE_LIST || [], box = document.getElementById("scene"), opts = document.getElementById("setScene");
+  if (!box || !opts) return;
+  var SCENE_FIRST = ["theater", "Popcorn red", "the first look"], SCENE_START = "theater";
+  // Ken, 9 Dec: "some different wallpaper for the background options ... for prophetic popcorn. Maybe some movie curtains"
+  var LIST = SCENE_FIRST ? [SCENE_FIRST, ["curtains", "Movie curtains", "red velvet and a lit stage"]].concat(ALL.filter(function (s) { return s[0] !== "night"; })) : ALL;
+  var DARK = { curtains: 1 };   // dark pictures: the title stays light
+  var cur; try { cur = localStorage.getItem("pp_scene") || SCENE_START; } catch (e) { cur = SCENE_START; }
+  if (!LIST.some(function (s) { return s[0] === cur; })) cur = SCENE_START;
+  function show(k) { cur = k; var pic = SC[k] || ""; box.innerHTML = pic;
+    if (pic && !DARK[k]) document.documentElement.setAttribute("data-day", ""); else document.documentElement.removeAttribute("data-day");
+    try { localStorage.setItem("pp_scene", k); } catch (e) {}
+    opts.innerHTML = LIST.map(function (s) { return '<button data-sc="' + s[0] + '" title="Show ' + s[1].toLowerCase() + ' in the background"' + (s[0] === cur ? ' class="on"' : "") + ">" + s[1] + "<small>" + s[2] + "</small></button>"; }).join(""); }
+  opts.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) show(b.getAttribute("data-sc")); });
+  // Ken, 9 Dec: "if there is a gentle stream, then I would like ... a picture of a tree ... he leads me along streams of water ...
+  // like a man planted like a tree ... Psalm 1". Picking the Babbling brook sound brings up the Tree by the stream.
+  var mk = document.getElementById("setMusKind");
+  if (mk) mk.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && b.getAttribute("data-mk") === "brook") show("stream");
+    // and the movie theater sound brings up the curtains (Popcorn only: InspireRain has no theater)
+    if (b && b.getAttribute("data-mk") === "theater" && LIST.some(function (s) { return s[0] === "curtains"; })) show("curtains"); });
+  show(cur);
+})();
+</script>
+</body>
+</html>

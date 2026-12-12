@@ -10,8 +10,10 @@
 //   POST /api/card-order {k, id, status}                -> {ok}      'new'|'talking'|'proof'|'printing'|'done'
 //   POST /api/card-order {k, id, nom:{i, action:'send'|'resend'|'decline'|'setEmail', email?}} -> {ok}   Ken's side of a nomination
 // The nominee's own page is /nominate/ (netlify/functions/nomination.mjs).
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, FROM } from './lib/mail.mjs';
+import { fromOrder } from './lib/library.mjs';
 
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const NS = { 'cache-control': 'no-store' };
@@ -26,7 +28,7 @@ const STATUS = ['new', 'talking', 'proof', 'printing', 'done'], LOCKED = ['print
 const ADDRESS = 'MannaFish · Entheos Concepts, 4563 Technology Dr, Unit 6, Wilmington NC 28405';
 const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 async function hash(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mf-edit|' + s)); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40); }
-async function limited(ip, what) {
+async function limited(ip, what) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `${what || 'cards'}/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0;
     if (n >= 10) return true; await s.set(k, String(n + 1)); } catch (e) { /* never blocks */ }
   return false;
@@ -141,6 +143,7 @@ export default async (req, context) => {
   const id = 'C' + Date.now().toString(36).toUpperCase(), token = rand();
   const order = { id, at: Date.now(), status: 'new', contact, items, total, edit: await hash(token), rev: [{ at: Date.now(), what: 'sent' }] };
   await nominate(store, order, origin); await store.setJSON('o/' + id, order);
+  try { await fromOrder(items, contact); } catch (e) { /* the library is a convenience: never blocks a request */ }
   const waiting = items.filter((x) => x.nom);
   await mail(TO(), `MannaFish card order ${id} · ${total} decals · ${name}${waiting.length ? ' · ' + waiting.length + ' nomination' + (waiting.length > 1 ? 's' : '') + ' to approve' : ''}`,
     `<p>A card request (${esc(id)}): ${total} decals.</p><p><b>${esc(name)}</b> · ${esc(email)}${contact.phone ? ' · ' + esc(contact.phone) : ''}${contact.city ? ' · ' + esc(contact.city) : ''}</p><ul>${items.map(sum).join('')}</ul>`

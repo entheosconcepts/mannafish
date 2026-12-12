@@ -108,7 +108,7 @@
     load:load,
     me:function(){ return me; },
     on:function(f){ subs.push(f); },
-    send:function(email,back){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:back||(location.origin+location.pathname)}}); }).then(function(r){ if(r.error) throw r.error; }); },
+    send:function(email,back){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:back||(location.origin+'/')}}); }).then(function(r){ if(r.error) throw r.error; }); },
     verify:function(email,code){ return load().then(function(){ return sb.auth.verifyOtp({email:email,token:code,type:'email'}); }).then(function(r){ if(r.error) throw r.error; }); },
     out:function(){ return sb?sb.auth.signOut():Promise.resolve(); },
     token:function(){ return sb&&me?sb.auth.getSession().then(function(r){ return r&&r.data&&r.data.session?r.data.session.access_token:''; }).catch(function(){ return ''; }):Promise.resolve(''); },
@@ -122,6 +122,18 @@
     noteGone:function(id){ if(isLocal(id)) return; var L=get('mf-notes-del',[]); L.push(id); put('mf-notes-del',L); if(me) soon(); },
     prayerGone:function(x){ if(!x||!x.c) return; var L=get('mf-prayers-del',[]); L.push(x.id); put('mf-prayers-del',L); if(me) soon(); }
   };
+  // one tap from the email (Ken, 6 Dec): the link carries a one-time key; use it here so the tap signs this phone in.
+  // The home page has its own copy of this (it has #acctBox), so it is skipped there.
+  var q0=new URLSearchParams(location.search), th0=q0.get('token_hash');
+  if(th0&&!document.getElementById('acctBox')){
+    var ty0=q0.get('type')||'email'; q0.delete('token_hash'); q0.delete('type');
+    try{ history.replaceState(null,'',location.pathname+(q0.toString()?'?'+q0:'')+location.hash); }catch(e){}
+    window.MFlinkState='working';
+    load().then(function(){ return sb.auth.verifyOtp({token_hash:th0,type:ty0}); }).then(function(r){
+      if(r&&r.error) throw r.error; window.MFlinkState='ok'; var u=r&&r.data&&r.data.user; window.MFlinkDetail={ok:true,email:u&&u.email}; subs.forEach(function(f){ try{ f(me||u,'link'); }catch(e){} });
+      try{ window.dispatchEvent(new CustomEvent('mf-link',{detail:{ok:true,email:u&&u.email}})); }catch(e){} })
+    .catch(function(){ window.MFlinkState='bad'; window.MFlinkDetail={ok:false}; try{ window.dispatchEvent(new CustomEvent('mf-link',{detail:{ok:false}})); }catch(e){} });
+  }
   // signed in on this device already: open the account and catch up, quietly
   if(hasSession()) load().catch(function(){});
 })();

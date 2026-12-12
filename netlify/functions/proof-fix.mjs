@@ -2,13 +2,14 @@
 // one numbered fish (e.g. 14C) without signing in. Each one is saved and emailed to MannaFish.
 //   POST /api/proof-fix {n, word, lang, fix, name}  -> {ok}
 //   GET  /api/proof-fix?k=<PROOF_KEY>               -> every suggestion so far (only when PROOF_KEY is set in Netlify)
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const bad = (msg, status) => Response.json({ error: msg }, { status });
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TO = () => process.env.MF_PROOF_TO || FROM.email;
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `proof/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0;

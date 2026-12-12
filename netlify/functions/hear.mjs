@@ -10,6 +10,7 @@
 //                             or tr:{first:true} when it was the Christian's own language (they haven't spoken yet)
 //   GET  /api/hear?warm=1      -> 204, so the first sentence does not wait for the function to wake up
 // Only the site's own pages may call it, recordings up to 4 MB (about a minute), with an hourly limit per visitor.
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { NAMES, translatePair, translateTo, translateDetect, polish, unfinished } from './lib/tr.mjs';
 const MODEL = process.env.MF_HEAR_MODEL || 'gpt-4o-mini-transcribe';
@@ -17,7 +18,7 @@ const LANGS = ['en', 'es', 'tl', 'zh', 'hi', 'el', 'de', 'ko', 'he', 'ar', 'tr',
 const PER_HOUR = 150, MAX = 4 * 1024 * 1024;
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const bad = (msg, status, error) => Response.json({ error: error || 'bad', msg }, { status });
-async function limited(ip) {
+async function limited(ip) { if (await isFrozen(ip)) return true;
   try {
     const s = getStore('mannafish-limits'), k = `hear/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`;
     const n = Number(await s.get(k)) || 0;

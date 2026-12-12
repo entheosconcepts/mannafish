@@ -7,6 +7,7 @@
 //   - OpenAI's free moderation check flags the text, or
 //   - the reference does not name a real verse.
 // The phone also refuses to keep or share a fish whose words are not from its verse (fish-lang/makefish.js), so this is the second lock.
+import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 import { verseText, norm } from './lib/kjvlib.mjs';
@@ -18,7 +19,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const TO = () => process.env.MF_FISH_TO || process.env.MF_STORIES_TO || process.env.MF_PROOF_TO || FROM.email;
 const SITE = (req) => { try { const u = new URL(req.url); return u.origin; } catch (e) { return 'https://manna-fish.com'; } };
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
-async function limited(ip, max) {
+async function limited(ip, max) { if (await isFrozen(ip)) return true;
   try { const s = getStore('mannafish-limits'), k = `fm/${new Date().toISOString().slice(0, 13)}/${ip || 'x'}`, n = Number(await s.get(k)) || 0; if (n >= max) return true; await s.set(k, String(n + 1)); } catch (e) { /* never block */ }
   return false;
 }

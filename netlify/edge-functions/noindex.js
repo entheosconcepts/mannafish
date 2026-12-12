@@ -3,7 +3,14 @@
 // when the address is a netlify.app one (the test site and deploy previews).
 export default async (request, context) => {
   const res = await context.next();
-  if (new URL(request.url).hostname.endsWith('.netlify.app')) res.headers.set('X-Robots-Tag', 'noindex');
+  const host = new URL(request.url).hostname;
+  // Ken, 7 Dec: manna-fish.com can be public for the plain devotional, but stays out of Google until the opening (same date the gate opens by itself).
+  let early = false;
+  try {
+    const env = (k) => (typeof Netlify !== 'undefined' && Netlify.env ? Netlify.env.get(k) : '') || '';
+    early = env('MF_LAUNCHED') !== '1';   /* Ken, 12 Dec: no automatic opening date; stays out of Google until MF_LAUNCHED=1 */
+  } catch (e) {}
+  if (host.endsWith('.netlify.app') || early) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 };
 export const config = { path: '/*', excludedPath: ['/api/*', '/.netlify/*'] };

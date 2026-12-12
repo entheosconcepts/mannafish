@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Usage today · MannaFish</title>
+<style>body{margin:0;background:#111;color:#eee;font:16px/1.5 system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:18px 16px 60px}h1{font-size:22px}h2{font-size:15px;color:#9ad;margin:22px 0 6px}.r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #2a2a2a;flex-wrap:wrap}.r b{flex:1;min-width:150px;word-break:break-all}.r small{color:#999;display:block;font-weight:400}.odd{color:#f9a}input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}button{cursor:pointer}button.f{background:#a33;border:0;color:#fff}button.u{background:#2b5;border:0;color:#fff}p.n{color:#aaa;font-size:14px}</style></head><body><main>
+<h1>Usage today</h1><p class="n">Who is using the costly features. A visitor here is a web address, not a named account: the features do not know who is signed in. Freezing stops that address on every feature until you unfreeze it. Shared wifi shares one address, so check before freezing.</p>
+<div id="gate" hidden><p>Enter your admin key (kept only in this browser).</p><input id="k" type="password" autocomplete="off"> <button id="go">Open</button></div>
+<div id="out"></div>
+<script>
+function key(){ try{ return localStorage.getItem('mf-admin-key')||''; }catch(e){ return ''; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function post(o){ return fetch('/api/usage',{method:'POST',headers:{'content-type':'application/json','x-mf-key':key()},body:JSON.stringify(o)}).then(load); }
+function load(){ fetch('/api/usage',{headers:{'x-mf-key':key()},cache:'no-store'}).then(function(r){ if(r.status===401){ document.getElementById('gate').hidden=false; throw 0; } return r.json(); }).then(function(j){ document.getElementById('gate').hidden=true;
+  var h='<p class="n">'+esc(j.day)+' (UTC). "Unusual" means '+j.threshold+' or more uses in a day.</p><h2>By feature</h2>'+(j.features.length?j.features.map(function(f){ return '<div class="r"><b>'+esc(f[0])+'</b><span>'+f[1]+'</span></div>'; }).join(''):'<p class="n">Nothing yet today.</p>')
+   +'<h2>By visitor</h2>'+j.visitors.map(function(v){ var fr=j.frozen.indexOf(v.ip)>=0; return '<div class="r"><b class="'+(v.unusual?'odd':'')+'">'+esc(v.ip)+(v.unusual?' · unusual':'')+'<small>'+esc(Object.keys(v.by).map(function(k){ return k+' '+v.by[k]; }).join(', '))+'</small></b><span>'+v.total+'</span>'+(fr?'<button class="u" data-u="'+esc(v.ip)+'">Unfreeze</button>':'<button class="f" data-f="'+esc(v.ip)+'">Freeze</button>')+'</div>'; }).join('')
+   +'<h2>Frozen</h2>'+(j.frozen.length?j.frozen.map(function(ip){ return '<div class="r"><b>'+esc(ip)+'</b><button class="u" data-u="'+esc(ip)+'">Unfreeze</button></div>'; }).join(''):'<p class="n">Nobody is frozen.</p>');
+  document.getElementById('out').innerHTML=h; }).catch(function(){}); }
+document.getElementById('out').addEventListener('click',function(e){ var f=e.target.getAttribute('data-f'), u=e.target.getAttribute('data-u'); if(f&&confirm('Freeze '+f+'? Everything they try on MannaFish will be refused until you unfreeze.')) post({freeze:f}); else if(u) post({unfreeze:u}); });
+document.getElementById('go').onclick=function(){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} load(); };
+load();
+</script></main></body></html>

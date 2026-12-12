@@ -3,6 +3,7 @@
 Everything here is on the test site (https://yadamannafishtest.netlify.app/) until Ken says "push it live".
 
 ## Before family and friends (soft launch)
+- [ ] **Ken, URGENT:** cancel ElevenLabs. A $6.00 charge arrived on 6 Dec (receipt from Eleven Labs Inc., #2099-0205-4158). Sign in at elevenlabs.io, open your profile and Subscription, and choose Cancel, then check your card or Stripe for further charges and ask them for a refund of this one. The site does NOT use ElevenLabs (code removed 12 Nov, no ElevenLabs key in the project), so nothing on MannaFish breaks. Also delete any ElevenLabs key or variable left in Netlify (on both sites) if you ever added one. Claude cannot cancel it for you.
 - [ ] **Ken:** try 💡 Explain & apply on a few chapters you know well (Bible → toolbox → Explain & apply, or select a verse → Explain). Tell Claude anything wrong, strange or off-tradition; Claude tightens the rules. Have a pastor spot-check a sample before launch.
 - [ ] **Ken:** decide which tradition the explanations should lean toward (the safest is broad, widely shared Christian teaching, which is what it is told to do now).
 - [ ] **Later:** Matthew Henry, Spurgeon, Barnes, Clarke, Gill and Jamieson-Fausset-Brown (public domain) need a source the build environment can reach; Chuck Smith and David Guzik need permission.
@@ -50,3 +51,12 @@ or nominate a Hub · every fish from the email opens on the Today page.
 - [ ] **A quiet "days in the Word" count** (a streak with no points or badges) and a **Community tab** with a red dot (fish stories, Hubs, nominations). Parked; the streak needs Ken's OK because of the no earn-style rewards rule.
 - [ ] **Reminders that work when the app is closed** (per-person times through the push system); the dashboard calendar only buzzes while MannaFish is open.
 - [ ] **Approve / ban page for made fish** and blocking a user (the made-fish emails exist; this is the next step if they start arriving flagged).
+
+## Manna Moments (the three phone apps: Prophetic Popcorn, Refreshing Rain, Jehovah Java) — upgrade list (Ken, 9 Dec; name "Manna Moments", probably)
+- [ ] **Your own testimonies and reminders:** a person builds their own list (what God has spoken to them, things to remember) inside the apps. First version saved on their device, no account. Not started; Ken said put it on the list, not now.
+- [ ] **Upload a list of testimonies** (Ken, 9 Dec: for the update, "including myself"): anyone can upload or paste a list, one per line (a plain text file). Plan: a person's own list is saved on their device and joins their own deck; Ken's upload replaces or adds to the shared 91 for everyone (that one must be saved on the server, and checked for length). Not built.
+- [ ] **Same list and same place on phone and desktop:** needs accounts. Later.
+- [ ] **Works with no internet:** saved copy on the phone, text and the phone's own voice. Ken said not now.
+- [ ] **A way for Ken to edit the testimonies without asking Claude** (today: tell the chat, it rebuilds and pushes).
+- [ ] **Pop-up reminders of why we're here** (Ken: "people forget their purpose sometimes"): idea only, wording needs Ken's yes first.
+- [ ] **Shared testimony lists with a screen name** (Ken, 9 Dec, voice): Ken's own list is his; nobody else can add to it or delete from it. Uploading ADDS to the 91, never replaces. A person who wants to share creates a screen name (e.g. "Quietech Testimonies") and publishes their list as **public, private, or friends only**. Needs accounts, a screen name, three visibility levels, and a way to report and remove bad entries (public text becomes spoken aloud and shown to others, so it must be checked). Not built; wording and rules need Ken's yes first.

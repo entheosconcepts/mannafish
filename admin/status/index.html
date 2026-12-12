@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Settings status · MannaFish</title>
+<style>body{margin:0;background:#111;color:#eee;font:16px/1.5 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:18px 16px 60px}h1{font-size:22px}h2{font-size:15px;color:#9ad;margin:22px 0 6px}.r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #2a2a2a}.r b{flex:1;font-weight:600;word-break:break-all}.r small{color:#999;display:block;font-weight:400}.on{color:#7d7}.off{color:#e88}input,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}button{background:#2b5;border:0;color:#fff}p.n{color:#aaa;font-size:14px}</style></head><body><main>
+<h1>Settings status</h1><p class="n">Shows which settings are set on this site. Never shows keys or passwords.</p>
+<div id="gate" hidden><p>Enter your admin key (kept only in this browser).</p><input id="k" type="password" autocomplete="off"> <button id="go">Open</button></div>
+<div id="out"></div><p class="n" id="note"></p>
+<script>
+function key(){ try{ return localStorage.getItem('mf-admin-key')||''; }catch(e){ return ''; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function load(){ fetch('/api/status',{headers:{'x-mf-key':key()},cache:'no-store'}).then(function(r){ if(r.status===401){ document.getElementById('gate').hidden=false; throw 0; } return r.json(); }).then(function(j){ document.getElementById('gate').hidden=true;
+  document.getElementById('out').innerHTML='<p class="n">Site: '+esc(j.site)+'</p>'+j.groups.map(function(g){ return '<h2>'+esc(g.title)+'</h2>'+g.rows.map(function(r){ return '<div class="r"><b>'+esc(r.name)+'<small>'+esc(r.what)+'</small></b><span class="'+(r.set?'on':'off')+'">'+(r.set?'set'+(r.value?': '+esc(r.value):''):'not set')+'</span></div>'; }).join(''); }).join('');
+  document.getElementById('note').textContent=j.note; }).catch(function(){}); }
+document.getElementById('go').onclick=function(){ try{ localStorage.setItem('mf-admin-key',document.getElementById('k').value.trim()); }catch(e){} load(); };
+load();
+</script></main></body></html>
