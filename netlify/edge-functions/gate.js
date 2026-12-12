@@ -1,7 +1,7 @@
 // The gate (Ken, 9 Nov: "keep it from being active and public until I am ready").
 // Ken, 6 Dec: the public sees the plain devotional (today's fish, flip, Listen, Read, tap a verse, sign-up; no Bible app or tools): the home page with the "lite" cookie set here,
-// plus the pictures, data files and the few /api routes it needs. People with the private link (?preview=KEY) see everything. Everything opens by itself at midnight
-// Eastern on 1 Jan 2027 (or MF_LAUNCH_AT, or MF_LAUNCHED=1). Pages, tools and other /api routes stay closed until then.
+// plus the pictures, data files and the few /api routes it needs. People with the private link (?preview=KEY) see everything. Nothing opens by date any more (Ken, 12 Dec: invite-only);
+// everything opens to everyone only when MF_LAUNCHED=1 is set by hand. Pages, tools and other /api routes stay closed until then.
 // On manna-fish.com only, until MF_LAUNCHED=1 is set in Netlify, the public sees one "Coming soon" page.
 // Ken (and anyone he shares the link with) opens https://manna-fish.com/?preview=<MF_PREVIEW_KEY> once; a cookie then lets that phone in.
 // The test site (yadamannafishtest.netlify.app) and deploy previews are never gated. No key set = nobody can preview (fails closed).
@@ -10,7 +10,6 @@ const HOSTS = /^(www\.)?manna-fish\.com$/i;
 // Ken, 17 Nov: the pre-launch page (what members will see), its sign-up, the privacy and terms page and the few files they use are public, so the carrier's reviewer can see a real business and a real opt-in; everything else stays behind the gate
 const OPEN = [/^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/];
 
-const LAUNCH_AT = Date.parse('2027-01-01T00:00:00-05:00');
 // what the plain devotional needs: its pictures, fonts, data and scripts (never the other pages), and only these /api routes (each keeps its own per-visitor limits)
 const STATIC = /\.(svg|png|jpe?g|webp|gif|ico|css|js|mjs|json|woff2?|ttf|otf|mp3|m4a|ogg|wav|txt)$/i, NOSTATIC = /^\/(admin|print|dash|tools|docs)\//;
 const LITE_API = [/^\/api\/today-fish$/, /^\/api\/say$/, /^\/api\/tts$/, /^\/api\/voice$/, /^\/api\/pond$/, /^\/today\/?$/, /^\/devotional\/?$/];
@@ -31,8 +30,8 @@ export default async (request, context) => {
   const env = (k) => (typeof Netlify !== 'undefined' && Netlify.env ? Netlify.env.get(k) : '') || '';
   const hadLite = /(?:^|;\s*)mf-lite=1/.test(request.headers.get('cookie') || '');
   const full = async () => { const res = await context.next(); if (hadLite) res.headers.append('set-cookie', 'mf-lite=; Path=/; Max-Age=0; Secure; SameSite=Lax'); return res; };   // the plain devotional ends when the full site opens
-  const at = Date.parse(env('MF_LAUNCH_AT')) || LAUNCH_AT;
-  if (env('MF_LAUNCHED') === '1' || Date.now() >= at) return full();         // launched
+  /* Ken, 12 Dec: invite-only, no public opening and no automatic opening date. The site opens to everyone only if MF_LAUNCHED=1 is set by hand in Netlify. */
+  if (env('MF_LAUNCHED') === '1') return full();         // launched
   if (OPEN.some((r) => r.test(url.pathname))) return context.next();
   const key = env('MF_PREVIEW_KEY');
   const given = url.searchParams.get('preview');

@@ -8,8 +8,7 @@ export default async (request, context) => {
   let early = false;
   try {
     const env = (k) => (typeof Netlify !== 'undefined' && Netlify.env ? Netlify.env.get(k) : '') || '';
-    const at = Date.parse(env('MF_LAUNCH_AT') || '2027-01-01T00:00:00-05:00');
-    early = env('MF_LAUNCHED') !== '1' && !(at <= Date.now());
+    early = env('MF_LAUNCHED') !== '1';   /* Ken, 12 Dec: no automatic opening date; stays out of Google until MF_LAUNCHED=1 */
   } catch (e) {}
   if (host.endsWith('.netlify.app') || early) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
