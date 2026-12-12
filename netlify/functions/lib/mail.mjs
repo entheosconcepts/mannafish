@@ -7,7 +7,7 @@ export async function sendMail({ to, name, subject, html, text, headers, tag, re
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({ sender: FROM, replyTo: replyTo || FROM, to: [{ email: to, ...(name ? { name } : {}) }], subject,
-      htmlContent: html, textContent: text, headers: headers || {}, tags: tag ? [tag] : undefined, ...(attachment && attachment.length ? { attachment } : {}) })
+      htmlContent: html, textContent: text, ...(headers && Object.keys(headers).length ? { headers } : {}), tags: tag ? [tag] : undefined, ...(attachment && attachment.length ? { attachment } : {}) })
   });
   if (!r.ok) throw new Error('Brevo ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return r.json();
