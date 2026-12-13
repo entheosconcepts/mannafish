@@ -49,7 +49,7 @@
     return out; }
   function shift(cmds,dx){ return cmds.map(function(c){ var o={type:c.type}; ['x','x1','x2'].forEach(function(k){ if(c[k]!=null) o[k]=c[k]+dx; }); ['y','y1','y2'].forEach(function(k){ if(c[k]!=null) o[k]=c[k]; }); return o; }); }
   // a whole run as one list of commands, and its ink box
-  function runCmds(E,text,size){ var r=E.run(text,size), out=[]; r.glyphs.forEach(function(g){ out=out.concat(shift(g.cmds,g.x)); }); return {cmds:out,adv:r.adv,glyphs:r.glyphs}; }
+  function runCmds(E,text,size,tight){ var r=E.run(text,size,tight), out=[]; r.glyphs.forEach(function(g){ out=out.concat(shift(g.cmds,g.x)); }); return {cmds:out,adv:r.adv,glyphs:r.glyphs}; }
   function box(cmds){ var b={x1:1e9,y1:1e9,x2:-1e9,y2:-1e9}; points(cmds).forEach(function(p){ if(p[0]<b.x1) b.x1=p[0]; if(p[0]>b.x2) b.x2=p[0]; if(p[1]<b.y1) b.y1=p[1]; if(p[1]>b.y2) b.y2=p[1]; });
     if(b.x1>b.x2) b={x1:0,y1:0,x2:0,y2:0}; return b; }
 
@@ -57,8 +57,9 @@
   function otEngine(font,opt){ opt=opt||{}; var upm=font.unitsPerEm;
     return {name:opt.name||'hobo', hobo:opt.hobo!==false,
       capH:opt.capH||font.charToGlyph('H').getBoundingBox().y2/upm,
-      run:function(text,size){ var gl=[]; font.forEachGlyph(text,0,0,size,{kerning:true},function(g,x){ gl.push({x:x,adv:g.advanceWidth*size/upm,cmds:g.getPath(0,0,size).commands}); });
-        return {glyphs:gl,adv:font.getAdvanceWidth(text,size,{kerning:true})}; },
+      run:function(text,size,tight){ var gl=[], cut=0, SP=tight?(opt.space==null?0.5:opt.space):1;   /* Ken, 13 Dec: in a two-word fish (Be Still) the gap between the words was too wide, so a space is half as wide */
+        font.forEachGlyph(text,0,0,size,{kerning:true},function(g,x){ var sp=g.unicode===32, a=g.advanceWidth*size/upm; gl.push({x:x-cut,adv:sp?a*SP:a,cmds:sp?[]:g.getPath(0,0,size).commands}); if(sp) cut+=a*(1-SP); });
+        return {glyphs:gl,adv:font.getAdvanceWidth(text,size,{kerning:true})-cut}; },
       tall:function(ch){ return font.charToGlyph(ch).getBoundingBox().y2>750*upm/1000; }}; }
   function eng(x){ return x&&typeof x.run==='function'?x:otEngine(x); }   // a plain opentype font still works
 
@@ -97,7 +98,7 @@
     return out?-1:best; }
   // letters in a word, not counting spaces, marks above or below (Arabic vowels, Hindi signs) or punctuation
   function letterCount(word){ return Array.from(String(word).replace(/[\u202a-\u202e]/g,'')).filter(function(ch){ return /\S/.test(ch)&&!/[\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963.,;:!?'"’‘“”…-]/.test(ch); }).length; }
-  function wordLayout(E,word,R){ E=eng(E); R=R||RULE; var W=R.word, run=runCmds(E,word,100), b=box(run.cmds), iw=(b.x2-b.x1)/100;
+  function wordLayout(E,word,R){ E=eng(E); R=R||RULE; var W=R.word, run=runCmds(E,word,100,true), b=box(run.cmds), iw=(b.x2-b.x1)/100;
     var k=HOBOCAP/E.capH;   // another script's letters are matched to Hobo's letter height
     var share=tallShare(E,word), tf=share>0.5?1-(W.tall||0)*(share-0.5)/0.5:1, min=W.min*k;
     var n=letterCount(word), step=W.steps?W.steps[Math.min(7,Math.max(3,n))]:null, top=W.size;
@@ -147,7 +148,7 @@
     return {word:wordLayout(E,f.word,R),top:lineLayout(E,f.top,'top',R),bot:lineLayout(E,f.bot,'bot',R),ref:refLayout(E,f,R)}; }
   // the word and the lines carry data-part (and each verse word its place in the line, data-s/data-e), so a page can light
   // them up while the verse is read aloud (index.html fishHi)
-  function wordPath(E,word,L,stroke){ var run=runCmds(E,word,L.size);
+  function wordPath(E,word,L,stroke){ var run=runCmds(E,word,L.size,true);
     var d=pathD(run.cmds,function(x,y){ return [L.ox+x*L.sx, L.oy+y*(L.hh||1)]; });
     return '<path data-part="word" fill-rule="nonzero" fill="#fff" stroke="#fff" stroke-width="'+stroke+'" stroke-linejoin="round" d="'+d+'"/>'; }
   // the line's words, in reading order, with where each starts and ends in the text (Chinese: each character is a word)
@@ -177,14 +178,14 @@
   //  Bible-in-a-year and year fish: word {size, dx, dy, ww, hh} from the eye's centre (1705, 993.6), the text centred on its
   //  advance and its ink centred up and down; a line {size, slide (% of the curve), lw (width, 1 = natural)}
   var SHEET={cx:1705,cy:993.6};
-  function inkUD(E,text,size){ var b=box(runCmds(E,text,size).cmds); return {asc:-b.y1,desc:b.y2}; }
-  function toSheet(E,f,P,R){ E=eng(E); R=R||RULE; var V=R.verse, w=P.word, adv=E.run(f.word,w.size).adv, m=inkUD(E,f.word,w.size), out={};
+  function inkUD(E,text,size){ var b=box(runCmds(E,text,size,true).cmds); return {asc:-b.y1,desc:b.y2}; }
+  function toSheet(E,f,P,R){ E=eng(E); R=R||RULE; var V=R.verse, w=P.word, adv=E.run(f.word,w.size,true).adv, m=inkUD(E,f.word,w.size), out={};
     out.wl={size:w.size,dx:w.ox+adv*w.sx/2-SHEET.cx,dy:w.oy-SHEET.cy-(m.asc-m.desc)/2,ww:w.sx,hh:w.hh||1};
     ['top','bot'].forEach(function(t){ var l=P[t], c=GEO[t], span=(V.end-V.start)*c.L, filled=l.used>=span-0.5;
       out[t==='top'?'tl':'bl']={size:l.size,lw:filled?1:l.k,slide:((l.start+l.used/2)/c.L-(V.start+V.end)/2)*100}; });
     return out; }
   function fromSheet(E,f,o,R,auto){ E=eng(E); R=R||RULE; var V=R.verse, P=auto||layout(E,f,R), Q={word:P.word,top:P.top,bot:P.bot,ref:P.ref};
-    if(o.wl){ var v=o.wl, adv=E.run(f.word,v.size).adv, m=inkUD(E,f.word,v.size), my=SHEET.cy+v.dy, yb=SHEET.cy+(m.asc-m.desc)/2+v.dy, hh=v.hh||1;
+    if(o.wl){ var v=o.wl, adv=E.run(f.word,v.size,true).adv, m=inkUD(E,f.word,v.size), my=SHEET.cy+v.dy, yb=SHEET.cy+(m.asc-m.desc)/2+v.dy, hh=v.hh||1;
       Q.word={size:v.size,sx:v.ww,hh:hh,ox:SHEET.cx+v.dx-adv*v.ww/2,oy:my+(yb-my)*hh}; }
     ['top','bot'].forEach(function(t){ var v=o[t==='top'?'tl':'bl']; if(!v) return; var c=GEO[t], L=c.L, span=L*(V.end-V.start), len=E.run(f[t],v.size).adv;
       var want=Math.min(span,Math.min(len,span)*(v.lw||1)), mid=L*((V.start+V.end)/2+(v.slide||0)/100), lo=L*V.start+want/2, hi=L*V.end-want/2; mid=Math.max(lo,Math.min(hi,mid));
@@ -193,7 +194,7 @@
   //  the main 24 in the other languages: word {s, w, h, x, y} (size, width, height, moved), a line {size, slide, w}, all
   //  relative to the fish as built (the sheet's text copies, edit/lang/<code>.json)
   function applyRel(E,f,P,o){ E=eng(E); var Q={word:P.word,top:P.top,bot:P.bot,ref:P.ref};
-    if(o.wl){ var a=o.wl, w=P.word, adv=E.run(f.word,w.size).adv, X0=w.ox+adv*w.sx/2, size=w.size*(a.s||1), sx=w.sx*(a.w||1);
+    if(o.wl){ var a=o.wl, w=P.word, adv=E.run(f.word,w.size,true).adv, X0=w.ox+adv*w.sx/2, size=w.size*(a.s||1), sx=w.sx*(a.w||1);
       Q.word={size:size,sx:sx,hh:(w.hh||1)*(a.h||1),ox:X0+(a.x||0)-adv*(a.s||1)*sx/2,oy:w.oy+(a.y||0)}; }
     ['top','bot'].forEach(function(t){ var a=o[t==='top'?'tl':'bl']; if(!a) return; var l=P[t];
       Q[t]={size:a.size,k:l.k*(a.w||1),start:l.start+(a.slide||0),used:l.used*(a.size/l.size)*(a.w||1),lift:l.lift*(a.size/l.size)}; });
@@ -201,7 +202,7 @@
   // the same layout as live text in the sheet: base is edit/new/base.svg (with its g_top / g_bot curves); fam/weight the face
   function textSvg(E,f,P,R,base,fam,weight,rtl){ E=eng(E); R=R||RULE; function x(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function t(s){ return x(rtl?'\u202b'+s+'\u202c':s); }
-    var ff=' font-family="'+fam+'"'+(weight?' font-weight="'+weight+'"':''), w=P.word, adv=E.run(f.word,w.size).adv, g=GEO.ref, rr=P.ref, radv=E.run(rr.text,rr.size).adv;
+    var ff=' font-family="'+fam+'"'+(weight?' font-weight="'+weight+'"':''), w=P.word, adv=E.run(f.word,w.size,true).adv, g=GEO.ref, rr=P.ref, radv=E.run(rr.text,rr.size).adv;
     var inner=base.replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'').replace(/<\/g>\s*$/,'');
     var out='<svg viewBox="0 0 4000 2000" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" style="width:100%;height:100%;display:block;shape-rendering:geometricPrecision;fill-rule:evenodd;clip-rule:evenodd">'+inner;
     out+='<text'+ff+' fill="#fff" stroke="#fff" stroke-width="'+R.word.stroke+'" stroke-linejoin="round" text-anchor="middle" font-size="'+f1(w.size)+'" x="'+f1(w.ox+adv*w.sx/2)+'" y="'+f1(w.oy)+'" textLength="'+f1(adv*w.sx)+'" lengthAdjust="spacingAndGlyphs">'+t(f.word)+'</text>';
@@ -212,6 +213,6 @@
   function f1(n){ return Math.round(n*10)/10; }
 
   var API={setGeo:setGeo,toSheet:toSheet,fromSheet:fromSheet,applyRel:applyRel,textSvg:textSvg,RULE:RULE,HOBOCAP:HOBOCAP,otEngine:otEngine,svg:svg,draw:draw,layout:layout,wordLayout:wordLayout,lineLayout:lineLayout,refLayout:refLayout,refText:refText,
-    runBox:function(E,text,size){ return box(runCmds(eng(E),text,size).cmds); }};
+    runBox:function(E,text,size){ return box(runCmds(eng(E),text,size,true).cmds); }};
   if(typeof module!=='undefined'&&module.exports) module.exports=API; else root.MFfmt=API;
 })(this);
