@@ -898,7 +898,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     var pw = document.getElementById("ppPower"), sub = document.getElementById("ppSub"), go = document.getElementById("ppGo"), how = document.getElementById("ppHow");
     var toured = store.get("jj_toured", "") === "yes", power = store.get("jj_power", "") === "on", tseq = 0, au = null, cur = null, curSel = null, blocked = false;
     startCard.querySelector(".mug").textContent = BRAND.icon; startCard.querySelector("h2").textContent = BRAND.ready;
-    sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";
+    sub.textContent = "Tap Start.";
     var STEPS = [
       [null, BRAND.hello],
       ["#popT", "For " + BRAND.t[2] + ", tap " + BRAND.t[0] + ". Anonymous quotes, words inspired by the Holy Spirit.", "t"],
@@ -953,7 +953,19 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function finish() { tseq++; try { if (au) au.pause(); } catch (e) {} music.duck(false); if (cur) cur(); tour.classList.remove("on"); store.set("jj_toured", "yes"); toured = true;
       setPower(true); }   // the tour always ends with the power on, reading
     document.getElementById("ppSkip").addEventListener("click", finish);
-    go.addEventListener("click", function (e) { e.stopPropagation(); startCard.classList.remove("on"); if (toured) setPower(true); else run(); });
+    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium is Scripture. Dark is the Prophets. To pause, tap the coffee cup.";
+    function intro() {
+      var my = ++tseq; reader.stop(); startCard.classList.remove("on");
+      readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first
+      try { if (music.isOn()) music.set(true); } catch (e) {}   // the coffee shop music starts with this tap (a phone allows sound only after a touch)
+      tour.classList.add("on"); cap.textContent = INTRO; place(null);
+      speak(INTRO).then(function () { if (my === tseq) finish(); });
+    }
+    document.getElementById("field").addEventListener("click", function (e) {   // tap a cup: pause, tap again: carry on
+      var k = e.target.closest && e.target.closest(".k"); if (!k || e.target.classList.contains("x") || e.target.classList.contains("say")) return;
+      if (document.getElementById("rdbar").classList.contains("on")) document.getElementById("rdpause").click();
+    }, true);
+    go.addEventListener("click", function (e) { e.stopPropagation(); startCard.classList.remove("on"); if (toured) setPower(true); else intro(); });
     how.addEventListener("click", function (e) { e.stopPropagation(); run(); });
     startCard.addEventListener("click", function () { if (toured) { startCard.classList.remove("on"); setPower(true); } });   // "Tap anywhere to start"
     document.getElementById("ppHelp").addEventListener("click", run);

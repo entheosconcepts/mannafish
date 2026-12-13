@@ -133,6 +133,25 @@ one('b.getAttribute("data-mk") === "theater" && LIST.some(function (s) { return 
 one('store.get("pp_music", "off") === "on"', 'store.get("pp_music", "off") === "on"'.replace('"off"', '"on"'));
 // kept on the phone apart from Popcorn's
 all('"pp_', '"jj_');
+// Ken, 13 Dec: "If I share Java with somebody ... two buttons and it starts ... a quick introduction, maybe 7 seconds ... automatically
+// let it start playing ... if they want to pause it, tell them just to tap the coffee cup." (Wording approved by Ken.) The first Start tap
+// now gives a short spoken hello instead of the long tour (the ? button still gives the long tour), starts on the Light roast (the
+// testimonies) with the coffee shop music on, and tapping a cup on the screen pauses or resumes the reading.
+one('sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";', 'sub.textContent = "Tap Start.";');
+one('document.getElementById("ppSkip").addEventListener("click", finish);', `document.getElementById("ppSkip").addEventListener("click", finish);
+    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium is Scripture. Dark is the Prophets. To pause, tap the coffee cup.";
+    function intro() {
+      var my = ++tseq; reader.stop(); startCard.classList.remove("on");
+      readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first
+      try { if (music.isOn()) music.set(true); } catch (e) {}   // the coffee shop music starts with this tap (a phone allows sound only after a touch)
+      tour.classList.add("on"); cap.textContent = INTRO; place(null);
+      speak(INTRO).then(function () { if (my === tseq) finish(); });
+    }
+    document.getElementById("field").addEventListener("click", function (e) {   // tap a cup: pause, tap again: carry on
+      var k = e.target.closest && e.target.closest(".k"); if (!k || e.target.classList.contains("x") || e.target.classList.contains("say")) return;
+      if (document.getElementById("rdbar").classList.contains("on")) document.getElementById("rdpause").click();
+    }, true);`);
+one('if (toured) setPower(true); else run(); });\n    how.addEventListener', 'if (toured) setPower(true); else intro(); });\n    how.addEventListener');
 // the steam: soft white wisps rising and fading; still for people who turn motion off
 const STEAM = `<script>
 (function () {
