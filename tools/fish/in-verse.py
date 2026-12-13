@@ -18,7 +18,7 @@ def forms(w):
     if w.endswith('y'):
         for suf in ['ied', 'ieth', 'ies', 'iest']: s.add(w[:-1] + suf)
     return s
-def inverse(word, text): return bool(forms(word) & set(re.findall(r"[a-z]+", text.lower())))
+def inverse(word, text): return all(forms(w) & set(re.findall(r"[a-z]+", text.lower())) for w in word.lower().split())   # a two-word fish word (Be Still): every word must be in the verse
 J = lambda p: json.load(open(os.path.join(ROOT, p)))
 def save(p, d): json.dump(d, open(os.path.join(ROOT, p), 'w'), ensure_ascii=False, separators=(',', ':'))
 if '--check' in sys.argv:

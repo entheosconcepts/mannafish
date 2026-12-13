@@ -1040,3 +1040,5 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 - 12 Dec: Ken: "Add the Share the gift buttons to the fish page." Done: #giftShareBtn in index.html opens /share/?w=word or /share/?fish=KEY for the fish on screen; visible in plain (lite) mode.
 
 - 13 Dec: Ken: "It should have shared Calm and Follow, and it shared the link which was Follow only." Done: devo.mjs adds &f2=<second fish> to the Share link on Fridays; share/index.html shows both and puts both links in the text; fish-share.mjs takes w2; share-mail.mjs shows both fish. Not tested on a real phone or real mail.
+
+- 13 Dec: Ken: "Calm is not an action word"; chose "Be Still" (Psalm 46:10) and said to keep it (the "Wake Up" idea dropped). Done: D160 word Still to "Be Still" in the plan files; fish/D160.svg redrawn (bigger, words closer); the drawing code gives a two-word fish word a narrower space; fishdraw.mjs honours a `wl` kept on the fish's own record; in-verse.py checks each word of a two-word fish word. Calm (D295) left as it is, Ken has not chosen a new word for it. Not tested on a phone.

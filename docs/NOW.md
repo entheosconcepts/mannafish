@@ -268,3 +268,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **12 Dec (Share the gift):** a "Share the gift" button on the fish page, under the fish; opens the Share page for the fish on screen (shows to public visitors too). Test-site only.
 
 **13 Dec (double portion share):** on a Friday the email's Share button now shares both fish: the Share page shows both pictures, the text has both links, and the friend's invitation email shows both fish. Test-site only.
+
+**13 Dec (Be Still):** the Psalm 46:10 fish (D160) now reads "Be Still" (was "Still"), bigger and with the two words close together (tight space, size kept with the fish in edit/daily/data.json). Calm (Mark 4:39) was NOT changed. Test-site only; needs "push it live".
