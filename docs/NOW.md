@@ -266,3 +266,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **12 Dec (test email picker):** the "Which day" list on /admin/test-email/ now covers the last 4 weeks and shows each day's word, and both words on double-portion Fridays. Test-site only.
 
 **12 Dec (Share the gift):** a "Share the gift" button on the fish page, under the fish; opens the Share page for the fish on screen (shows to public visitors too). Test-site only.
+
+**13 Dec (double portion share):** on a Friday the email's Share button now shares both fish: the Share page shows both pictures, the text has both links, and the friend's invitation email shows both fish. Test-site only.
