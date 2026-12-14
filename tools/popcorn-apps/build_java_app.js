@@ -143,7 +143,7 @@ one('document.getElementById("ppSkip").addEventListener("click", finish);', `doc
     function intro() {
       var my = ++tseq; reader.stop(); startCard.classList.remove("on");
       readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first
-      try { if (music.isOn()) music.set(true); } catch (e) {}   // the coffee shop music starts with this tap (a phone allows sound only after a touch)
+      try { if (music.isOn()) music.arm(); } catch (e) {}   // the phone is unlocked by this tap; the coffee shop music comes in with the first words
       tour.classList.add("on"); cap.textContent = INTRO; place(null);
       speak(INTRO).then(function () { if (my === tseq) finish(); });
     }
