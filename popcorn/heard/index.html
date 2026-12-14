@@ -818,7 +818,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       setVolume: function (v) { vol = Math.max(5, Math.min(100, +v || 35)); store.set("pp_music_vol", String(vol));
         if (ctx && on) { vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.1); } },
       duck: function (d) { if (ctx && dg) dg.gain.setTargetAtTime(d ? 0.4 : 1, ctx.currentTime, 0.3); },
-      arm: arm, begin: begin, hold: hold,
+      arm: arm, begin: begin, hold: hold, startNow: function () { if (on) start(); },
       draw: draw
     };
   })();
@@ -1009,7 +1009,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     // it up, and one of each of the three is shown as it is explained; then the power comes on. The ? button brings the tour back.
     var startCard = document.getElementById("ppStart"), tour = document.getElementById("ppTour"), ring = tour.querySelector(".ring"), cap = tour.querySelector("p");
     var pw = document.getElementById("ppPower"), sub = document.getElementById("ppSub"), go = document.getElementById("ppGo"), how = document.getElementById("ppHow");
-    var toured = store.get("pp_toured", "") === "yes", power = store.get("pp_auto", "") === "on" && store.get("pp_power", "") === "on", musicWas = false, tseq = 0, au = null, cur = null, curSel = null, blocked = false;
+    var toured = store.get("pp_toured", "") === "yes", power = store.get("pp_auto", "") === "on" && store.get("pp_power", "") === "on", musicWas = false, leading = false, tseq = 0, au = null, cur = null, curSel = null, blocked = false;
     startCard.querySelector(".mug").textContent = BRAND.icon; startCard.querySelector("h2").textContent = BRAND.ready;
     sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";
     var STEPS = [
@@ -1073,7 +1073,10 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       d(); })();
     function wake() { if (musicWas) { musicWas = false; music.set(true, true); } }
     function setPower(v) { power = !!v; store.set("pp_power", power ? "on" : "off"); drawPower();
-      if (power) { if (ma) { var q0 = ma.play(); if (q0 && q0.catch) q0.catch(function () {}); } blocked = false; wake(); if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
+      if (power) { if (ma) { var q0 = ma.play(); if (q0 && q0.catch) q0.catch(function () {}); } blocked = false; wake();
+        /* Ken, 14 Dec: "start with the music first, like maybe two seconds, and then begin the scripture verse." The music comes in at the tap; the reading follows 2 seconds later. */
+        if (music.isOn()) { if (leading) return; music.startNow(); leading = true; setTimeout(function () { leading = false; if (power && !reader.busy()) readRound(); }, 2000); }
+        else readRound(); } else { leading = false; reader.stop(); } }
     pw.addEventListener("click", function () { window.__playTap(); });
     document.getElementById("rdstop").addEventListener("click", function () {
       /* Ken, 14 Dec: Stop did not stop the music. Now Stop ends the voice and the music; Play brings the music back */
