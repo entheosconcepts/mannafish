@@ -695,7 +695,8 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   MAKERS.birds = function (c, d) { return natureWalk(c, d, { breeze: 0.05, leaves: 0.005, brook: 0, birds: 0.32 }); };
   MAKERS.brook = function (c, d) { return natureWalk(c, d, { breeze: 0.06, leaves: 0.005, brook: 0.04, birds: 0.06 }); };
   var music = (function () {
-    var on = store.get("pp_music", "off") === "on", vol = +store.get("pp_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null, audible = false, armT = null;   /* Ken, 14 Dec: the music and the first words start together (arm, then begin when the voice plays), and Pause holds the music too (hold) */
+    /* Ken, 14 Dec: music starts with the app. One-time reset of the old "off" default */ if (store.get("pp_music_v", "") !== "2") { store.set("pp_music_v", "2"); store.set("pp_music", "on"); }
+    var on = store.get("pp_music", "on") === "on", vol = +store.get("pp_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null, audible = false, armT = null;   /* Ken, 14 Dec: the music and the first words start together (arm, then begin when the voice plays), and Pause holds the music too (hold) */
     if (!(vol >= 5 && vol <= 100)) vol = 35;
     // what plays: "music", "rain" or "both" (kept on the phone)
     var kind = store.get("pp_music_kind", "theater"); if (!LAYERS[kind]) kind = "theater";
@@ -738,7 +739,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     return {
       isOn: function () { return on; }, volume: function () { return vol; }, kind: function () { return kind; },
       setKind: function (k) { if (!LAYERS[k]) return; kind = k; store.set("pp_music_kind", k); mix(); },
-      set: function (v) { on = !!v; store.set("pp_music", on ? "on" : "off"); if (on) start(); else stop(); draw(); },
+      set: function (v, temp) { on = !!v; if (!temp) store.set("pp_music", on ? "on" : "off"); if (on) start(); else stop(); draw(); },
       setVolume: function (v) { vol = Math.max(5, Math.min(100, +v || 35)); store.set("pp_music_vol", String(vol));
         if (ctx && on) { vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.1); } },
       duck: function (d) { if (ctx && dg) dg.gain.setTargetAtTime(d ? 0.4 : 1, ctx.currentTime, 0.3); },
@@ -852,7 +853,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     var me = location.pathname, ch = null;
     try { ch = new BroadcastChannel("popcorn-rain-quiet"); } catch (e) {}
     if (!ch) return;
-    ch.onmessage = function (e) { if (!e.data || e.data.from === me) return; reader.stop(); if (music.isOn()) music.set(false);
+    ch.onmessage = function (e) { if (!e.data || e.data.from === me) return; reader.stop(); if (music.isOn()) music.set(false, true);
       /* Ken, 9 Dec: with two of the apps open and Power on, each one restarted every 4 seconds and hushed the other, so they overlapped and looped. The one that is hushed now turns its own Power off. */
       if (window.__powerOff) window.__powerOff(); };
     function hushOthers() { try { ch.postMessage({ from: me }); } catch (e) {} }
@@ -955,13 +956,13 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       function d() { var a = store.get("pp_auto", "") === "on"; box.innerHTML = '<button data-a="on"' + (a ? ' class="on"' : "") + ">On</button>" + '<button data-a="off"' + (a ? "" : ' class="on"') + ">Off</button>"; }
       box.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return; store.set("pp_auto", b.getAttribute("data-a")); d(); });
       d(); })();
-    function wake() { if (musicWas) { musicWas = false; music.set(true); } }
+    function wake() { if (musicWas) { musicWas = false; music.set(true, true); } }
     function setPower(v) { power = !!v; store.set("pp_power", power ? "on" : "off"); drawPower();
       if (power) { blocked = false; wake(); if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
     pw.addEventListener("click", function () { if (reader.busy()) { reader.pause(); drawPower(); } else setPower(true); });
     document.getElementById("rdstop").addEventListener("click", function () {
       /* Ken, 14 Dec: Stop did not stop the music. Now Stop ends the voice and the music; Play brings the music back */
-      if (music.isOn()) { musicWas = true; music.set(false); }
+      if (music.isOn()) { musicWas = true; music.set(false, true); }
       power = false; store.set("pp_power", "off"); drawPower(); });
     window.__powerOff = function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } };
     // while the power is on, a round that has finished (or a single one read in between) is followed by Read all again
