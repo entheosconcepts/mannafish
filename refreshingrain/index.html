@@ -24,6 +24,12 @@ header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top)
 header h1{margin:0;font-size:22px;letter-spacing:.02em;font-weight:800}
 header p{margin:4px 0 0;font-size:13px;opacity:.8}
 #field{position:fixed;inset:0;z-index:2}
+#ppIdle{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;display:none;flex-direction:column;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none;user-select:none}
+#ppIdle.on{display:flex}
+#ppIdle img{width:min(62vw,260px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+#ppIdle .tp{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:20px;border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 22px}
+#ppPaused{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);z-index:4;display:none;background:rgba(0,0,0,.72);color:#fff;font:800 16px -apple-system,Arial,sans-serif;padding:8px 16px;border-radius:999px;white-space:nowrap;pointer-events:none}
+#ppPaused.on{display:block}
 .k{position:absolute;transform:translate(-50%,-50%) scale(.2);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .3s,left .35s,top .35s;cursor:pointer}
 .k.in{transform:translate(-50%,-50%) scale(var(--sc,1));opacity:1}
 .k.out{transform:translate(-50%,-50%) scale(calc(var(--sc,1) * .3));opacity:0;transition:transform .25s,opacity .25s}
@@ -153,6 +159,8 @@ html[data-heard] #popC{display:none}
 @media (max-width:380px){.side.brew{font-size:14px}}
 /* the power switch: under the three, a big on/off */
 .pw{display:flex;justify-content:center;margin:2px 0 4px}
+.pw:has(#ppPower){display:none}   /* Ken, 14 Dec: Play is now the cup/kernel/drop itself, less clutter below */
+#ppPower{display:none!important}
 #ppPower{display:flex;align-items:center;gap:10px;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 8px 6px 14px;background:rgba(0,0,0,.35);color:#fff;font-size:17px;font-weight:800;min-height:46px}
 #ppPower .ic{font-size:22px;line-height:1}
 #ppPower .lbl{min-width:30px;text-align:left}
@@ -458,6 +466,7 @@ html[data-day] header p{color:#0b2a55}
     el.addEventListener("click", function (e) {
       if (e.target.classList.contains("x")) { remove(el); return; }
       if (e.target.classList.contains("say")) { reader.run([{ label: label(it), text: speech(it) }]); return; }
+      if (window.__playTap) window.__playTap();   // Ken, 14 Dec: tapping the cup / kernel / drop plays, pauses or resumes
       // the kernel tapped before this one goes away (7 Dec)
       if (lastTapped && lastTapped !== el && lastTapped.parentNode) remove(lastTapped);
       lastTapped = el;
@@ -963,7 +972,7 @@ html[data-day] header p{color:#0b2a55}
       ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture.", "s"],
       ["#popP", "For " + BRAND.p[2] + ", tap " + BRAND.p[0] + ". The Word of the Prophets. The prophetic voice of God, through the Scriptures.", "p"],
       ["#popC", "For " + BRAND.c[2] + ", tap " + BRAND.c[0] + ". Write down, or say, what God has shown you, and hear it read back."],
-      ["#ppPower", "This is the big Play button. Tap it, and " + BRAND.app + " reads to you, one after another, with the music. Tap it again to pause."],
+      [null, "Tap the " + BRAND.one + " on the screen to play, pause or resume. It reads to you, one after another, with the music."],
       ["#popT", "The lit tab is what gets read. Tap another tab to hear something else."],
       ["#voice", "Read one reads just one, and Shuffled mixes them up."],
       ["#gear", "The gear changes the voice, the time between " + BRAND.many + ", the sounds, and the picture."],
@@ -973,8 +982,21 @@ html[data-day] header p{color:#0b2a55}
       /* Ken, 14 Dec: "the on and off button really has no purpose ... needs to be a lot easier to use": one big button: Play, then Pause, then Resume */
       var busy = reader.busy(), pz = busy && reader.paused(), lab = pz ? "Resume" : busy ? "Pause" : "Play", ic = pz ? "▶" : busy ? "⏸" : "▶";
       pw.classList.toggle("on", busy && !pz); pw.querySelector(".lbl").textContent = lab; pw.querySelector(".ic").textContent = ic;
+      var idle = document.getElementById("ppIdle");
+      if (idle) { var on0 = !busy && !field.querySelector(".k:not(.out)") && !startCard.classList.contains("on"); idle.classList.toggle("on", on0);
+        if (on0) { var im = idle.querySelector("img"), src = (window.JCUP ? JCUP.pick(0) : D.kernels[0]).src; if (im.getAttribute("src") !== src) im.src = src; } }
+      var pb = document.getElementById("ppPaused"); if (pb) pb.classList.toggle("on", pz);
       pw.title = pz ? "Carry on reading" : busy ? "Pause the voice and the music" : "Play: start the voice and the music together"; }
     setInterval(drawPower, 300);
+    window.__playTap = function () { if (reader.busy()) { reader.pause(); drawPower(); } else setPower(true); };
+    (function () {   /* Ken, 14 Dec: "the coffee cup or the kernel or the rain should be where you tap to play, pause or resume" */
+      var idle = document.createElement("div"); idle.id = "ppIdle"; idle.setAttribute("role", "button"); idle.setAttribute("aria-label", "Play");
+      var k0 = (window.JCUP ? JCUP.pick(0) : D.kernels[0]);
+      idle.innerHTML = '<img alt="" src="' + k0.src + '"><div class="tp">\u25B6  Tap to play</div>';
+      field.parentNode.insertBefore(idle, field.nextSibling);
+      var pbn = document.createElement("div"); pbn.id = "ppPaused"; pbn.textContent = "\u23F8  Paused. Tap the " + BRAND.one + " to resume"; field.parentNode.insertBefore(pbn, field.nextSibling);
+      idle.addEventListener("click", function () { setPower(true); });
+    })();
     (function () { var box = document.getElementById("setAuto");
       function d() { var a = store.get("ir_auto", "") === "on"; box.innerHTML = '<button data-a="on"' + (a ? ' class="on"' : "") + ">On</button>" + '<button data-a="off"' + (a ? "" : ' class="on"') + ">Off</button>"; }
       box.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return; store.set("ir_auto", b.getAttribute("data-a")); d(); });
@@ -982,7 +1004,7 @@ html[data-day] header p{color:#0b2a55}
     function wake() { if (musicWas) { musicWas = false; music.set(true, true); } }
     function setPower(v) { power = !!v; store.set("ir_power", power ? "on" : "off"); drawPower();
       if (power) { blocked = false; wake(); if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
-    pw.addEventListener("click", function () { if (reader.busy()) { reader.pause(); drawPower(); } else setPower(true); });
+    pw.addEventListener("click", function () { window.__playTap(); });
     document.getElementById("rdstop").addEventListener("click", function () {
       /* Ken, 14 Dec: Stop did not stop the music. Now Stop ends the voice and the music; Play brings the music back */
       if (music.isOn()) { musicWas = true; music.set(false, true); }
