@@ -60,8 +60,8 @@ one("\n</style>", CSS);
 // (medium: Scripture) and Morning Star Brew (bold: the Word of the Prophets; 2 Peter 1:19).
 one('var BRAND = { app: "Prophetic Popcorn", one: "kernel", many: "kernels", sound: "movie theater sounds", icon: "🍿",',
     'var BRAND = { app: "Jehovah Java", one: "cup", many: "cups", sound: "coffee shop sounds", icon: "☕",');
-one('t: ["Kettle Corn", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],',
-    't: ["Overcomer’s Blend", "Light · Spirit-inspired quotes", "a light cup"], s: ["Living Word Roast", "Medium · Scripture", "a medium cup"],');
+one('t: ["Signature Series Blend", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],',
+    't: ["Signature Series Blend", "Light · Spirit-inspired quotes", "a light cup"], s: ["Living Word Roast", "Medium · Scripture", "a medium cup"],');
 one('p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"],', 'p: ["Morning Star Brew", "Bold · Word of the Prophets", "a bold cup"],');
 one('hello: "Welcome to Prophetic Popcorn. Grab a seat. The show is about to begin.", ready: "Your popcorn is ready", bye: "Now sit back, and enjoy the show." };',
     'hello: "Welcome to Jehovah Java. Pull up a chair, and have a cup of coffee with the Lord.", ready: "Your coffee is ready", bye: "Now sit back, and enjoy your coffee." };');
@@ -143,7 +143,7 @@ all('"pp_', '"jj_');
 // testimonies) with the coffee shop music on, and tapping a cup on the screen pauses or resumes the reading.
 one('sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";', 'sub.textContent = "Tap Start.";');
 one('document.getElementById("ppSkip").addEventListener("click", finish);', `document.getElementById("ppSkip").addEventListener("click", finish);
-    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. Creators Blend is your own. To pause, tap the coffee cup.";
+    var INTRO = "Welcome to Jehovah Java. Signature Series Blend is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. Creators Blend is your own. To pause, tap the coffee cup.";
     function intro() {
       var my = ++tseq; reader.stop(); startCard.classList.remove("on");
       readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first

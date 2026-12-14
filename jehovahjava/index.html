@@ -938,7 +938,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   // the InspireRain and Jehovah Java builds): Spirit-inspired quotes (the testimonies), Scripture, and the Word of the Prophets (167
   // places where God speaks in the first person, King James, prophecy.js). They sit lightest to boldest across the bottom.
   var BRAND = { app: "Jehovah Java", one: "cup", many: "cups", sound: "coffee shop sounds", icon: "☕",
-    t: ["Overcomer’s Blend", "Light · Spirit-inspired quotes", "a light cup"], s: ["Living Word Roast", "Medium · Scripture", "a medium cup"],
+    t: ["Signature Series Blend", "Light · Spirit-inspired quotes", "a light cup"], s: ["Living Word Roast", "Medium · Scripture", "a medium cup"],
     p: ["Morning Star Brew", "Bold · Word of the Prophets", "a bold cup"], c: ["Creators Blend", "Your own", "something of your own"],
     hello: "Welcome to Jehovah Java. Pull up a chair, and have a cup of coffee with the Lord.", ready: "Your coffee is ready", bye: "Now sit back, and enjoy your coffee." };
   [["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popS", "s", "one scripture"], ["popP", "p", "the Word of the Prophets: God speaking in the Scriptures"], ["popC", "c", "the things you wrote or said yourself"]].forEach(function (x) {
@@ -1026,7 +1026,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function finish() { tseq++; try { if (au) au.pause(); } catch (e) {} music.duck(false); if (cur) cur(); tour.classList.remove("on"); store.set("jj_toured", "yes"); toured = true;
       setPower(true); }   // the tour always ends with the power on, reading
     document.getElementById("ppSkip").addEventListener("click", finish);
-    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. Creators Blend is your own. To pause, tap the coffee cup.";
+    var INTRO = "Welcome to Jehovah Java. Signature Series Blend is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. Creators Blend is your own. To pause, tap the coffee cup.";
     function intro() {
       var my = ++tseq; reader.stop(); startCard.classList.remove("on");
       readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first

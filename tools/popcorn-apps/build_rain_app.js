@@ -99,8 +99,8 @@ one("' in the background\"' + (s[0] === cur", "' behind the rain\"' + (s[0] === 
 // Showers of Blessing (Scripture; Ezekiel 34:26) and Latter Rain (the Word of the Prophets; Joel 2:23), gentlest to heaviest.
 one('var BRAND = { app: "Prophetic Popcorn", one: "kernel", many: "kernels", sound: "movie theater sounds", icon: "🍿",',
     'var BRAND = { app: "Refreshing Rain", one: "drop", many: "drops", sound: "rain sounds", icon: "🌦️",');
-one('t: ["Kettle Corn", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],',
-    't: ["Morning Dew", "Gentle · Spirit-inspired quotes", "a gentle dew"], s: ["Showers of Blessing", "Steady · Scripture", "a steady shower"],');
+one('t: ["Signature Series Blend", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],',
+    't: ["Signature Series Blend", "Gentle · Spirit-inspired quotes", "a gentle dew"], s: ["Showers of Blessing", "Steady · Scripture", "a steady shower"],');
 one('p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"],', 'p: ["Latter Rain", "Heavy · Word of the Prophets", "the heavy rain"],');
 one('hello: "Welcome to Prophetic Popcorn. Grab a seat. The show is about to begin.", ready: "Your popcorn is ready", bye: "Now sit back, and enjoy the show." };',
     'hello: "Welcome to Refreshing Rain. Times of refreshing, from the presence of the Lord.", ready: "Times of refreshing", bye: "Now rest, and let it rain." };');
