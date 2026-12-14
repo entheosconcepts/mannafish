@@ -73,6 +73,10 @@ html[data-heard] .dots{display:flex}
 .voice button:active{transform:scale(.95)}
 #rdbar{display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;background:#1e3a8a;color:#fff;border-radius:16px;padding:7px 10px;font-size:14px;font-weight:700;max-width:100%}
 #rdbar.on{display:flex}
+#rdpause{display:none!important}
+#ppPower{min-width:210px;justify-content:center;min-height:56px;font-size:20px;padding:8px 22px}
+#ppPower.on{border-color:#7ee081}
+#ppPower .lbl{min-width:0;text-align:center}
 #rdbar span{flex:0 0 100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #rdbar button{border:0;border-radius:999px;padding:6px 9px;font-size:13px;font-weight:800;background:rgba(255,255,255,.2);color:#fff;flex:none}
 #rdbar button.st{background:#991b1b}
@@ -152,7 +156,7 @@ html[data-heard] #popC{display:none}
 #ppPower{display:flex;align-items:center;gap:10px;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 8px 6px 14px;background:rgba(0,0,0,.35);color:#fff;font-size:17px;font-weight:800;min-height:46px}
 #ppPower .ic{font-size:22px;line-height:1}
 #ppPower .lbl{min-width:30px;text-align:left}
-#ppPower .sw{position:relative;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.25);transition:background .25s}
+#ppPower .sw{display:none;position:relative;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.25);transition:background .25s}
 #ppPower .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .25s;box-shadow:0 2px 5px rgba(0,0,0,.4)}
 #ppPower.on{border-color:var(--chipOn);background:rgba(0,0,0,.6)}
 #ppPower.on .ic{color:#7ee081;text-shadow:0 0 10px rgba(126,224,129,.8)}
@@ -221,6 +225,9 @@ html[data-day] header p{color:#0b2a55}
   <h3>Voice</h3>
   <div class="opts" id="setVoice"></div>
   <div class="note">Tap a voice to hear it. If it is reading, that same one starts again right away in the new voice.</div>
+  <h3>Start when I open it</h3>
+  <div class="opts" id="setAuto"></div>
+  <div class="note">Off: it waits for you to tap Play. On: it starts reading by itself when you open the app.</div>
   <h3>Time between drops</h3>
   <div class="opts" id="setGap"></div>
   <div class="note">How long it waits after one drop before reading the next, in Read all and Shuffled.</div>
@@ -273,7 +280,7 @@ html[data-day] header p{color:#0b2a55}
   <div class="hint" id="hint">Tap once for 1. Tap twice for a handful of 5.</div>
   <button class="side brew" id="popC" data-s="4" title="Your own: what you wrote or said"><small></small><span></span></button>
   <button id="mineOpen" title="Write down what God has shown you, and hear it read back">&#9997;&#65039; Create your own</button>
-  <div class="pw"><button id="ppPower" role="switch" aria-checked="false" title="Power: turn the reading on or off. Left on, it starts reading by itself when you open the app."><span class="ic">⏻</span><span class="lbl">Off</span><span class="sw"><i></i></span></button></div>
+  <div class="pw"><button id="ppPower" title="Play: start the voice and the music together. Tap again to pause."><span class="ic">▶</span><span class="lbl">Play</span></button></div>
   <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
   <div id="rderr"></div>
   <div class="voice" id="voice">
@@ -827,7 +834,7 @@ html[data-day] header p{color:#0b2a55}
     function back() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("back"); } }
     function redo() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("redo"); } }
     function skip() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("skip"); } }
-    return { run: run, stop: stop, skip: skip, redo: redo, pause: pause, back: back, busy: function () { return bar.classList.contains("on"); } };
+    return { paused: function () { return paused; }, run: run, stop: stop, skip: skip, redo: redo, pause: pause, back: back, busy: function () { return bar.classList.contains("on"); } };
   })();
   // Ken, 9 Dec 2026, on InspireRain: "when I push when I want to hear testimonies ... it's playing popcorn stuff too." Popcorn and
   // InspireRain are two pages on the same site, so a reading or a background sound left going in one kept playing while he used
@@ -914,7 +921,7 @@ html[data-day] header p{color:#0b2a55}
     // it up, and one of each of the three is shown as it is explained; then the power comes on. The ? button brings the tour back.
     var startCard = document.getElementById("ppStart"), tour = document.getElementById("ppTour"), ring = tour.querySelector(".ring"), cap = tour.querySelector("p");
     var pw = document.getElementById("ppPower"), sub = document.getElementById("ppSub"), go = document.getElementById("ppGo"), how = document.getElementById("ppHow");
-    var toured = store.get("ir_toured", "") === "yes", power = store.get("ir_power", "") === "on", tseq = 0, au = null, cur = null, curSel = null, blocked = false;
+    var toured = store.get("ir_toured", "") === "yes", power = store.get("ir_auto", "") === "on" && store.get("ir_power", "") === "on", musicWas = false, tseq = 0, au = null, cur = null, curSel = null, blocked = false;
     startCard.querySelector(".mug").textContent = BRAND.icon; startCard.querySelector("h2").textContent = BRAND.ready;
     sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";
     var STEPS = [
@@ -923,17 +930,30 @@ html[data-day] header p{color:#0b2a55}
       ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture.", "s"],
       ["#popP", "For " + BRAND.p[2] + ", tap " + BRAND.p[0] + ". The Word of the Prophets. The prophetic voice of God, through the Scriptures.", "p"],
       ["#popC", "For " + BRAND.c[2] + ", tap " + BRAND.c[0] + ". Write down, or say, what God has shown you, and hear it read back."],
-      ["#ppPower", "This is the power switch. Turn it on, and " + BRAND.app + " reads to you, one after another. Leave it on, and it starts by itself whenever you open it."],
+      ["#ppPower", "This is the big Play button. Tap it, and " + BRAND.app + " reads to you, one after another, with the music. Tap it again to pause."],
       ["#popT", "The lit tab is what gets read. Tap another tab to hear something else."],
       ["#voice", "Read one reads just one, and Shuffled mixes them up."],
       ["#gear", "The gear changes the voice, the time between " + BRAND.many + ", the sounds, and the picture."],
       ["#mus", "And the music note turns the " + BRAND.sound + " on and off."],
       [null, BRAND.bye]];
-    function drawPower() { pw.classList.toggle("on", power); pw.setAttribute("aria-checked", power ? "true" : "false"); pw.querySelector(".lbl").textContent = power ? "On" : "Off"; }
+    function drawPower() {
+      /* Ken, 14 Dec: "the on and off button really has no purpose ... needs to be a lot easier to use": one big button: Play, then Pause, then Resume */
+      var busy = reader.busy(), pz = busy && reader.paused(), lab = pz ? "Resume" : busy ? "Pause" : "Play", ic = pz ? "▶" : busy ? "⏸" : "▶";
+      pw.classList.toggle("on", busy && !pz); pw.querySelector(".lbl").textContent = lab; pw.querySelector(".ic").textContent = ic;
+      pw.title = pz ? "Carry on reading" : busy ? "Pause the voice and the music" : "Play: start the voice and the music together"; }
+    setInterval(drawPower, 300);
+    (function () { var box = document.getElementById("setAuto");
+      function d() { var a = store.get("ir_auto", "") === "on"; box.innerHTML = '<button data-a="on"' + (a ? ' class="on"' : "") + ">On</button>" + '<button data-a="off"' + (a ? "" : ' class="on"') + ">Off</button>"; }
+      box.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return; store.set("ir_auto", b.getAttribute("data-a")); d(); });
+      d(); })();
+    function wake() { if (musicWas) { musicWas = false; music.set(true); } }
     function setPower(v) { power = !!v; store.set("ir_power", power ? "on" : "off"); drawPower();
-      if (power) { blocked = false; if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
-    pw.addEventListener("click", function () { setPower(!power); });
-    document.getElementById("rdstop").addEventListener("click", function () { if (power) { power = false; store.set("ir_power", "off"); drawPower(); } });
+      if (power) { blocked = false; wake(); if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
+    pw.addEventListener("click", function () { if (reader.busy()) { reader.pause(); drawPower(); } else setPower(true); });
+    document.getElementById("rdstop").addEventListener("click", function () {
+      /* Ken, 14 Dec: Stop did not stop the music. Now Stop ends the voice and the music; Play brings the music back */
+      if (music.isOn()) { musicWas = true; music.set(false); }
+      power = false; store.set("ir_power", "off"); drawPower(); });
     window.__powerOff = function () { if (power) { power = false; store.set("ir_power", "off"); drawPower(); } };
     // while the power is on, a round that has finished (or a single one read in between) is followed by Read all again
     setInterval(function () { if (power && !blocked && !reader.busy() && !tour.classList.contains("on") && !startCard.classList.contains("on")) readRound(); }, 4000);
@@ -980,7 +1000,7 @@ html[data-day] header p{color:#0b2a55}
     drawPower();
     if (!toured) startCard.classList.add("on");      // the first time: the Start card and the tour
     else if (power) {
-      // left on: try to start by itself; if the phone will not play sound before a touch, ask for one touch
+      // chosen in Settings ("Start when I open it"): try to start by itself; if the phone will not play sound before a touch, ask for one touch
       var probe = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="), ok = function () { readRound(); },
         no = function () { sub.textContent = "Tap anywhere to start."; go.style.display = "none"; how.style.display = "none"; startCard.classList.add("on"); };
       try { var pr = probe.play(); if (pr && pr.then) pr.then(ok, no); else ok(); } catch (e) { no(); }

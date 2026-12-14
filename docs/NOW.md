@@ -15,6 +15,8 @@ Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live sit
 
 - Fourth tab "Creators Blend" built (3 apps, test site); tab switch while reading restarts at once. Waiting on Ken: accounts sharing plan (private/friends/public), Play/Pause/Stop proposal, prophets, 30 testimonies, scenes + music.
 
+- One big Play/Pause/Resume button replaces the power switch; Stop also stops the music; app waits on open unless Settings "Start when I open it" is On (all 3 apps, test site). Next: Private + Friends (Creators Blend sharing). Waiting on Ken: prophets (12), 30 testimonies, scenes+music.
+
 ## Remind Ken to test (Ken has long COVID and forgets; Claude keeps this list and asks him, one item at a time, whenever he asks for something new)
 Claude tests in a browser here and says what it did not or could not test. Only Ken's phone, the live site and Netlify can say it really works. Ken has NOT confirmed these on his phone yet (1 Dec): Bible search Find by meaning (4 Dec); Go Fish redo; word hold menu; premium Card tile; texting pilot settings (Netlify + Twilio webhook); Today's catch fix; corner arrow and zoom; fish-link minimized card; chapter arrows (30 Nov); Switch Narrator pill; STEP Bible in-app window; Bible 3-dot menu (Recent, Highlights, Notes). Scripture Art Studio is an uncommitted artifact prototype. When Ken says "it works", remove the item here.
 
