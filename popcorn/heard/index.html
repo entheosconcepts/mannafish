@@ -731,7 +731,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       draw: draw
     };
   })();
-  function refSpoken(ref) { return String(ref || "").replace(/(\d+):(\d+)(?:\s*[-–]\s*(\d+))?/, function (m, c, a, b) { return c + ", verse" + (b ? "s " + a + " to " + b : " " + a); }); }
+  function refSpoken(ref) { return String(ref || "").replace(/\bNKJV\b/, "New King James Version").replace(/\bKJV\b/, "King James Version").replace(/(\d+):(\d+)(?:\s*[-–]\s*(\d+))?/, function (m, c, a, b) { return c + ", verse" + (b ? "s " + a + " to " + b : " " + a); }); }
   function plain(t) { return String(t || "").replace(/["“”]/g, "").replace(/\s+/g, " ").trim(); }
   function speech(it) { return it.kind === "s" || it.kind === "p" ? plain(it.text) + " " + refSpoken(it.ref) + "." : it.kind === "j" ? plain(it.text) + " ... " + plain(it.punch) : plain(it.text); }
   function label(it) { var t = it.kind === "s" || it.kind === "p" ? it.ref : plain(it.text); return t.length > 34 ? t.slice(0, 32) + "…" : t; }
