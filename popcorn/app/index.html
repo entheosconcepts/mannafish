@@ -172,6 +172,10 @@ html[data-day] #gear,html[data-day] #mus:not(.on),html[data-day] #clear,html[dat
 .side.brew[data-s="1"]{background:var(--b1);color:var(--b1i)}
 .side.brew[data-s="2"]{background:var(--b2);color:var(--b2i)}
 .side.brew[data-s="3"]{background:var(--b3);color:var(--b3i);border-color:var(--b3e)}
+.side.brew[data-s="4"]{background:#fff6e0;color:#3a1d00;border-color:#e0a800}
+#popC.side.brew{display:block;width:auto;max-width:none;min-width:210px;min-height:0;margin:8px auto 0;padding:9px 20px;font-size:16px}
+#popC.side.brew small{display:inline;margin:0 8px 0 0}
+html[data-heard] #popC{display:none}
 .side.brew:active{transform:scale(.95)}
 #hint{display:none}
 .side.brew.on{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 14px rgba(255,255,255,.55)}
@@ -276,6 +280,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     <div class="sidecol"><button class="side brew" id="popP" data-s="3" title="Word of the Prophets: God speaking in the Scriptures"><small></small><span></span></button></div>
   </div>
   <div class="hint" id="hint">Tap once for 1. Tap twice for a handful of 5.</div>
+  <button class="side brew" id="popC" data-s="4" title="Your own: what you wrote or said"><small></small><span></span></button>
   <button id="mineOpen" title="Write down what God has shown you, and hear it read back">&#9997;&#65039; Create your own</button>
   <div class="pw"><button id="ppPower" role="switch" aria-checked="false" title="Power: turn the reading on or off. Left on, it starts reading by itself when you open the app."><span class="ic">⏻</span><span class="lbl">Off</span><span class="sw"><i></i></span></button></div>
   <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
@@ -324,8 +329,11 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     last = bag.pop(); saveJ(key, { bag: bag, last: last });
     return list[idx[last]];
   }
+  /* Ken, 14 Dec: a fourth tab (Creators Blend): the things the person wrote or said themselves */
+  function myList() { var a = loadJ("pp_mine"); return Array.isArray(a) ? a : []; }
   function nextItem(only) {
     var k = only ? only : kind === "mix" ? ["s", "t", "p"][Math.floor(Math.random() * 3)] : kind;
+    if (k === "c" && myList().length) { var cc = draw("c", myList().map(function (m) { return { text: m.t }; })); return { kind: "t", text: cc.text }; }
     if (k === "p" && D.prophecies && D.prophecies.length) { var pr = draw("p", D.prophecies); return { kind: "p", text: pr.text, ref: pr.ref }; }
     if (k === "t" && D.testimonies.length) { var t = draw("t", D.testimonies); return { kind: "t", text: t.text }; }
     if (k === "j") { var j = draw("j", D.jokes); return { kind: "j", text: j.text, punch: j.punch }; }
@@ -855,17 +863,21 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   // Ken, 9 Dec: "To hear testimonies only, or scripture only, or mix." The Read: choice (kept on the phone, Mix at first)
   // decides what Read one, Read all and Shuffled read.
   var readKind = store.get("pp_read", "t");
-  if (["s", "t", "p"].indexOf(readKind) < 0) readKind = "t";
+  if (["s", "t", "p", "c"].indexOf(readKind) < 0) readKind = "t";
   // Ken, 9 Dec: the lit brew tab is the kind. No mixing: Read one, Read all and Shuffled use only that tab.
-  var TABS = { t: "popT", s: "popS", p: "popP" };
-  function showRead() { Object.keys(TABS).forEach(function (k) { var b = document.getElementById(TABS[k]); b.classList.toggle("on", k === readKind); b.setAttribute("aria-pressed", k === readKind ? "true" : "false"); }); }
-  Object.keys(TABS).forEach(function (k) { document.getElementById(TABS[k]).addEventListener("click", function () { readKind = k; store.set("pp_read", k); showRead(); }, true); });
+  var TABS = { t: "popT", s: "popS", p: "popP", c: "popC" };
+  function showRead() { Object.keys(TABS).forEach(function (k) { var b = document.getElementById(TABS[k]); b.classList.toggle("on", k === readKind); b.setAttribute("aria-pressed", k === readKind ? "true" : "false"); }); document.getElementById("mineOpen").style.display = readKind === "c" ? "block" : "none"; }
+  Object.keys(TABS).forEach(function (k) { document.getElementById(TABS[k]).addEventListener("click", function () { readKind = k; store.set("pp_read", k); showRead();
+    // Ken, 14 Dec: "if you switch brews, it needs to automatically skip to that brew. Stop the scripture and start the other one": while it is reading, switching tabs starts reading that tab at once
+    if (k === "c" && !myList().length) { if (window.__mineOpen) window.__mineOpen(); return; }
+    if (reader.busy()) readRound(); }, true); });
   showRead();
   function wholeList() {
     var k = readKind, out = [];
     if (k === "s") D.verses.forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
     if (k === "t") D.testimonies.forEach(function (t) { out.push({ kind: "t", text: t.text }); });
     if (k === "p") (D.prophecies || []).forEach(function (p) { out.push({ kind: "p", text: p.text, ref: p.ref }); });
+    if (k === "c") myList().forEach(function (m) { out.push({ kind: "t", text: m.t }); });
     return out;
   }
   function readList(list) { reader.run(list.map(function (it) { return { label: label(it), text: speech(it), show: show(it) }; })); }
@@ -894,9 +906,9 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   // places where God speaks in the first person, King James, prophecy.js). They sit lightest to boldest across the bottom.
   var BRAND = { app: "Prophetic Popcorn", one: "kernel", many: "kernels", sound: "movie theater sounds", icon: "🍿",
     t: ["Kettle Corn", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],
-    p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"],
+    p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"], c: ["Creators Blend", "Your own", "something of your own"],
     hello: "Welcome to Prophetic Popcorn. Grab a seat. The show is about to begin.", ready: "Your popcorn is ready", bye: "Now sit back, and enjoy the show." };
-  [["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popS", "s", "one scripture"], ["popP", "p", "the Word of the Prophets: God speaking in the Scriptures"]].forEach(function (x) {
+  [["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popS", "s", "one scripture"], ["popP", "p", "the Word of the Prophets: God speaking in the Scriptures"], ["popC", "c", "the things you wrote or said yourself"]].forEach(function (x) {
     var b = document.getElementById(x[0]), n = BRAND[x[1]]; b.querySelector("small").textContent = n[1]; b.querySelector("span").textContent = n[0];
     b.title = n[0] + ": " + x[2]; });
   (function () {
@@ -918,6 +930,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       ["#popT", "For " + BRAND.t[2] + ", tap " + BRAND.t[0] + ". Anonymous quotes, words inspired by the Holy Spirit.", "t"],
       ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture.", "s"],
       ["#popP", "For " + BRAND.p[2] + ", tap " + BRAND.p[0] + ". The Word of the Prophets. The prophetic voice of God, through the Scriptures.", "p"],
+      ["#popC", "For " + BRAND.c[2] + ", tap " + BRAND.c[0] + ". Write down, or say, what God has shown you, and hear it read back."],
       ["#ppPower", "This is the power switch. Turn it on, and " + BRAND.app + " reads to you, one after another. Leave it on, and it starts by itself whenever you open it."],
       ["#popT", "The lit tab is what gets read. Tap another tab to hear something else."],
       ["#voice", "Read one reads just one, and Shuffled mixes them up."],
@@ -996,6 +1009,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     }
     function msg(t) { note.textContent = t || ""; note.style.display = t ? "block" : "none"; }
     function open() { draw(); msg(""); sheet.classList.add("on"); }
+    window.__mineOpen = open;
     function close() { stopMic(); sheet.classList.remove("on"); }
     document.getElementById("mineOpen").addEventListener("click", open);
     document.getElementById("mineCancel").addEventListener("click", close);
