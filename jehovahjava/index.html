@@ -347,7 +347,39 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     var v = draw("s", D.verses); return { kind: "s", text: v.text, ref: v.ref };
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* Ken, 14 Dec: "the cup is tapered ... make sure the text that goes inside is tapered with the feet." On a tapered cup the lines get
+     narrower toward the bottom: each line is measured against the cup's width at its own height (data-taper = top,bottom inset on each side). */
+  var tctx = null;
+  function taperFit(w, a, b) {
+    var t = w.querySelector(".t"), r = w.querySelector(".r"); if (!t) return false;
+    if (t.dataset.raw === undefined) t.dataset.raw = t.textContent;
+    var text = t.dataset.raw, W = w.clientWidth, H = w.clientHeight; if (!W || !H) return false;
+    tctx = tctx || document.createElement("canvas").getContext("2d");
+    var cs = getComputedStyle(t), words = text.split(/\s+/).filter(Boolean);
+    for (var size = 26; size >= 8; size--) {
+      var lh = size * 1.18, refH = r ? size * 0.82 * 1.18 + size * 0.82 * 0.35 : 0, n = 1, lines = [], ok = true;
+      tctx.font = cs.fontWeight + " " + size + "px " + cs.fontFamily;
+      for (var pass = 0; pass < 4; pass++) {
+        var off = (H - (n * lh + refH)) / 2; lines = []; ok = true; var cur = "";
+        for (var i = 0; i < words.length; i++) {
+          var y = off + (lines.length + 0.5) * lh, f = Math.max(0, Math.min(1, y / H)), maxW = W * (1 - 2 * (a + (b - a) * f)) * 0.97;
+          var tryS = cur ? cur + " " + words[i] : words[i];
+          if (tctx.measureText(tryS).width <= maxW || !cur) { cur = tryS; if (tctx.measureText(cur).width > maxW) ok = false; }
+          else { lines.push(cur); cur = words[i]; }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length === n) break; n = lines.length;
+      }
+      if (ok && lines.length * lh + refH <= H) { w.style.fontSize = size + "px";
+        t.innerHTML = lines.map(function (l) { return '<div style="white-space:nowrap">' + esc(l) + " </div>"; }).join(""); return true; }
+    }
+    return false;
+  }
+  window.__fit = function (w) { fit(w); };
   function fit(w) {
+    var tp = w.dataset.taper, tt = w.querySelector(".t");
+    if (tp) { var q = tp.split(",").map(Number); if (taperFit(w, q[0], q[1])) return; }
+    else if (tt && tt.dataset.raw !== undefined) { tt.textContent = tt.dataset.raw; }
     // shrink the words until they sit inside the popcorn's flat middle
     var size = 26;
     w.style.fontSize = size + "px";
@@ -411,7 +443,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     // Ken, 7 Dec (later): "Take anonymous off of the popcorn. Just leave it in quotes. If it's a testimony, people will
     // know it's not a scripture. Because if it's a scripture, I'll have the scripture reference there." No label at all.
     if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
-    el.innerHTML = '<img alt="" src="' + esc(ker.src) + '"><div class="w" style="left:' + b[0] * 100 + "%;top:" + b[1] * 100 +
+    el.innerHTML = '<img alt="" src="' + esc(ker.src) + '"><div class="w"' + (ker.taper ? ' data-taper="' + ker.taper.join(",") + '"' : "") + ' style="left:' + b[0] * 100 + "%;top:" + b[1] * 100 +
       "%;width:" + (b[2] - b[0]) * 100 + "%;height:" + (b[3] - b[1]) * 100 + '%">' + words + '</div><button class="x" title="Put this kernel away" aria-label="Close">✕</button><button class="say" title="Read this one aloud" aria-label="Read aloud">🔊</button>';
     var spot, sc = 1, centred = false;
     if (cell) { spot = cell; sc = Math.min(1, cell.w * 0.98 / wPx, cell.h * 0.98 / hPx); }
