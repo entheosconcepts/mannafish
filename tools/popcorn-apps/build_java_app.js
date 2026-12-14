@@ -139,7 +139,7 @@ all('"pp_', '"jj_');
 // testimonies) with the coffee shop music on, and tapping a cup on the screen pauses or resumes the reading.
 one('sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";', 'sub.textContent = "Tap Start.";');
 one('document.getElementById("ppSkip").addEventListener("click", finish);', `document.getElementById("ppSkip").addEventListener("click", finish);
-    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium is Scripture. Dark is the Prophets. To pause, tap the coffee cup.";
+    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. To pause, tap the coffee cup.";
     function intro() {
       var my = ++tseq; reader.stop(); startCard.classList.remove("on");
       readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first

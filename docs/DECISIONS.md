@@ -1054,3 +1054,5 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 - 14 Dec: Ken: "Yes" to opening the three apps on manna-fish.com, and asked for three individual links. gate.js OPEN list: /popcorn/app/, /jehovahjava/, /refreshingrain/ and their .webmanifest. Checked with a stand-in gate (apps open, /you/, /bible/, /admin/, /popcorn/ and /api/people still gated). Not live until Ken says "push it live".
 
 - 14 Dec: Ken (after opening the live Java app): "the music and words do not start at the same time, and if I start the music manually and pause, only the words pause, not the background music." Fix: music.arm()/begin()/hold() in popcorn/app/index.html; voice start triggers music.begin(); setPaused calls music.hold(); first-touch handlers use arm(). All three apps rebuilt.
+
+- 14 Dec: Ken: "Instead of dark, I'd rather call it bold roast for the prophets." Java's spoken hello now says "Light roast ... Medium roast is Scripture. Bold roast is the Prophets." (screen already said Bold). Scene/mug drafts for Java shown to Ken (pictures), waiting for his yes.

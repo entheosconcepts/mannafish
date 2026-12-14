@@ -986,7 +986,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function finish() { tseq++; try { if (au) au.pause(); } catch (e) {} music.duck(false); if (cur) cur(); tour.classList.remove("on"); store.set("jj_toured", "yes"); toured = true;
       setPower(true); }   // the tour always ends with the power on, reading
     document.getElementById("ppSkip").addEventListener("click", finish);
-    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium is Scripture. Dark is the Prophets. To pause, tap the coffee cup.";
+    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. To pause, tap the coffee cup.";
     function intro() {
       var my = ++tseq; reader.stop(); startCard.classList.remove("on");
       readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first
