@@ -679,7 +679,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   MAKERS.birds = function (c, d) { return natureWalk(c, d, { breeze: 0.05, leaves: 0.005, brook: 0, birds: 0.32 }); };
   MAKERS.brook = function (c, d) { return natureWalk(c, d, { breeze: 0.06, leaves: 0.005, brook: 0.04, birds: 0.06 }); };
   var music = (function () {
-    var on = store.get("pp_music", "off") === "on", vol = +store.get("pp_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null;
+    var on = store.get("pp_music", "off") === "on", vol = +store.get("pp_music_vol", "35"), ctx = null, vg = null, dg = null, sched = null, timer = null, audible = false, armT = null;   /* Ken, 14 Dec: the music and the first words start together (arm, then begin when the voice plays), and Pause holds the music too (hold) */
     if (!(vol >= 5 && vol <= 100)) vol = 35;
     // what plays: "music", "rain" or "both" (kept on the phone)
     var kind = store.get("pp_music_kind", "theater"); if (!LAYERS[kind]) kind = "theater";
@@ -689,7 +689,8 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     function mix() { if (!ctx) return; LAYERS[kind].forEach(layer);
       Object.keys(layers).forEach(function (n) { layers[n].g.gain.setTargetAtTime(LAYERS[kind].indexOf(n) >= 0 ? lvl(n) : 0.0001, ctx.currentTime, 0.6); }); }
     function level() { return Math.pow(vol / 100, 1.4) * 2.2; }
-    function start() {
+    function ramp() { audible = true; if (armT) { clearTimeout(armT); armT = null; } vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.8); }
+    function start(silent) {
       try {
         if (!ctx) {
           var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -700,12 +701,13 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
           sched = function (u) { LAYERS[kind].forEach(function (n) { layer(n).sched(u); }); };
         }
         if (ctx.resume) ctx.resume();
-        vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.8);
+        if (silent) { if (!audible) vg.gain.value = 0.0001; } else ramp();   // silent: the phone is unlocked by this tap, but the music comes in when the voice does
         sched(ctx.currentTime + 3);
         if (!timer) timer = setInterval(function () { if (ctx && ctx.state === "running") sched(ctx.currentTime + 3); }, 500);
       } catch (e) {}
     }
     function stop() {
+      audible = false; if (armT) { clearTimeout(armT); armT = null; }
       if (timer) { clearInterval(timer); timer = null; }
       if (!ctx) return;
       try { vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
@@ -713,7 +715,10 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     }
     function draw() { var b = document.getElementById("mus"); if (b) b.classList.toggle("on", on); }
     // a phone only lets sound start from a tap: if it was left on, it starts at the first tap anywhere
-    if (on) document.addEventListener("pointerdown", function first() { document.removeEventListener("pointerdown", first, true); if (on) start(); }, true);
+    function arm() { if (!on) return; start(true); if (!audible && !armT) armT = setTimeout(function () { armT = null; if (on && ctx && !audible) ramp(); }, 2500); }   // the music waits for the voice, at most 2.5 seconds
+    function begin() { if (on && ctx && vg && !audible) ramp(); }
+    function hold(v) { try { if (!ctx) return; if (v) { if (ctx.suspend) ctx.suspend(); } else if (on && ctx.resume) ctx.resume(); } catch (e) {} }
+    if (on) document.addEventListener("pointerdown", function first() { document.removeEventListener("pointerdown", first, true); if (on) arm(); }, true);
     return {
       isOn: function () { return on; }, volume: function () { return vol; }, kind: function () { return kind; },
       setKind: function (k) { if (!LAYERS[k]) return; kind = k; store.set("pp_music_kind", k); mix(); },
@@ -721,6 +726,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       setVolume: function (v) { vol = Math.max(5, Math.min(100, +v || 35)); store.set("pp_music_vol", String(vol));
         if (ctx && on) { vg.gain.cancelScheduledValues(ctx.currentTime); vg.gain.setTargetAtTime(level(), ctx.currentTime, 0.1); } },
       duck: function (d) { if (ctx && dg) dg.gain.setTargetAtTime(d ? 0.4 : 1, ctx.currentTime, 0.3); },
+      arm: arm, begin: begin, hold: hold,
       draw: draw
     };
   })();
@@ -743,7 +749,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     // Ken, 9 Dec: "Need a pause button too". Pause holds the clip where it is (or the wait between kernels); Resume
     // carries on from there.
     var seq = 0, el = null, curRes = null, paused = false, pbtn = document.getElementById("rdpause");
-    function setPaused(v) { paused = v; pbtn.textContent = v ? "Resume" : "Pause"; pbtn.title = v ? "Carry on reading" : "Pause the reading"; }
+    function setPaused(v) { paused = v; music.hold(v); pbtn.textContent = v ? "Resume" : "Pause"; pbtn.title = v ? "Carry on reading" : "Pause the reading"; }
     function holdWhilePaused(my) { return new Promise(function (res) { (function chk() { if (!paused || my !== seq) return res(); setTimeout(chk, 200); })(); }); }
     var bar = document.getElementById("rdbar"), txt = document.getElementById("rdtxt"), err = document.getElementById("rderr");
     function say(msg) { err.textContent = msg || ""; err.style.display = msg ? "block" : "none"; }
@@ -757,10 +763,10 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     function play(url) { return new Promise(function (res) { curRes = res; el.onended = function () { curRes = null; res("ok"); }; el.onerror = function () { curRes = null; res("err"); };
       fetchClip(url).then(function (obj) { if (curRes !== res) return;
         if (!obj) { curRes = null; delete pre[url]; res("err"); return; }
-        el.src = obj; var p = el.play(); if (p && p.catch) p.catch(function () { if (curRes === res) { curRes = null; res("blocked"); } });
+        el.src = obj; var p = el.play(); if (p && p.then) p.then(function () { music.begin(); }, function () {}); if (p && p.catch) p.catch(function () { if (curRes === res) { curRes = null; res("blocked"); } });
         setTimeout(function () { try { URL.revokeObjectURL(obj); } catch (e) {} delete pre[url]; }, 120000); }); }); }
     // if MannaFish does not answer, the phone's own voice reads it, as low as it goes
-    function own(t) { return new Promise(function (res) { try { var u = new SpeechSynthesisUtterance(t); u.pitch = 0.4; u.rate = 0.92; curRes = res;
+    function own(t) { return new Promise(function (res) { music.begin(); try { var u = new SpeechSynthesisUtterance(t); u.pitch = 0.4; u.rate = 0.92; curRes = res;
       u.onend = function () { curRes = null; res("ok"); }; u.onerror = function () { curRes = null; res("err"); }; window.speechSynthesis.speak(u); } catch (e) { res("err"); } }); }
     function wait(ms, my) { return new Promise(function (res) { curRes = res; var left = ms;
       var t = setInterval(function () { if (curRes !== res || my !== seq) { clearInterval(t); return; } if (paused) return; left -= 250;
@@ -917,7 +923,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       [null, BRAND.bye]];
     function drawPower() { pw.classList.toggle("on", power); pw.setAttribute("aria-checked", power ? "true" : "false"); pw.querySelector(".lbl").textContent = power ? "On" : "Off"; }
     function setPower(v) { power = !!v; store.set("pp_power", power ? "on" : "off"); drawPower();
-      if (power) { blocked = false; if (music.isOn()) music.set(true); readRound(); } else reader.stop(); }
+      if (power) { blocked = false; if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
     pw.addEventListener("click", function () { setPower(!power); });
     document.getElementById("rdstop").addEventListener("click", function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } });
     window.__powerOff = function () { if (power) { power = false; store.set("pp_power", "off"); drawPower(); } };
@@ -936,7 +942,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
         var done = false; function end() { if (!done) { done = true; cur = null; res(); } } cur = end;
         function timed() { setTimeout(end, 1200 + text.length * 55); }   // no voice: the words stay up long enough to read
         try {
-          if (!au) { au = new Audio(); au.addEventListener("playing", function () { music.duck(true); }); au.addEventListener("ended", function () { music.duck(false); }); }
+          if (!au) { au = new Audio(); au.addEventListener("playing", function () { music.begin(); music.duck(true); }); au.addEventListener("ended", function () { music.duck(false); }); }
           au.onended = end; au.onerror = timed; au.src = sayUrl(text);
           var p = au.play(); if (p && p.catch) p.catch(timed);
         } catch (e) { timed(); }
@@ -1054,7 +1060,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     music.setKind(b.getAttribute("data-mk")); if (!music.isOn()) music.set(true); drawSets(); });
   mv.addEventListener("input", function () { music.setVolume(mv.value); mp.textContent = music.volume() + "%"; if (!music.isOn()) { music.set(true); drawSets(); } });
   /* the music is on at first: it starts with the first touch anywhere (phones need a touch before any sound) */
-  var firstTouch = function () { document.removeEventListener("pointerdown", firstTouch, true); if (music.isOn()) music.set(true); };
+  var firstTouch = function () { document.removeEventListener("pointerdown", firstTouch, true); if (music.isOn()) music.arm(); };
   document.addEventListener("pointerdown", firstTouch, true);
   document.getElementById("mus").addEventListener("click", function () { music.set(!music.isOn()); });
   music.draw();
