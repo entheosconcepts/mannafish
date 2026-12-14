@@ -184,6 +184,21 @@ html[data-day] #ppPower{background:rgba(11,26,46,.55)}
 /* the start card, the ? button and the spoken tour */
 #ppHelp{position:fixed;top:calc(env(safe-area-inset-top) + 96px);left:12px;z-index:7;border:0;border-radius:50%;width:34px;height:34px;padding:0;font-size:18px;font-weight:800;background:var(--chip);color:#fff}
 html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
+/* Ken, 14 Dec: Prophetic Popcorn begins with a movie theater screen; tap it, the curtains close, then open like a theater */
+#ppThea{position:fixed;inset:0;z-index:30;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#2a1418 0,#0d0608 70%);cursor:pointer;-webkit-user-select:none;user-select:none}
+#ppThea .val{position:absolute;left:0;right:0;top:0;height:9%;background:repeating-linear-gradient(90deg,#7a0c14 0 18px,#a3131d 18px 36px,#6a0a12 36px 50px);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+#ppThea .scr{position:absolute;left:50%;top:42%;width:min(88vw,440px);aspect-ratio:16/10;transform:translate(-50%,-50%);border-radius:6px;background:radial-gradient(ellipse at 50% 45%,#fffdf5 0,#f3ecd8 55%,#cfc4a6 100%);box-shadow:0 0 60px 18px rgba(255,244,214,.45),0 0 0 8px #14090b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#2b1a0e;animation:ppFlick 3s infinite}
+#ppThea .scr b{font:800 28px Georgia,serif;letter-spacing:.02em}
+#ppThea .scr i{font-style:normal;font-size:44px;line-height:1}
+#ppThea .rows{position:absolute;left:0;right:0;bottom:0;height:24%;background:radial-gradient(ellipse 60px 46px at 12% 100%,#1a0b0e 0 98%,transparent 100%),radial-gradient(ellipse 60px 46px at 38% 100%,#1a0b0e 0 98%,transparent 100%),radial-gradient(ellipse 60px 46px at 64% 100%,#1a0b0e 0 98%,transparent 100%),radial-gradient(ellipse 60px 46px at 90% 100%,#1a0b0e 0 98%,transparent 100%),linear-gradient(transparent,#060304)}
+#ppThea .cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#7a0c14 0 16px,#b3161f 16px 34px,#650a11 34px 48px);box-shadow:0 0 30px rgba(0,0,0,.7);transition:transform .9s cubic-bezier(.5,0,.3,1)}
+#ppThea .cl{left:0;transform:translateX(-102%)}#ppThea .cr{right:0;transform:translateX(102%)}
+#ppThea.closing .cur{transform:none}
+#ppThea.shut .scr,#ppThea.shut .rows,#ppThea.shut .val{visibility:hidden}
+#ppThea.opening{background:none}#ppThea.opening .cur{transition-duration:1.5s;transition-timing-function:cubic-bezier(.6,0,.2,1)}
+#ppThea.opening .cl{transform:translateX(-102%)}#ppThea.opening .cr{transform:translateX(102%)}
+@keyframes ppFlick{0%,100%{opacity:1}48%{opacity:.93}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#ppThea .cur{transition-duration:.01s!important}#ppThea .scr{animation:none}}
 #ppStart{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(10,6,4,.72);padding:16px}
 #ppStart.on{display:flex}
 #ppStart .card{background:#fffaf0;color:#2b1a0e;border-radius:22px;padding:22px 20px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
@@ -1124,6 +1139,16 @@ html[data-day] header p{color:#0b2a55}
         no = function () { sub.textContent = "Tap anywhere to start."; go.style.display = "none"; how.style.display = "none"; startCard.classList.add("on"); };
       try { var pr = probe.play(); if (pr && pr.then) pr.then(ok, no); else ok(); } catch (e) { no(); }
     }
+    if (BRAND.app === "Prophetic Popcorn" && !(toured && power)) (function () {
+      var th = document.createElement("div"); th.id = "ppThea"; th.setAttribute("role", "button"); th.setAttribute("aria-label", "Tap to begin");
+      th.innerHTML = '<div class="val"></div><div class="scr"><i>\uD83C\uDF7F</i><b>Tap to begin</b></div><div class="rows"></div><div class="cur cl"></div><div class="cur cr"></div>';
+      document.body.appendChild(th); var busy = false;
+      th.addEventListener("click", function () { if (busy) return; busy = true;
+        th.classList.add("closing");
+        setTimeout(function () { th.classList.add("shut");
+          if (startCard.classList.contains("on")) go.click(); else setPower(true);   /* the music starts under the curtains, then the reading */
+          setTimeout(function () { th.classList.remove("closing"); th.classList.add("opening"); setTimeout(function () { th.remove(); }, 1700); }, 350); }, 1000); });
+    })();
     window.__ppTour = { run: run, finish: finish, steps: STEPS, setPower: setPower };
   })();
   // Ken, 14 Dec: "write down and record little snippets of things God has spoken to them, taught them, or revealed to them, so they don't forget
