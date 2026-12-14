@@ -11,6 +11,8 @@ Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live sit
 
 - Verses expanded from 32 to 100 (68 new, KJV) in all three apps, test site. Offered: add prophet passages from Daniel, Obadiah, Jonah, Micah, Nahum (no answer yet).
 
+- Verses now 120. Testimonies 90, need 30 more (waiting on Ken: resend his book, or OK drafted quotes). Prophets 167.
+
 ## Remind Ken to test (Ken has long COVID and forgets; Claude keeps this list and asks him, one item at a time, whenever he asks for something new)
 Claude tests in a browser here and says what it did not or could not test. Only Ken's phone, the live site and Netlify can say it really works. Ken has NOT confirmed these on his phone yet (1 Dec): Bible search Find by meaning (4 Dec); Go Fish redo; word hold menu; premium Card tile; texting pilot settings (Netlify + Twilio webhook); Today's catch fix; corner arrow and zoom; fish-link minimized card; chapter arrows (30 Nov); Switch Narrator pill; STEP Bible in-app window; Bible 3-dot menu (Recent, Highlights, Notes). Scripture Art Studio is an uncommitted artifact prototype. When Ken says "it works", remove the item here.
 
