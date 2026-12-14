@@ -51,7 +51,7 @@ function settingsOf(X, k, S) {
   const f = { word: val('word'), top: val('top'), bot: val('bot'), ref: val('ref'), refShort: val('ref') === X.base.ref ? (X.base.refShort || '') : '' };
   if (X.base.tag != null) f.tag = X.base.tag;   // what follows the reference, for a fish in another Bible (default " (KJV)")
   const o = {}, why = {};
-  if (own.wl) { o.wl = Object.assign({ hh: 1 }, own.wl); why.word = 'set on the fish'; }
+  if (own.wl || X.base.wl) { o.wl = Object.assign({ hh: 1 }, own.wl || X.base.wl); why.word = own.wl ? 'set on the fish' : 'set in the fish list'; }   /* a size kept with the fish's own record (Be Still, 13 Dec) */
   else { const r = ruleWord((rules.word || {})[X.code], letters(f.word));
     if (r) { const v = { size: r.size, dx: r.dx, dy: r.dy, ww: r.ww, hh: r.hh || 1 }, ink = F.runBox(engine(), f.word, 100), iw = (ink.x2 - ink.x1) / 100 * v.ww, max = 1900 * 1.03 / iw;
       if (iw > 0 && v.size > max) v.size = max; o.wl = v; why.word = 'rule for ' + letters(f.word) + ' letters'; } else why.word = 'the builder rule'; }

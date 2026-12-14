@@ -264,3 +264,19 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 **12 Dec (footer):** footer links "The 2 Fish Story" and "Sponsor MannaFish" now work for public visitors (the sections show in plain mode); "Sponsor decals" renamed; tagline now ends "Give a man a fish, feed him a meal. Teach a man to fish, feed him for life." On test-site only; needs "push it live".
 
 **12 Dec (test email picker):** the "Which day" list on /admin/test-email/ now covers the last 4 weeks and shows each day's word, and both words on double-portion Fridays. Test-site only.
+
+**12 Dec (Share the gift):** a "Share the gift" button on the fish page, under the fish; opens the Share page for the fish on screen (shows to public visitors too). Test-site only.
+
+**13 Dec (double portion share):** on a Friday the email's Share button now shares both fish: the Share page shows both pictures, the text has both links, and the friend's invitation email shows both fish. Test-site only.
+
+**13 Dec (Be Still):** the Psalm 46:10 fish (D160) now reads "Be Still" (was "Still"), bigger and with the two words close together (tight space, size kept with the fish in edit/daily/data.json). Calm (Mark 4:39) was NOT changed. Test-site only; needs "push it live".
+
+**13 Dec (bigger arrows):** Bible reader: bigger, bolder close X, search/top buttons, the ▾ on the book picker and title, the devotional bar arrow, and big chapter arrows (drawn with CSS, thick). Test-site only. Other pages' small arrows not yet done.
+
+**13 Dec (bigger X and arrows, other pages):** shared `fish-lang/bigmarks.css` (bigger, bolder close X buttons, round icon buttons and ▾ arrows) now on Home, You, Dash, Plan, Pray, Hubs, Translator, My Fish and Ride. Checked at phone width on Home, Translator and You. Test-site only; not on Ken's phone.
+
+**13 Dec (Jehovah Java quick start):** the first Start tap now says a short hello (about 8 s, Ken's approved words: Light roast quotes, Medium Scripture, Dark the Prophets, "To pause, tap the coffee cup"), starts on the Light roast (testimonies) with the coffee shop music, and reads on its own; tapping a cup on screen pauses or resumes. The ? button still gives the long tour. Java only (Popcorn and Rain unchanged). Test-site only. Ken to try on his phone: open /jehovahjava/ in a private tab, tap Start, listen, tap the cup. A phone may need the Start tap before it will play sound.
+
+**14 Dec (Personal Testimony Reminders, all 3 apps):** a "Personal Testimony Reminders" button under the roast buttons opens a private folder: type or dictate (the phone's own speech-to-text; no audio kept) what God has spoken, taught or shown; Save; each one has Read to me and Delete; Read all to me. Kept on the phone only (pp_/jj_/ir_ mine). Read back in the chosen voice. Built once in popcorn/app/index.html, rebuilt into Java and Rain. NOT a 4th roast tab (one button instead). Tested with stand-ins here; not on a phone; dictation needs a phone browser that has speech recognition (iPhone Safari may not allow it in a home-screen app, then the keyboard microphone works). Test-site only.
+
+**14 Dec (apps open):** Ken said yes: the gate (`netlify/edge-functions/gate.js` OPEN list) now lets anyone with the link open Popcorn, Java and Rain on manna-fish.com (their pages and manifests; images, scripts and /api/say were already open). Everything else stays gated. On test-site only: needs "push it live" before the manna-fish.com links work.

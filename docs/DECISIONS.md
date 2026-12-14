@@ -1036,3 +1036,19 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 - 12 Dec: Ken: "nothing happens when you click on the 2-fish story"; rename "Sponsor decals" to "Sponsor MannaFish"; new tagline second sentence. Cause: story and sponsor sections were hidden in plain (lite) mode. Now shown there; texts changed in index.html.
 
 - 12 Dec: Ken: "extend the option to choose this week's or last week's, back 4 weeks, showing the word of the day and the double portion words." Done: GET /api/devo-test (admin key) lists 4 weeks of words; page uses it (falls back to the old plain list).
+
+- 12 Dec: Ken: "Add the Share the gift buttons to the fish page." Done: #giftShareBtn in index.html opens /share/?w=word or /share/?fish=KEY for the fish on screen; visible in plain (lite) mode.
+
+- 13 Dec: Ken: "It should have shared Calm and Follow, and it shared the link which was Follow only." Done: devo.mjs adds &f2=<second fish> to the Share link on Fridays; share/index.html shows both and puts both links in the text; fish-share.mjs takes w2; share-mail.mjs shows both fish. Not tested on a real phone or real mail.
+
+- 13 Dec: Ken: "Calm is not an action word"; chose "Be Still" (Psalm 46:10) and said to keep it (the "Wake Up" idea dropped). Done: D160 word Still to "Be Still" in the plan files; fish/D160.svg redrawn (bigger, words closer); the drawing code gives a two-word fish word a narrower space; fishdraw.mjs honours a `wl` kept on the fish's own record; in-verse.py checks each word of a two-word fish word. Calm (D295) left as it is, Ken has not chosen a new word for it. Not tested on a phone.
+
+- 13 Dec: Ken (screenshot, circled X, Mark 8 ▾, Deny ▸): "the little tiny X's and arrows need to be made bigger, I can barely see them even with my glasses on." Done in bible/index.html: top buttons 44px with bigger X, book ▾ 1.35em, devotional bar arrow 1.7rem, chapter ‹ › now thick CSS chevrons (52px circles). Checked at phone width in a browser here; not on Ken's phone. Other pages still to do if he wants.
+
+- 13 Dec: Ken: "Yes, do the other pages too" (bigger X and arrows). Added fish-lang/bigmarks.css (one file; change it to change every page) and linked it in the pages above. Pages not done: admin pages, share, print, popcorn and other sub-apps.
+
+- 13 Dec: Ken: share Java so it starts by itself with the music and his testimonies, a quick (7 to 10 s) spoken intro, two taps, "tap the coffee cup" to pause; "Approve. Go ahead." Done in tools/popcorn-apps/build_java_app.js (then jehovahjava/index.html rebuilt): intro() replaces the long tour on the first Start (? still runs the full tour), starts the Light roast and music, cup tap toggles #rdpause. Checked in a browser with stand-in audio; not on a phone, real voice not heard.
+
+- 14 Dec: Ken: purpose "encourage people to write down and record little snippets of things God has spoken to them, taught them or revealed to them, so they don't forget the goodness of God"; name "Personal Testimony Reminders"; "Dictations" (phone dictation, not saved audio). Built in popcorn/app/index.html (#mine sheet, #mineOpen button, pp_mine on the phone), rebuilt into Java and Rain. Psalm 103:2 on the empty state. A button instead of the 4th tab I first drafted. Local only; syncing to the account is for later.
+
+- 14 Dec: Ken: "Yes" to opening the three apps on manna-fish.com, and asked for three individual links. gate.js OPEN list: /popcorn/app/, /jehovahjava/, /refreshingrain/ and their .webmanifest. Checked with a stand-in gate (apps open, /you/, /bible/, /admin/, /popcorn/ and /api/people still gated). Not live until Ken says "push it live".

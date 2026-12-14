@@ -98,6 +98,21 @@ html[data-heard] .dots{display:flex}
 #sets .vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:700}
 #sets .vol input{flex:1;accent-color:#6b4226;min-width:0}
 #sets .done{margin-top:16px;width:100%;border:0;border-radius:999px;padding:12px;font-size:16px;font-weight:800;background:#6b4226;color:#fff}
+/* Ken, 14 Dec: Personal Testimony Reminders: a private folder where the person writes (or dictates) what God has spoken, taught or shown them, and hears it read back */
+#mineOpen{display:block;margin:8px auto 0;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800;background:rgba(0,0,0,.28);color:#fff}
+#mine{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#mine.on{display:flex}
+#mine .card{background:#fff8e6;color:#3a1d00;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
+#mine h2{margin:0 0 6px;font-size:19px}#mine h3{margin:14px 0 6px;font-size:16px}
+#mine p{margin:0 0 8px;font-size:15px;line-height:1.4}#mine .ps{font-style:italic;font-size:14px;opacity:.85}
+#mine textarea{width:100%;min-height:96px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:17px/1.4 Georgia,serif;background:#fff;color:#3a1d00;resize:vertical}
+#mine .row2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#mine .btn{border:0;border-radius:999px;padding:11px 18px;font-size:16px;font-weight:800;background:#6b4226;color:#fff}
+#mine .btn.o{background:#fff;color:#3a1d00;border:1.5px solid #c9a24a}
+#mine .cnt{margin-left:auto;font-size:13px;opacity:.7}
+#mine .it{border-top:1px solid rgba(0,0,0,.15);padding:10px 0}#mine .it .d{font-size:12px;opacity:.65}#mine .it .t{font:17px/1.4 Georgia,serif;margin:2px 0 6px;white-space:pre-wrap}
+#mine .it .btn{padding:7px 14px;font-size:14px}
+#mine .priv{font-size:13px;opacity:.8;margin-top:10px}
 /* Ken, 9 Dec: "for both apps, provide a share this app button so I can copy and text it to anybody" */
 #share{position:fixed;top:calc(env(safe-area-inset-top) + 54px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
   background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px}
@@ -220,6 +235,17 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a cup is being read. The ♪ button at the top turns it on and off.</div>
   <button class="done" id="setsDone" title="Close settings">Done</button>
 </div></div>
+<div id="mine" role="dialog" aria-label="Personal Testimony Reminders"><div class="card">
+  <h2>Personal Testimony Reminders</h2>
+  <div id="mineEmpty"><p>Write down what God has spoken to you, taught you, or shown you. Little snippets are enough. Then you won't forget His goodness.</p><p class="ps">&ldquo;Forget not all his benefits.&rdquo; Psalm 103:2</p></div>
+  <h3>What did God show you?</h3>
+  <textarea id="mineT" maxlength="600" placeholder="Type it, or tap the microphone and say it."></textarea>
+  <div class="row2"><button class="btn o" id="mineMic" type="button" title="Say it: your phone types what you say">&#127908; Say it</button><button class="btn" id="mineSave" type="button">Save</button><button class="btn o" id="mineCancel" type="button">Close</button><span class="cnt" id="mineCnt">Up to 600 letters. A line or two is perfect.</span></div>
+  <div id="mineNote" class="priv" style="display:none"></div>
+  <div id="mineList"></div>
+  <div class="row2" id="mineAllRow" style="display:none"><button class="btn" id="mineAll" type="button">Read all to me</button></div>
+  <div class="priv">Saved on this phone only. To read it aloud, the words go to our voice service. We never share it with anyone.</div>
+</div></div>
 <div id="install"><button title="Close this tip" aria-label="Close">✕</button>To keep Jehovah Java on your home screen, tap the Share button <b>⬆︎</b> at the bottom of Safari, then <b>Add to Home Screen</b>.</div>
 <div id="scene" aria-hidden="true"></div>
 <button id="ppHelp" title="How to use this app: a short spoken tour" aria-label="How to use it">?</button>
@@ -245,6 +271,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     <div class="sidecol"><button class="side brew" id="popP" data-s="3" title="Word of the Prophets: God speaking in the Scriptures"><small></small><span></span></button></div>
   </div>
   <div class="hint" id="hint">Tap once for 1. Tap twice for a handful of 5.</div>
+  <button id="mineOpen" title="Write down what God has shown you, and hear it read back">&#9997;&#65039; Personal Testimony Reminders</button>
   <div class="pw"><button id="ppPower" role="switch" aria-checked="false" title="Power: turn the reading on or off. Left on, it starts reading by itself when you open the app."><span class="ic">⏻</span><span class="lbl">Off</span><span class="sw"><i></i></span></button></div>
   <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
   <div id="rderr"></div>
@@ -898,7 +925,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     var pw = document.getElementById("ppPower"), sub = document.getElementById("ppSub"), go = document.getElementById("ppGo"), how = document.getElementById("ppHow");
     var toured = store.get("jj_toured", "") === "yes", power = store.get("jj_power", "") === "on", tseq = 0, au = null, cur = null, curSel = null, blocked = false;
     startCard.querySelector(".mug").textContent = BRAND.icon; startCard.querySelector("h2").textContent = BRAND.ready;
-    sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";
+    sub.textContent = "Tap Start.";
     var STEPS = [
       [null, BRAND.hello],
       ["#popT", "For " + BRAND.t[2] + ", tap " + BRAND.t[0] + ". Anonymous quotes, words inspired by the Holy Spirit.", "t"],
@@ -953,7 +980,19 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function finish() { tseq++; try { if (au) au.pause(); } catch (e) {} music.duck(false); if (cur) cur(); tour.classList.remove("on"); store.set("jj_toured", "yes"); toured = true;
       setPower(true); }   // the tour always ends with the power on, reading
     document.getElementById("ppSkip").addEventListener("click", finish);
-    go.addEventListener("click", function (e) { e.stopPropagation(); startCard.classList.remove("on"); if (toured) setPower(true); else run(); });
+    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium is Scripture. Dark is the Prophets. To pause, tap the coffee cup.";
+    function intro() {
+      var my = ++tseq; reader.stop(); startCard.classList.remove("on");
+      readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first
+      try { if (music.isOn()) music.set(true); } catch (e) {}   // the coffee shop music starts with this tap (a phone allows sound only after a touch)
+      tour.classList.add("on"); cap.textContent = INTRO; place(null);
+      speak(INTRO).then(function () { if (my === tseq) finish(); });
+    }
+    document.getElementById("field").addEventListener("click", function (e) {   // tap a cup: pause, tap again: carry on
+      var k = e.target.closest && e.target.closest(".k"); if (!k || e.target.classList.contains("x") || e.target.classList.contains("say")) return;
+      if (document.getElementById("rdbar").classList.contains("on")) document.getElementById("rdpause").click();
+    }, true);
+    go.addEventListener("click", function (e) { e.stopPropagation(); startCard.classList.remove("on"); if (toured) setPower(true); else intro(); });
     how.addEventListener("click", function (e) { e.stopPropagation(); run(); });
     startCard.addEventListener("click", function () { if (toured) { startCard.classList.remove("on"); setPower(true); } });   // "Tap anywhere to start"
     document.getElementById("ppHelp").addEventListener("click", run);
@@ -967,6 +1006,52 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       try { var pr = probe.play(); if (pr && pr.then) pr.then(ok, no); else ok(); } catch (e) { no(); }
     }
     window.__ppTour = { run: run, finish: finish, steps: STEPS, setPower: setPower };
+  })();
+  // Ken, 14 Dec: "write down and record little snippets of things God has spoken to them, taught them, or revealed to them, so they don't forget
+  // the goodness of God ... Personal testimony reminders ... Dictations." Kept on this phone only (pp_mine); read back in the chosen voice.
+  (function () {
+    var sheet = document.getElementById("mine"), ta = document.getElementById("mineT"), list = document.getElementById("mineList"), cnt = document.getElementById("mineCnt"),
+      note = document.getElementById("mineNote"), mic = document.getElementById("mineMic"), allRow = document.getElementById("mineAllRow"), empty = document.getElementById("mineEmpty");
+    function mine() { var a = loadJ("jj_mine"); return Array.isArray(a) ? a : []; }
+    function itemOf(m) { return { kind: "t", text: m.t }; }
+    function dateOf(m) { try { return new Date(m.d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
+    function draw() {
+      var a = mine(); empty.style.display = a.length ? "none" : "block"; allRow.style.display = a.length > 1 ? "flex" : "none";
+      list.innerHTML = a.map(function (m, i) { return '<div class="it"><div class="d">' + esc(dateOf(m)) + '</div><div class="t">' + esc(m.t) + '</div><button class="btn" data-r="' + i + '" type="button">Read to me</button> <button class="btn o" data-x="' + i + '" type="button">Delete</button></div>'; }).join("");
+    }
+    function msg(t) { note.textContent = t || ""; note.style.display = t ? "block" : "none"; }
+    function open() { draw(); msg(""); sheet.classList.add("on"); }
+    function close() { stopMic(); sheet.classList.remove("on"); }
+    document.getElementById("mineOpen").addEventListener("click", open);
+    document.getElementById("mineCancel").addEventListener("click", close);
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) close(); });
+    ta.addEventListener("input", function () { cnt.textContent = ta.value.length + " of 600 letters"; });
+    document.getElementById("mineSave").addEventListener("click", function () {
+      var t = ta.value.replace(/\s+/g, " ").trim().slice(0, 600); if (!t) { msg("Write or say something first."); return; }
+      var a = mine(); a.unshift({ t: t, d: new Date().toISOString() }); saveJ("jj_mine", a.slice(0, 200)); ta.value = ""; cnt.textContent = "Saved. Up to 600 letters, a line or two is perfect."; stopMic(); msg("Saved on this phone."); draw();
+    });
+    list.addEventListener("click", function (e) {
+      var r = e.target.getAttribute && e.target.getAttribute("data-r"), x = e.target.getAttribute && e.target.getAttribute("data-x"), a = mine();
+      if (r != null && a[r]) { var it = itemOf(a[r]); close(); reader.run([{ label: label(it), text: speech(it), show: show(it) }]); }
+      if (x != null && a[x]) { if (e.target.getAttribute("data-sure") !== "1") { e.target.setAttribute("data-sure", "1"); e.target.textContent = "Tap again to delete"; return; } a.splice(+x, 1); saveJ("jj_mine", a); draw(); }
+    });
+    document.getElementById("mineAll").addEventListener("click", function () {
+      var a = mine(); if (!a.length) return; close();
+      reader.run(a.map(function (m) { var it = itemOf(m); return { label: label(it), text: speech(it), show: show(it) }; }));
+    });
+    // dictation: the phone's own speech recognition types what is said (no sound is kept)
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false, base = "";
+    function stopMic() { listening = false; mic.textContent = "🎤 Say it"; try { if (rec) rec.stop(); } catch (e) {} }
+    mic.addEventListener("click", function () {
+      if (!SR) { msg("This phone's browser can't type what you say. Tap the microphone on your keyboard instead."); return; }
+      if (listening) { stopMic(); return; }
+      try { rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; base = ta.value ? ta.value.replace(/\s+$/, "") + " " : "";
+        rec.onresult = function (ev) { var t = ""; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; ta.value = (base + t).slice(0, 600); cnt.textContent = ta.value.length + " of 600 letters"; };
+        rec.onerror = function (ev) { msg(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "The microphone is not allowed. Allow it in your phone settings, or use the microphone on your keyboard." : "Could not hear that. Try again."); stopMic(); };
+        rec.onend = function () { if (listening) stopMic(); };
+        rec.start(); listening = true; mic.textContent = "⏹ Stop"; msg("Listening. Say it, then tap Stop.");
+      } catch (e) { msg("Could not start the microphone."); stopMic(); }
+    });
   })();
   // Settings
   var sets = document.getElementById("sets"), sv = document.getElementById("setVoice"), sg = document.getElementById("setGap");

@@ -30,6 +30,8 @@ export default async (req, context) => {
   const raw = String(b.w || '').trim(), w = fishInfo(raw, 'en') ? raw : raw.toUpperCase(), to = String(b.to || '').trim().toLowerCase().slice(0, 120), name = String(b.name || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 20);
   const f = /^[A-Za-z0-9]{2,24}$/.test(w) ? fishInfo(w, 'en') : null;   // word fish keys are CAPITALS (HOPE); catch fish keys are mixed (W01a)
   if (!f) return j({ error: 'fish' }, 400);
+  const raw2 = String(b.w2 || '').trim(), w2 = raw2 ? (fishInfo(raw2, 'en') ? raw2 : raw2.toUpperCase()) : '';   // Ken, 12 Dec: a Friday double portion shares both fish
+  if (w2 && !(/^[A-Za-z0-9]{2,24}$/.test(w2) && fishInfo(w2, 'en'))) return j({ error: 'fish' }, 400);
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(to)) return j({ error: 'email' }, 400);
   if (!hasMail()) return j({ error: 'later' }, 503);
   if (await limited(context && context.ip, 'fshare', 5, 'day') || await limited('all', 'fshare', 300, 'day')) return j({ error: 'busy' }, 429);
@@ -40,7 +42,7 @@ export default async (req, context) => {
   await st.set('sent/' + id, new Date().toISOString());
   const site = SITE(u.origin);
   const stop = site + '/api/fish-share?stop=' + encodeURIComponent(to) + '&t=' + await tokenFor('share-stop:' + to);
-  const { subject, html, text } = shareEmail({ w, name, stop, site });
+  const { subject, html, text } = shareEmail({ w, w2, name, stop, site });
   try { await sendMail({ to, subject, html, text, tag: 'fish-share', headers: { 'List-Unsubscribe': `<${stop}>` } }); } catch (e) { await st.delete('sent/' + id).catch(() => {}); return j({ error: 'send' }, 502); }
   return j({ ok: true });
 };
