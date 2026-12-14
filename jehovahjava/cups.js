@@ -37,7 +37,9 @@
   function get(k, d) { try { return localStorage.getItem("jj_cup_" + k) || d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem("jj_cup_" + k, v); } catch (e) {} }
   function uri(s, color) { var c = col(color); return "data:image/svg+xml;utf8," + encodeURIComponent(wrap(c, s[3](c))); }
-  function one(s, color) { return { src: s[4] || uri(s, color), ar: 1.15, box: s[2] }; }
+  /* Ken, 14 Dec: the words follow the cup\u2019s taper: how far in each side the words stay at the top and at the bottom of the box */
+  var TAPER = { cappu: [0, 0.18], bowl: [0, 0.12], tumbler: [0, 0.05] };
+  function one(s, color) { return { src: s[4] || uri(s, color), ar: 1.15, box: s[2], taper: TAPER[s[0]] || null }; }
   function state() { var v = get("view", "top"); return { view: v === "side" ? "side" : "top", shape: get("shape", "orig"), color: get("color", "cream") }; }
   function pool(st) {
     var all = shapes(st.view);
@@ -56,7 +58,7 @@
     [].forEach.call(document.querySelectorAll("#field .k"), function (el) {
       var k = pick(n++), im = el.querySelector("img"), w = el.querySelector(".w");
       if (im) im.src = k.src;
-      if (w) { w.style.left = k.box[0] * 100 + "%"; w.style.top = k.box[1] * 100 + "%"; w.style.width = (k.box[2] - k.box[0]) * 100 + "%"; w.style.height = (k.box[3] - k.box[1]) * 100 + "%"; }
+      if (w) { if (k.taper) w.dataset.taper = k.taper.join(","); else delete w.dataset.taper; w.style.left = k.box[0] * 100 + "%"; w.style.top = k.box[1] * 100 + "%"; w.style.width = (k.box[2] - k.box[0]) * 100 + "%"; w.style.height = (k.box[3] - k.box[1]) * 100 + "%"; if (window.__fit) window.__fit(w); }
     });
   }
   function mount() {
