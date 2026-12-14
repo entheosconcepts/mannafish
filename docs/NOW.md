@@ -7,6 +7,8 @@ Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live sit
 
 - Java: Cup section in Settings (shape, side/top view, color, live preview) built on test site. Waiting on Ken: yes to the 6 new coffee-shop scenes, and the per-app music plan.
 
+- Voice change mid-reading now restarts the same passage in the new voice; "Create your own" replaces "Personal Testimony Reminders" (all 3 apps). Test site only.
+
 ## Remind Ken to test (Ken has long COVID and forgets; Claude keeps this list and asks him, one item at a time, whenever he asks for something new)
 Claude tests in a browser here and says what it did not or could not test. Only Ken's phone, the live site and Netlify can say it really works. Ken has NOT confirmed these on his phone yet (1 Dec): Bible search Find by meaning (4 Dec); Go Fish redo; word hold menu; premium Card tile; texting pilot settings (Netlify + Twilio webhook); Today's catch fix; corner arrow and zoom; fish-link minimized card; chapter arrows (30 Nov); Switch Narrator pill; STEP Bible in-app window; Bible 3-dot menu (Recent, Highlights, Notes). Scripture Art Studio is an uncommitted artifact prototype. When Ken says "it works", remove the item here.
 

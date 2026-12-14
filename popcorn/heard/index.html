@@ -226,7 +226,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   <div class="note">The picture in the background.</div>
   <h3>Voice</h3>
   <div class="opts" id="setVoice"></div>
-  <div class="note">Tap a voice to hear it. While it is reading, the new voice starts with the next one.</div>
+  <div class="note">Tap a voice to hear it. If it is reading, that same one starts again right away in the new voice.</div>
   <h3>Time between kernels</h3>
   <div class="opts" id="setGap"></div>
   <div class="note">How long it waits after one kernel before reading the next, in Read all and Shuffled.</div>
@@ -241,8 +241,8 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a kernel is being read. The ♪ button at the top turns it on and off.</div>
   <button class="done" id="setsDone" title="Close settings">Done</button>
 </div></div>
-<div id="mine" role="dialog" aria-label="Personal Testimony Reminders"><div class="card">
-  <h2>Personal Testimony Reminders</h2>
+<div id="mine" role="dialog" aria-label="Create your own"><div class="card">
+  <h2>Create your own</h2>
   <div id="mineEmpty"><p>Write down what God has spoken to you, taught you, or shown you. Little snippets are enough. Then you won't forget His goodness.</p><p class="ps">&ldquo;Forget not all his benefits.&rdquo; Psalm 103:2</p></div>
   <h3>What did God show you?</h3>
   <textarea id="mineT" maxlength="600" placeholder="Type it, or tap the microphone and say it."></textarea>
@@ -277,7 +277,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     <div class="sidecol"><button class="side brew" id="popP" data-s="3" title="Word of the Prophets: God speaking in the Scriptures"><small></small><span></span></button></div>
   </div>
   <div class="hint" id="hint">Tap once for 1. Tap twice for a handful of 5.</div>
-  <button id="mineOpen" title="Write down what God has shown you, and hear it read back">&#9997;&#65039; Personal Testimony Reminders</button>
+  <button id="mineOpen" title="Write down what God has shown you, and hear it read back">&#9997;&#65039; Create your own</button>
   <div class="pw"><button id="ppPower" role="switch" aria-checked="false" title="Power: turn the reading on or off. Left on, it starts reading by itself when you open the app."><span class="ic">⏻</span><span class="lbl">Off</span><span class="sw"><i></i></span></button></div>
   <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
   <div id="rderr"></div>
@@ -799,18 +799,20 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
             warm(parts[j + 1] || (list[i + 1] ? chunks(list[i + 1].text)[0] : ""));
             r = await play(sayUrl(parts[j]));
             if (my !== seq) return;
-            if (r === "skip" || r === "back") break;
+            if (r === "skip" || r === "back" || r === "redo") break;
             if (r === "blocked") { say("The phone blocked the sound. Tap a speaker button again."); stop(); return; }
-            if (r === "err") { say("The MannaFish voice did not answer, so the phone's own voice is reading."); r = await own(parts[j]); if (r === "skip" || r === "back") break; }
+            if (r === "err") { say("The MannaFish voice did not answer, so the phone's own voice is reading."); r = await own(parts[j]); if (r === "skip" || r === "back" || r === "redo") break; }
           }
           if (my !== seq) return;
           // Back: the one before the kernel on the screen (the first one is read again)
           if (r === "back") { i = Math.max(-1, i - 2); continue; }
+          // Ken, 14 Dec: a new voice picked in Settings: read this same one again, at once, in the new voice
+          if (r === "redo") { i = i - 1; continue; }
           if (at) at(i, true);
           // the time between kernels (Settings), counting down; Skip ends the wait, Pause holds it
           // Skip goes straight to the next kernel, without the wait
           var gapMs = paceMs() ? Math.max(0, paceMs() - (Date.now() - t0)) : GAP * 1000;
-          if (r !== "skip" && i < list.length - 1 && gapMs > 0 && (await wait(gapMs, my)) === "back") { i = Math.max(-1, i - 2); continue; }
+          if (r !== "skip" && i < list.length - 1 && gapMs > 0 && await (async function () { var w = await wait(gapMs, my); if (w === "back") { i = Math.max(-1, i - 2); return true; } if (w === "redo") { i = i - 1; return true; } return false; })()) continue;
         }
         if (my === seq) { say(""); stop(); }
       })();
@@ -824,8 +826,9 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     }
     // Ken, 9 Dec: "I need a back button and a pause button"
     function back() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("back"); } }
+    function redo() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("redo"); } }
     function skip() { setPaused(false); try { if (el) el.pause(); } catch (e) {} try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} if (curRes) { var r = curRes; curRes = null; r("skip"); } }
-    return { run: run, stop: stop, skip: skip, pause: pause, back: back, busy: function () { return bar.classList.contains("on"); } };
+    return { run: run, stop: stop, skip: skip, redo: redo, pause: pause, back: back, busy: function () { return bar.classList.contains("on"); } };
   })();
   // Ken, 9 Dec 2026, on InspireRain: "when I push when I want to hear testimonies ... it's playing popcorn stuff too." Popcorn and
   // InspireRain are two pages on the same site, so a reading or a background sound left going in one kept playing while he used
@@ -1046,8 +1049,8 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   sets.addEventListener("click", function (e) { if (e.target === sets) sets.classList.remove("on"); });
   sv.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
     VOICE = b.getAttribute("data-v"); store.set("pp_voice", VOICE); drawSets();
-    // while it is reading, the new voice simply takes over from the next one (the reading is not stopped)
-    if (!reader.busy()) reader.run([{ label: "Voice: " + b.firstChild.textContent, text: "The Lord is my shepherd; I shall not want." }]); });
+    // Ken, 14 Dec: "I would like to be able to hear it as soon as you tap that person's voice": while it is reading, the same passage starts again at once in the new voice
+    if (reader.busy()) reader.redo(); else reader.run([{ label: "Voice: " + b.firstChild.textContent, text: "The Lord is my shepherd; I shall not want." }]); });
   sg.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
     GAP = +b.getAttribute("data-g"); store.set("pp_gap", String(GAP)); drawSets(); });
   spn.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (!b) return;
