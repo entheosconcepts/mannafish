@@ -88,6 +88,10 @@ h = h.slice(0, b0) + body + h.slice(b1);
 // Ken, 10 Dec: "I thought you were going to give me different sizes and shapes, and they're all the same coffee cup. Let's go back to the way it was originally, being poured into the top of the coffee cup." Back to the three cups seen from above (kept in java-cups-original/).
 const CUPS = [1, 2, 3].map(n => ({ src: "/jehovahjava/cup-" + n + ".svg", ar: 1.15, box: [0.21, 0.25, 0.66, 0.75] }));
 one('<script src="data.js"></script>', '<script src="/popcorn/app/data.js"></script>\n<script>window.POPCORN.kernels = ' + JSON.stringify(CUPS) + ";</script>");
+// Ken, 14 Dec: cup shapes, side or top view, colours, with a live preview in Settings (jehovahjava/cups.js)
+one('<script src="/popcorn/app/data.js"></script>', '<script src="/popcorn/app/data.js"></script>\n<script src="/jehovahjava/cups.js"></script>');
+one('var ker = D.kernels[turn.k], it = forced || nextItem(only);', 'var ker = (window.JCUP ? JCUP.pick(turn.k) : D.kernels[turn.k]), it = forced || nextItem(only);');
+one('<h3>Voice</h3>', '<h3>Cup</h3>\n  <div id="cupSet"></div>\n  <div class="note">Pick the cup, side or top view, and its color. The cups on the screen change at once.</div>\n  <h3>Voice</h3>');
 one('document.querySelector("footer .row").getBoundingClientRect().top - 4', 'document.querySelector("footer").getBoundingClientRect().top - 2');
 all("between kernels", "between cups");
 // the sound: a coffee shop first. Popcorn's movie theater (popping popcorn) is its own, so it is not offered here.
@@ -139,7 +143,7 @@ all('"pp_', '"jj_');
 // testimonies) with the coffee shop music on, and tapping a cup on the screen pauses or resumes the reading.
 one('sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";', 'sub.textContent = "Tap Start.";');
 one('document.getElementById("ppSkip").addEventListener("click", finish);', `document.getElementById("ppSkip").addEventListener("click", finish);
-    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium is Scripture. Dark is the Prophets. To pause, tap the coffee cup.";
+    var INTRO = "Welcome to Jehovah Java. Light roast is quotes inspired by the Holy Spirit. Medium roast is Scripture. Bold roast is the Prophets. Creators Blend is your own. To pause, tap the coffee cup.";
     function intro() {
       var my = ++tseq; reader.stop(); startCard.classList.remove("on");
       readKind = "t"; store.set("jj_read", "t"); showRead();   // the Light roast, the testimonies, first

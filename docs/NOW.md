@@ -3,6 +3,20 @@
 Updated 9 Nov 2026. Claude updates this at the end of every job, without being asked. The long history is in `docs/DECISIONS.md` (open it only when a detail is missing).
 Test site: https://yadamannafishtest.netlify.app/ (branch `test-site`). Live site manna-fish.com is the old decal shop page on `main` until Ken says "push it live".
 
+- Java hello now says "Bold roast" for the Prophets. Java scenes + mugs: drafts shown, waiting on Ken yes.
+
+- Java: Cup section in Settings (shape, side/top view, color, live preview) built on test site. Waiting on Ken: yes to the 6 new coffee-shop scenes, and the per-app music plan.
+
+- Voice change mid-reading now restarts the same passage in the new voice; "Create your own" replaces "Personal Testimony Reminders" (all 3 apps). Test site only.
+
+- Verses expanded from 32 to 100 (68 new, KJV) in all three apps, test site. Offered: add prophet passages from Daniel, Obadiah, Jonah, Micah, Nahum (no answer yet).
+
+- Verses now 120. Testimonies 90, need 30 more (waiting on Ken: resend his book, or OK drafted quotes). Prophets 167.
+
+- Fourth tab "Creators Blend" built (3 apps, test site); tab switch while reading restarts at once. Waiting on Ken: accounts sharing plan (private/friends/public), Play/Pause/Stop proposal, prophets, 30 testimonies, scenes + music.
+
+- One big Play/Pause/Resume button replaces the power switch; Stop also stops the music; app waits on open unless Settings "Start when I open it" is On (all 3 apps, test site). Next: Private + Friends (Creators Blend sharing). Waiting on Ken: prophets (12), 30 testimonies, scenes+music.
+
 ## Remind Ken to test (Ken has long COVID and forgets; Claude keeps this list and asks him, one item at a time, whenever he asks for something new)
 Claude tests in a browser here and says what it did not or could not test. Only Ken's phone, the live site and Netlify can say it really works. Ken has NOT confirmed these on his phone yet (1 Dec): Bible search Find by meaning (4 Dec); Go Fish redo; word hold menu; premium Card tile; texting pilot settings (Netlify + Twilio webhook); Today's catch fix; corner arrow and zoom; fish-link minimized card; chapter arrows (30 Nov); Switch Narrator pill; STEP Bible in-app window; Bible 3-dot menu (Recent, Highlights, Notes). Scripture Art Studio is an uncommitted artifact prototype. When Ken says "it works", remove the item here.
 
