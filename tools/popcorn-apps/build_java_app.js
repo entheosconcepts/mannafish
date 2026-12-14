@@ -134,7 +134,6 @@ one('[SCENE_FIRST, ["curtains", "Movie curtains", "red velvet and a lit stage"]]
 one('b.getAttribute("data-mk") === "theater" && LIST.some(function (s) { return s[0] === "curtains"; })) show("curtains");',
   'b.getAttribute("data-mk") === "cafe") show("cafe");');
 // Ken, 9 Dec: "I would like it to start with the music, the coffee shop music as well." The coffee shop music is on from the first visit and starts at the first tap (someone who turned it Off keeps it off).
-one('store.get("pp_music", "off") === "on"', 'store.get("pp_music", "off") === "on"'.replace('"off"', '"on"'));
 // kept on the phone apart from Popcorn's
 all('"pp_', '"jj_');
 // Ken, 13 Dec: "If I share Java with somebody ... two buttons and it starts ... a quick introduction, maybe 7 seconds ... automatically
