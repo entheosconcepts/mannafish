@@ -300,3 +300,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 14 Dec: quotes tab renamed "Signature Series Blend" (all three apps). Ken wants everything pushed straight to manna-fish.com.
 - 14 Dec: music now starts with Play and pauses with Pause (default On; Settings can turn it off). Test it on the phone.
 - 14 Dec: words now taper with the cup (wide cappuccino, bowl, tumbler cups in Java). Check on the phone.
+- 14 Dec: Play button removed from the bottom; tap the cup/kernel/drop to play, pause, resume. Check on the phone.

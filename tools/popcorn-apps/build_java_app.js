@@ -150,10 +150,7 @@ one('document.getElementById("ppSkip").addEventListener("click", finish);', `doc
       tour.classList.add("on"); cap.textContent = INTRO; place(null);
       speak(INTRO).then(function () { if (my === tseq) finish(); });
     }
-    document.getElementById("field").addEventListener("click", function (e) {   // tap a cup: pause, tap again: carry on
-      var k = e.target.closest && e.target.closest(".k"); if (!k || e.target.classList.contains("x") || e.target.classList.contains("say")) return;
-      if (document.getElementById("rdbar").classList.contains("on")) document.getElementById("rdpause").click();
-    }, true);`);
+`);
 one('if (toured) setPower(true); else run(); });\n    how.addEventListener', 'if (toured) setPower(true); else intro(); });\n    how.addEventListener');
 // the steam: soft white wisps rising and fading; still for people who turn motion off
 const STEAM = `<script>
