@@ -64,7 +64,16 @@ header p{margin:4px 0 0;font-size:13px;opacity:.8}
 #ppPaused{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);z-index:4;display:none;background:rgba(0,0,0,.72);color:#fff;font:800 16px -apple-system,Arial,sans-serif;padding:8px 16px;border-radius:999px;white-space:nowrap;pointer-events:none}
 #ppPaused.on{display:block}
 .k{position:absolute;transform:translate(-50%,-50%) scale(.2);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .3s,left .35s,top .35s;cursor:pointer}
-.k.in{transform:translate(-50%,-50%) scale(var(--sc,1));opacity:1}
+.k.in{transform:translate(calc(-50% + var(--zx,0px)),calc(-50% + var(--zy,0px))) scale(calc(var(--sc,1) * var(--zm,1)));opacity:1}
+.k.on{touch-action:none}
+.k.zooming{transition:none!important}
+#rdback,#rdskip{display:none!important}   /* Ken, 14 Dec: Back and Forward are faint arrows on the screen's edges now */
+.nav{position:fixed;top:46%;width:48px;height:120px;transform:translateY(-50%);z-index:6;display:none;align-items:center;justify-content:center;border:0;background:none;color:#fff;font-size:46px;line-height:1;opacity:.3;text-shadow:0 1px 6px rgba(0,0,0,.6);padding:0;-webkit-tap-highlight-color:transparent}
+.nav.on{display:flex}
+#navBack{left:0;padding-left:env(safe-area-inset-left)}
+#navFwd{right:0;padding-right:env(safe-area-inset-right)}
+#ppZoom{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 92px);z-index:6;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;font-size:20px;opacity:.45;padding:0;display:none}
+#ppZoom.on{display:block}
 .k.out{transform:translate(-50%,-50%) scale(calc(var(--sc,1) * .3));opacity:0;transition:transform .25s,opacity .25s}
 .k img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .k .w{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);
@@ -467,7 +476,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     el.style.left = spot.x + "px"; el.style.top = spot.y + "px"; el.style.setProperty("--sc", sc);
     el._r = { x: spot.x, y: spot.y, w: wPx * sc, h: hPx * sc }; el._it = it;
     field.appendChild(el);
-    if (centred) { el.classList.add("on"); lastTapped = el; }
+    if (centred) { el.classList.add("on"); lastTapped = el; setZoomOn(el); }
     fit(el.querySelector(".w"));
     var img = el.querySelector("img");
     if (!img.complete) img.addEventListener("load", function () { fit(el.querySelector(".w")); });
@@ -475,11 +484,12 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     el.addEventListener("click", function (e) {
       if (e.target.classList.contains("x")) { remove(el); return; }
       if (e.target.classList.contains("say")) { reader.run([{ label: label(it), text: speech(it) }]); return; }
+      if (zMoved) return;   // a pinch or a drag is not a tap
       if (window.__playTap) window.__playTap();   // Ken, 14 Dec: tapping the cup / kernel / drop plays, pauses or resumes
       // the kernel tapped before this one goes away (7 Dec)
       if (lastTapped && lastTapped !== el && lastTapped.parentNode) remove(lastTapped);
       lastTapped = el;
-      el.classList.add("on"); field.appendChild(el);
+      el.classList.add("on"); field.appendChild(el); setZoomOn(el);
       // blow it up: to the middle, full size (or as big as the space allows)
       var a = area();
       el.style.left = a.W / 2 + "px"; el.style.top = (a.top + a.bottom) / 2 + "px";
@@ -489,6 +499,29 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       fit(w);
     });
   }
+  /* Ken, 14 Dec: "the image in the middle to be zoomable if we want to make the text bigger". Pinch with two fingers, drag to move it when it is bigger,
+     or tap the little magnifier to step 1x, 1.5x, 2x. The size is kept. */
+  var zm = Math.max(1, Math.min(2.6, +store.get("pp_zoom", "1") || 1)), zx = 0, zy = 0, zMoved = false, zpts = {}, z0 = 1, d0 = 0, pan0 = null;
+  function setZoomOn(el) { if (!el) return; el.style.setProperty("--zm", zm); el.style.setProperty("--zx", zx + "px"); el.style.setProperty("--zy", zy + "px"); }
+  function zoomAll() { [].forEach.call(field.querySelectorAll(".k.on"), setZoomOn); }
+  function zClamp() { var m = (zm - 1) * 200; zx = Math.max(-m, Math.min(m, zx)); zy = Math.max(-m, Math.min(m, zy)); if (zm <= 1.001) { zx = 0; zy = 0; } }
+  window.__zMoved = function () { return zMoved; };
+  field.addEventListener("pointerdown", function (e) {
+    var k = e.target.closest && e.target.closest(".k.on"); if (!k) return;
+    zMoved = false; zpts[e.pointerId] = { x: e.clientX, y: e.clientY }; var ids = Object.keys(zpts);
+    if (ids.length === 2) { var a = zpts[ids[0]], b = zpts[ids[1]]; d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; z0 = zm; k.classList.add("zooming"); }
+    else pan0 = { x: e.clientX, y: e.clientY, zx: zx, zy: zy };
+  }, true);
+  field.addEventListener("pointermove", function (e) {
+    if (!zpts[e.pointerId]) return; zpts[e.pointerId] = { x: e.clientX, y: e.clientY }; var ids = Object.keys(zpts), k = field.querySelector(".k.on"); if (!k) return;
+    if (ids.length >= 2) { var a = zpts[ids[0]], b = zpts[ids[1]]; zm = Math.max(1, Math.min(2.6, z0 * (Math.hypot(a.x - b.x, a.y - b.y) / d0))); zMoved = true; zClamp(); zoomAll(); }
+    else if (zm > 1.001 && pan0) { var dx = e.clientX - pan0.x, dy = e.clientY - pan0.y; if (Math.abs(dx) + Math.abs(dy) > 8) zMoved = true; if (zMoved) { zx = pan0.zx + dx; zy = pan0.zy + dy; zClamp(); zoomAll(); } }
+  }, true);
+  function zEnd(e) { delete zpts[e.pointerId]; if (!Object.keys(zpts).length) { [].forEach.call(field.querySelectorAll(".k.zooming"), function (k) { k.classList.remove("zooming"); }); store.set("pp_zoom", String(Math.round(zm * 100) / 100)); pan0 = null; } else { var id = Object.keys(zpts)[0]; pan0 = { x: zpts[id].x, y: zpts[id].y, zx: zx, zy: zy }; } }
+  field.addEventListener("pointerup", zEnd, true); field.addEventListener("pointercancel", zEnd, true);
+  (function () { var zb = document.createElement("button"); zb.id = "ppZoom"; zb.setAttribute("aria-label", "Make it bigger"); zb.textContent = "\uD83D\uDD0D"; document.body.appendChild(zb);
+    zb.addEventListener("click", function () { zm = zm < 1.25 ? 1.5 : zm < 1.75 ? 2 : 1; zClamp(); zoomAll(); store.set("pp_zoom", String(zm)); });
+    setInterval(function () { zb.classList.toggle("on", !!field.querySelector(".k.on")); }, 400); })();
   function remove(el) { el.classList.add("out"); setTimeout(function () { el.remove(); if (!field.children.length) document.getElementById("clear").style.display = "none"; }, 260); }
   // the round button: one tap = 1, two quick taps = a handful
   // (button-only version: Scripture on the left pops verses, Testimony on the right pops testimonies)
@@ -997,10 +1030,34 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       var idle = document.getElementById("ppIdle");
       if (idle) { var on0 = !busy && !field.querySelector(".k:not(.out)") && !startCard.classList.contains("on"); idle.classList.toggle("on", on0);
         if (on0) { var im = idle.querySelector("img"), src = (window.JCUP ? JCUP.pick(0) : D.kernels[0]).src; if (im.getAttribute("src") !== src) im.src = src; } }
+      [].forEach.call(document.querySelectorAll(".nav"), function (n) { n.classList.toggle("on", busy); });
       var pb = document.getElementById("ppPaused"); if (pb) pb.classList.toggle("on", pz);
       pw.title = pz ? "Carry on reading" : busy ? "Pause the voice and the music" : "Play: start the voice and the music together"; }
     setInterval(drawPower, 300);
-    window.__playTap = function () { if (reader.busy()) { reader.pause(); drawPower(); } else setPower(true); };
+    (function () {   /* Ken, 14 Dec: Back and Forward as faint arrows on the edges of the screen */
+      [["navBack", "\u2039", "Back: the one before", "rdback"], ["navFwd", "\u203A", "Forward: the next one", "rdskip"]].forEach(function (x) {
+        var b = document.createElement("button"); b.id = x[0]; b.className = "nav"; b.textContent = x[1]; b.title = x[2]; b.setAttribute("aria-label", x[2]);
+        document.body.appendChild(b); b.addEventListener("click", function () { document.getElementById(x[3]).click(); }); });
+    })();
+    /* Ken, 14 Dec: "if I wanted to pause this with my AirPods ... click once ... compatible with iPhone and Android." The phone's media controls (AirPods, lock screen,
+       Android notification) work for a page only while it has a playing audio element, so a silent one loops while it reads. Play, Pause, Next and Back are wired to it. */
+    var ma = null, ms = navigator.mediaSession;
+    function silent() { try { var n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = function (o, t) { for (var i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+      for (var i = 0; i < n; i++) b[44 + i] = 128; var a = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); a.loop = true; return a; } catch (e) { return null; } }
+    function syncMedia() { if (!ms) return; var busy = reader.busy(), pz = busy && reader.paused();
+      if (!ma) return;
+      if (busy && !pz) { if (ma.paused) { var q = ma.play(); if (q && q.catch) q.catch(function () {}); } } else if (!ma.paused) ma.pause();
+      try { ms.playbackState = busy && !pz ? "playing" : "paused"; } catch (e) {} }
+    if (ms) { try { ma = silent(); ms.metadata = new MediaMetadata({ title: BRAND.app, artist: "MannaFish" });
+      var H = function (n, f) { try { ms.setActionHandler(n, f); } catch (e) {} };
+      H("play", function () { if (ma) { var q = ma.play(); if (q && q.catch) q.catch(function () {}); } if (reader.busy()) { if (reader.paused()) reader.pause(); } else setPower(true); drawPower(); });
+      H("pause", function () { if (reader.busy() && !reader.paused()) reader.pause(); if (ma) ma.pause(); drawPower(); });
+      H("stop", function () { document.getElementById("rdstop").click(); });
+      H("nexttrack", function () { reader.skip(); }); H("previoustrack", function () { reader.back(); });
+    } catch (e) {} }
+    setInterval(syncMedia, 300);
+    window.__playTap = function () { if (ma && ma.paused) { var q1 = ma.play(); if (q1 && q1.catch) q1.catch(function () {}); } if (reader.busy()) { reader.pause(); drawPower(); } else setPower(true); };
     (function () {   /* Ken, 14 Dec: "the coffee cup or the kernel or the rain should be where you tap to play, pause or resume" */
       var idle = document.createElement("div"); idle.id = "ppIdle"; idle.setAttribute("role", "button"); idle.setAttribute("aria-label", "Play");
       var k0 = (window.JCUP ? JCUP.pick(0) : D.kernels[0]);
@@ -1015,7 +1072,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       d(); })();
     function wake() { if (musicWas) { musicWas = false; music.set(true, true); } }
     function setPower(v) { power = !!v; store.set("pp_power", power ? "on" : "off"); drawPower();
-      if (power) { blocked = false; wake(); if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
+      if (power) { if (ma) { var q0 = ma.play(); if (q0 && q0.catch) q0.catch(function () {}); } blocked = false; wake(); if (music.isOn()) music.arm(); readRound(); } else reader.stop(); }
     pw.addEventListener("click", function () { window.__playTap(); });
     document.getElementById("rdstop").addEventListener("click", function () {
       /* Ken, 14 Dec: Stop did not stop the music. Now Stop ends the voice and the music; Play brings the music back */
