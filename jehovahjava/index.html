@@ -218,6 +218,9 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <h3>Scene</h3>
   <div class="opts" id="setScene"></div>
   <div class="note">The picture in the background.</div>
+  <h3>Cup</h3>
+  <div id="cupSet"></div>
+  <div class="note">Pick the cup, side or top view, and its color. The cups on the screen change at once.</div>
   <h3>Voice</h3>
   <div class="opts" id="setVoice"></div>
   <div class="note">Tap a voice to hear it. While it is reading, the new voice starts with the next one.</div>
@@ -281,6 +284,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   </div>
 </footer>
 <script src="/popcorn/app/data.js"></script>
+<script src="/jehovahjava/cups.js"></script>
 <script>window.POPCORN.kernels = [{"src":"/jehovahjava/cup-1.svg","ar":1.15,"box":[0.21,0.25,0.66,0.75]},{"src":"/jehovahjava/cup-2.svg","ar":1.15,"box":[0.21,0.25,0.66,0.75]},{"src":"/jehovahjava/cup-3.svg","ar":1.15,"box":[0.21,0.25,0.66,0.75]}];</script>
 <script src="/popcorn/app/prophecy.js"></script>
 <script src="/popcorn/app/scenes.js"></script>
@@ -381,7 +385,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     if (live.length >= MAX) remove(live[0]);
     turn.k = (turn.k + 1) % D.kernels.length; turn.s = (turn.s + 1) % SIZES.length;
     store.set("jj_kernel", turn.k); store.set("jj_size", turn.s);
-    var ker = D.kernels[turn.k], it = forced || nextItem(only);
+    var ker = (window.JCUP ? JCUP.pick(turn.k) : D.kernels[turn.k]), it = forced || nextItem(only);
     var base = Math.min(innerWidth * 0.82, 360), wPx = base * (0.78 + 0.22 * SIZES[turn.s]), hPx = wPx / ker.ar;
     var el = document.createElement("div"); el.className = "k"; el.style.width = wPx + "px"; el.style.height = hPx + "px";
     // Ken, 7 Dec: "All testimonies need to be in quotations. And saved as anonymous testimony. Replace the word
