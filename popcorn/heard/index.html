@@ -180,6 +180,7 @@ html[data-day] #gear,html[data-day] #mus:not(.on),html[data-day] #clear,html[dat
 .row{gap:8px}
 .side.brew{display:block;min-width:0;width:31vw;max-width:124px;min-height:66px;padding:7px 5px 8px;border-radius:16px;font-size:15px;line-height:1.12;font-weight:800;border:2px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .side.brew small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
+.side.brew .cnt{display:block;font-style:normal;font-size:8px;font-weight:700;letter-spacing:.05em;opacity:.7;margin-top:3px}
 .side.brew[data-s="1"]{background:var(--b1);color:var(--b1i)}
 .side.brew[data-s="2"]{background:var(--b2);color:var(--b2i)}
 .side.brew[data-s="3"]{background:var(--b3);color:var(--b3i);border-color:var(--b3e)}
@@ -960,7 +961,10 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     hello: "Welcome to Prophetic Popcorn. Grab a seat. The show is about to begin.", ready: "Your popcorn is ready", bye: "Now sit back, and enjoy the show." };
   [["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popS", "s", "one scripture"], ["popP", "p", "the Word of the Prophets: God speaking in the Scriptures"], ["popC", "c", "the things you wrote or said yourself"]].forEach(function (x) {
     var b = document.getElementById(x[0]), n = BRAND[x[1]]; b.querySelector("small").textContent = n[1]; b.querySelector("span").textContent = n[0];
-    b.title = n[0] + ": " + x[2]; });
+    b.title = n[0] + ": " + x[2];
+    /* Ken, 14 Dec: the number of quotes / scriptures / prophecies in very tiny writing on each tab */
+    var cn = { t: [D.testimonies, "quotes"], s: [D.verses, "scriptures"], p: [D.prophecies, "prophecies"] }[x[1]];
+    if (cn && cn[0] && cn[0].length) { var em = document.createElement("em"); em.className = "cnt"; em.textContent = cn[0].length + " " + cn[1]; b.appendChild(em); } });
   (function () {
     // Ken, 9 Dec (later): "I think we need something easy to start the audio working, like a power button, maybe. Turn on and off
     // switch. If it's on, it starts playing automatically." The power switch sits under the three. On: Read all, and when the round
