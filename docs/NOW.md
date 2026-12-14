@@ -304,3 +304,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 14 Dec: tiny counts on the three tabs (119 quotes, 120 scriptures, 167 prophecies). Ken to say if prophecies should be 120.
 - 14 Dec: faint edge arrows replace Back/Forward; pinch zoom; AirPods/lock-screen controls (needs a real-phone test by Ken).
 - 14 Dec: music starts at the tap, voice follows 2 s later (all apps). Waiting on Ken: yes to a hint that the music note pauses the music.
+- 14 Dec: Popcorn opens on a movie theater screen with curtains (Popcorn only). Ken to try on the phone.
