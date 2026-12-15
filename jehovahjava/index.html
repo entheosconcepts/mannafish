@@ -274,6 +274,9 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <h3>Voice</h3>
   <div class="opts" id="setVoice"></div>
   <div class="note">Tap a voice to hear it. If it is reading, that same one starts again right away in the new voice.</div>
+  <h3>Save for offline</h3>
+  <div class="opts" id="setOff"></div>
+  <div class="note" id="setOffNote"></div>
   <h3>Start when I open it</h3>
   <div class="opts" id="setAuto"></div>
   <div class="note">Off: it waits for you to tap Play. On: it starts reading by itself when you open the app.</div>
@@ -1264,7 +1267,41 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   // Settings
   var sets = document.getElementById("sets"), sv = document.getElementById("setVoice"), sg = document.getElementById("setGap");
   var spn = document.getElementById("setPaceN"), spm = document.getElementById("setPaceM"), smk = document.getElementById("setMusKind"), sm = document.getElementById("setMus"), mv = document.getElementById("musVol"), mp = document.getElementById("musPct");
+  /* Ken, 15 Dec: "download all of them" so the readings play with no connection. Fetches every clip in the chosen voice; the service worker (/mf-sw.js) keeps each
+     one. A clip made before comes back at once; a new one is made once on the server and kept for everyone. The server allows about 400 new clips an hour per phone,
+     so a busy answer stops it politely and Save carries on from where it was. */
+  var offBusy = false, offStop = false, offMsg = "";
+  function offUrls() {
+    var items = [], urls = [], seen = {}, mineAll = loadJ("jj_mine");
+    D.verses.forEach(function (v) { items.push({ kind: "s", text: v.text, ref: v.ref }); });
+    D.testimonies.forEach(function (t) { items.push({ kind: "t", text: t.text }); });
+    (D.prophecies || []).forEach(function (q) { items.push({ kind: "p", text: q.text, ref: q.ref }); });
+    (Array.isArray(mineAll) ? mineAll : []).forEach(function (m) { items.push({ kind: "t", text: m.t }); });
+    items.forEach(function (it) { chunks(speech(it)).forEach(function (pt) { var u = sayUrl(pt); if (!seen[u]) { seen[u] = 1; urls.push(u); } }); });
+    return urls;
+  }
+  function vName() { for (var i = 0; i < VOICES.length; i++) if (VOICES[i][0] === VOICE) return VOICES[i][1]; return VOICE; }
+  function drawOff() {
+    var box = document.getElementById("setOff"), note = document.getElementById("setOffNote"); if (!box) return;
+    var done = store.get("jj_off_" + VOICE, "");
+    box.innerHTML = '<button data-o="go"' + (offBusy ? "" : (done ? ' class="on"' : "")) + ">" + (offBusy ? "Stop saving" : done ? "Saved. Update " + vName() : "Save all in " + vName()) + "</button>";
+    note.textContent = offMsg || (done ? "Everything is saved in " + vName() + " on this phone (" + done + " readings). It plays with no connection." : "Saves every reading in the voice you picked on this phone, so it plays with no connection. Best on Wi-Fi. It can take a few minutes.");
+  }
+  async function offRun() {
+    if (offBusy) { offStop = true; return; }
+    var urls = offUrls(), total = urls.length, n = 0, bad = "", i = 0; offBusy = true; offStop = false; offMsg = "Saving 0 of " + total + "..."; drawOff();
+    async function worker() { while (!offStop && !bad && i < urls.length) { var u = urls[i++];
+      try { var r = await fetch(u); if (r.ok) { await r.blob(); n++; } else bad = (r.status === 429 || r.status === 503) ? "busy" : "err"; } catch (e) { bad = "offline"; }
+      offMsg = "Saving " + n + " of " + total + "..."; drawOff(); } }
+    await Promise.all([worker(), worker(), worker()]);
+    offBusy = false;
+    if (n >= total) { store.set("jj_off_" + VOICE, String(total)); offMsg = "Saved all " + total + " readings in " + vName() + "."; }
+    else offMsg = (bad === "busy" ? "The voice needs a rest. " : bad === "offline" ? "The connection dropped. " : "Stopped. ") + "Saved " + n + " of " + total + ". Tap Save again later to carry on.";
+    drawOff();
+  }
+  document.getElementById("setOff").addEventListener("click", function (e) { if (e.target.getAttribute && e.target.getAttribute("data-o")) { offMsg = ""; offRun(); } });
   function drawSets() {
+    drawOff();
     sv.innerHTML = VOICES.map(function (v) { return '<button data-v="' + v[0] + '" title="Read with ' + v[1] + ' (' + v[2] + ')"' + (v[0] === VOICE ? ' class="on"' : "") + ">" + v[1] + "<small>" + v[2] + "</small></button>"; }).join("");
     sm.innerHTML = '<button data-m="on" title="Play soft background music"' + (music.isOn() ? ' class="on"' : "") + ">On</button>"
       + '<button data-m="off" title="No background music"' + (music.isOn() ? "" : ' class="on"') + ">Off</button>";
