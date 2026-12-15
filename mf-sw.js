@@ -2,7 +2,7 @@
    Saves the three apps (Jehovah Java, Prophetic Popcorn, Refreshing Rain): their pages, quotes, pictures and scripts, so they open with no
    connection. The newest copy is used whenever there is a connection. Every voice clip that has been heard is kept too, so it plays again
    offline; a clip never heard offline is read by the phone's own voice. Nothing else on the site is touched. */
-var V = "mf-apps-v1", SAYV = "mf-say-v1", SAYMAX = 700;
+var V = "mf-apps-v1", SAYV = "mf-say-v1", SAYMAX = 3000;
 var SHELL = ["/jehovahjava/", "/jehovahjava/cups.js", "/jehovahjava/cup-1.svg", "/jehovahjava/cup-2.svg", "/jehovahjava/cup-3.svg", "/jehovahjava/icon-192.png", "/jehovahjava/manifest.webmanifest",
   "/popcorn/app/", "/popcorn/app/data.js", "/popcorn/app/prophecy.js", "/popcorn/app/scenes.js", "/popcorn/app/icon-192.png", "/popcorn/app/manifest.webmanifest",
   "/popcorn/heard/", "/refreshingrain/", "/refreshingrain/icon-192.png", "/refreshingrain/manifest.webmanifest",
