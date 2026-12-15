@@ -1205,21 +1205,24 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       if (e) { if (e.t === t) return true; e.t = t; } else { curId = "e" + Date.now(); a.unshift({ t: t, d: new Date().toISOString(), id: curId }); }
       saveJ("pp_mine", a.slice(0, 200)); msg("Saved on this phone."); draw(); return true;
     }
+    /* Ken, 15 Dec: new entries should also work offline. When an entry is finished (Save, Close, app left, or edited), its reading in the chosen voice is fetched
+       quietly so the phone keeps it. */
+    function keepClips(t) { try { if (!t || navigator.onLine === false) return; chunks(speech({ kind: "t", text: t })).forEach(function (pt) { fetch(sayUrl(pt)).then(function (r) { return r.ok ? r.blob() : null; }).catch(function () {}); }); } catch (e) {} }
     function later() { clearTimeout(atimer); atimer = setTimeout(autosave, 900); }
-    window.__mineFlush = function () { if (sheet.classList.contains("on") && ta.value.trim()) { autosave(); curId = null; ta.value = ""; cnt.textContent = "Up to 600 letters, a line or two is perfect."; } };
+    window.__mineFlush = function () { if (sheet.classList.contains("on") && ta.value.trim()) { autosave(); keepClips(ta.value.replace(/\s+/g, " ").trim().slice(0, 600)); curId = null; ta.value = ""; cnt.textContent = "Up to 600 letters, a line or two is perfect."; } };
     ta.addEventListener("input", function () { cnt.textContent = ta.value.length + " of 600 letters"; later(); });
-    document.addEventListener("visibilitychange", function () { if (document.hidden && sheet.classList.contains("on")) autosave(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && sheet.classList.contains("on")) { autosave(); keepClips(ta.value.replace(/\s+/g, " ").trim().slice(0, 600)); } });
     addEventListener("pagehide", function () { if (sheet.classList.contains("on")) autosave(); });
     document.getElementById("mineSave").addEventListener("click", function () {
       var t = ta.value.replace(/\s+/g, " ").trim(); if (!t) { msg("Write or say something first."); return; }
-      autosave(); curId = null; ta.value = ""; cnt.textContent = "Saved. Up to 600 letters, a line or two is perfect."; stopMic(); msg("Saved on this phone."); draw();
+      autosave(); keepClips(t.slice(0, 600)); curId = null; ta.value = ""; cnt.textContent = "Saved. Up to 600 letters, a line or two is perfect."; stopMic(); msg("Saved on this phone."); draw();
     });
     list.addEventListener("click", function (e) {
       var r = e.target.getAttribute && e.target.getAttribute("data-r"), x = e.target.getAttribute && e.target.getAttribute("data-x"), a = mine(), g = function (k) { return e.target.getAttribute && e.target.getAttribute(k); };
       if (g("data-c") != null && a[g("data-c")]) { var ci = +g("data-c"); if (e.target.checked) delete a[ci].off; else a[ci].off = true; saveJ("pp_mine", a); draw(); return; }
       if (g("data-e") != null) { editI = +g("data-e"); draw(); var te = document.getElementById("mEdit"); if (te) te.focus(); return; }
       if (g("data-n")) { editI = -1; draw(); return; }
-      if (g("data-s") != null && a[g("data-s")]) { var si = +g("data-s"), nt = (document.getElementById("mEdit").value || "").replace(/\s+/g, " ").trim().slice(0, 600); if (!nt) { msg("An entry can't be empty. Tap Delete to remove it."); return; } a[si].t = nt; saveJ("pp_mine", a); editI = -1; msg("Changes saved."); draw(); return; }
+      if (g("data-s") != null && a[g("data-s")]) { var si = +g("data-s"), nt = (document.getElementById("mEdit").value || "").replace(/\s+/g, " ").trim().slice(0, 600); if (!nt) { msg("An entry can't be empty. Tap Delete to remove it."); return; } a[si].t = nt; saveJ("pp_mine", a); keepClips(nt); editI = -1; msg("Changes saved."); draw(); return; }
       if (r != null && a[r]) { var it = itemOf(a[r]); close(); reader.run([{ label: label(it), text: speech(it), show: show(it) }]); }
       if (x != null && a[x]) { if (e.target.getAttribute("data-sure") !== "1") { e.target.setAttribute("data-sure", "1"); e.target.textContent = "Tap again to delete"; return; } a.splice(+x, 1); saveJ("pp_mine", a); draw(); }
     });
