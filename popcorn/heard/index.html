@@ -1192,14 +1192,27 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     function msg(t) { note.textContent = t || ""; note.style.display = t ? "block" : "none"; }
     function open() { draw(); msg(""); sheet.classList.add("on"); }
     window.__mineOpen = open;
-    function close() { stopMic(); sheet.classList.remove("on"); }
+    function close() { stopMic(); window.__mineFlush(); sheet.classList.remove("on"); }
     document.getElementById("mineOpen").addEventListener("click", open);
     document.getElementById("mineCancel").addEventListener("click", close);
     sheet.addEventListener("click", function (e) { if (e.target === sheet) close(); });
-    ta.addEventListener("input", function () { cnt.textContent = ta.value.length + " of 600 letters"; });
+    /* Ken, 15 Dec: "let them save automatically. Even if they don't click save." What is typed or said is kept as an entry a moment after the last
+       change (and when the sheet is closed or the app is left); more typing keeps updating that same entry. Save just finishes it and clears the box. */
+    var curId = null, atimer = null;
+    function autosave() {
+      clearTimeout(atimer); var t = ta.value.replace(/\s+/g, " ").trim().slice(0, 600); if (!t) return false;
+      var a = mine(), e = null; if (curId) for (var i = 0; i < a.length; i++) if (a[i].id === curId) { e = a[i]; break; }
+      if (e) { if (e.t === t) return true; e.t = t; } else { curId = "e" + Date.now(); a.unshift({ t: t, d: new Date().toISOString(), id: curId }); }
+      saveJ("pp_mine", a.slice(0, 200)); msg("Saved on this phone."); draw(); return true;
+    }
+    function later() { clearTimeout(atimer); atimer = setTimeout(autosave, 900); }
+    window.__mineFlush = function () { if (sheet.classList.contains("on") && ta.value.trim()) { autosave(); curId = null; ta.value = ""; cnt.textContent = "Up to 600 letters, a line or two is perfect."; } };
+    ta.addEventListener("input", function () { cnt.textContent = ta.value.length + " of 600 letters"; later(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && sheet.classList.contains("on")) autosave(); });
+    addEventListener("pagehide", function () { if (sheet.classList.contains("on")) autosave(); });
     document.getElementById("mineSave").addEventListener("click", function () {
-      var t = ta.value.replace(/\s+/g, " ").trim().slice(0, 600); if (!t) { msg("Write or say something first."); return; }
-      var a = mine(); a.unshift({ t: t, d: new Date().toISOString() }); saveJ("pp_mine", a.slice(0, 200)); ta.value = ""; cnt.textContent = "Saved. Up to 600 letters, a line or two is perfect."; stopMic(); msg("Saved on this phone."); draw();
+      var t = ta.value.replace(/\s+/g, " ").trim(); if (!t) { msg("Write or say something first."); return; }
+      autosave(); curId = null; ta.value = ""; cnt.textContent = "Saved. Up to 600 letters, a line or two is perfect."; stopMic(); msg("Saved on this phone."); draw();
     });
     list.addEventListener("click", function (e) {
       var r = e.target.getAttribute && e.target.getAttribute("data-r"), x = e.target.getAttribute && e.target.getAttribute("data-x"), a = mine(), g = function (k) { return e.target.getAttribute && e.target.getAttribute(k); };
@@ -1221,7 +1234,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
       if (!SR) { msg("This phone's browser can't type what you say. Tap the microphone on your keyboard instead."); return; }
       if (listening) { stopMic(); return; }
       try { rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; base = ta.value ? ta.value.replace(/\s+$/, "") + " " : "";
-        rec.onresult = function (ev) { var t = ""; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; ta.value = (base + t).slice(0, 600); cnt.textContent = ta.value.length + " of 600 letters"; };
+        rec.onresult = function (ev) { var t = ""; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; ta.value = (base + t).slice(0, 600); cnt.textContent = ta.value.length + " of 600 letters"; later(); };
         rec.onerror = function (ev) { msg(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "The microphone is not allowed. Allow it in your phone settings, or use the microphone on your keyboard." : "Could not hear that. Try again."); stopMic(); };
         rec.onend = function () { if (listening) stopMic(); };
         rec.start(); listening = true; mic.textContent = "⏹ Stop"; msg("Listening. Say it, then tap Stop.");
