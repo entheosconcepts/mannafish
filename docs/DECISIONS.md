@@ -1099,3 +1099,5 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 - **15 Dec: new own entries work offline too.** Ken asked whether new sayings save to the phone after "Save for offline". The text already saved on the phone; now, when an entry is finished (Save, Close, app left, or edited) while online, its reading in the chosen voice is fetched quietly so the service worker keeps it (`keepClips`). Other voices: tap Save for offline again. Test browser (stand-in server); not on a phone.
 
 - **15 Dec: quote 58 reworded by Ken.** "Speak your highest and best prayers and blessings upon those around you even if they are Only on your mind." replaces the old longer version (his exact words). Still 119 quotes.
+
+- **15 Dec: picture archive.** Ken sent sand dollars, sea glass and potato chips: "save these, separate them, one image per... maybe do scriptures on those at some point. Just archive them." Saved in `archive/images/` (sea-glass 5 cut-outs on clear, sand-dollars 5 in round clear frames, chips 6 single). Not used on the site. The 11 shark teeth he sent earlier were not saved (no instruction); ask if he wants them archived too.

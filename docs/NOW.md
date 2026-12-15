@@ -309,3 +309,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 15 Dec: Settings > Save for offline (per voice, 416 clips). Ken to tap it on Wi-Fi; may need a second tap an hour later (server limit).
 - 15 Dec: Create your own saves automatically as you type.
 - 15 Dec: finished own entries also save their voice reading for offline.
+- 15 Dec: sand dollar, sea glass and chip pictures archived (one each) in `archive/images/`; not on the site. Shark teeth not yet saved.
