@@ -131,6 +131,15 @@ html[data-heard] .dots{display:flex}
 #mine .cnt{margin-left:auto;font-size:13px;opacity:.7}
 #mine .it{border-top:1px solid rgba(0,0,0,.15);padding:10px 0}#mine .it .d{font-size:12px;opacity:.65}#mine .it .t{font:17px/1.4 Georgia,serif;margin:2px 0 6px;white-space:pre-wrap}
 #mine .it .btn{padding:7px 14px;font-size:14px}
+#mine details.mdet{margin-top:10px;border:2px solid rgba(0,0,0,.2);border-radius:14px;padding:0 12px 4px;background:rgba(255,255,255,.35)}
+#mine details.mdet>summary{cursor:pointer;font:800 17px -apple-system,Arial,sans-serif;padding:12px 0;list-style:none}
+#mine details.mdet>summary::-webkit-details-marker{display:none}
+#mine details.mdet>summary::after{content:"\25BE";float:right;font-size:20px}
+#mine details.mdet[open]>summary::after{content:"\25B4"}
+#mine .it .top{display:flex;align-items:center;gap:12px}
+#mine .it .top input{width:30px;height:30px;flex:none;accent-color:#1d5fa8}
+#mine .it.off .t{opacity:.5;text-decoration:line-through}
+#mine .it textarea{width:100%;box-sizing:border-box;font:17px/1.4 Georgia,serif;min-height:90px;margin:6px 0;border:2px solid #1d5fa8;border-radius:10px;padding:8px}
 #mine .priv{font-size:13px;opacity:.8;margin-top:10px}
 /* Ken, 9 Dec: "for both apps, provide a share this app button so I can copy and text it to anybody" */
 #share{position:fixed;top:calc(env(safe-area-inset-top) + 54px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
@@ -362,7 +371,7 @@ html[data-day] header p{color:#0b2a55}
     return list[idx[last]];
   }
   /* Ken, 14 Dec: a fourth tab (Creators Blend): the things the person wrote or said themselves */
-  function myList() { var a = loadJ("ir_mine"); return Array.isArray(a) ? a : []; }
+  function myList() { var a = loadJ("ir_mine"); return Array.isArray(a) ? a.filter(function (m) { return !m.off; }) : []; }   /* Ken, 15 Dec: unticked entries are kept but not read */
   function nextItem(only) {
     var k = only ? only : kind === "mix" ? ["s", "t", "p"][Math.floor(Math.random() * 3)] : kind;
     if (k === "c" && myList().length) { var cc = draw("c", myList().map(function (m) { return { text: m.t }; })); return { kind: "t", text: cc.text }; }
@@ -1159,9 +1168,14 @@ html[data-day] header p{color:#0b2a55}
     function mine() { var a = loadJ("ir_mine"); return Array.isArray(a) ? a : []; }
     function itemOf(m) { return { kind: "t", text: m.t }; }
     function dateOf(m) { try { return new Date(m.d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
+    var editI = -1, detOpen = true;
     function draw() {
-      var a = mine(); empty.style.display = a.length ? "none" : "block"; allRow.style.display = a.length > 1 ? "flex" : "none";
-      list.innerHTML = a.map(function (m, i) { return '<div class="it"><div class="d">' + esc(dateOf(m)) + '</div><div class="t">' + esc(m.t) + '</div><button class="btn" data-r="' + i + '" type="button">Read to me</button> <button class="btn o" data-x="' + i + '" type="button">Delete</button></div>'; }).join("");
+      var a = mine(), on = a.filter(function (m) { return !m.off; }).length; empty.style.display = a.length ? "none" : "block"; allRow.style.display = on > 1 ? "flex" : "none";
+      list.innerHTML = !a.length ? "" : '<details class="mdet"' + (detOpen ? " open" : "") + '><summary>Your own (' + on + ' of ' + a.length + ' ticked to read)</summary>' + a.map(function (m, i) {
+        return '<div class="it' + (m.off ? " off" : "") + '"><div class="top"><input type="checkbox" data-c="' + i + '" id="mc' + i + '" aria-label="Include in the reading"' + (m.off ? "" : " checked") + '><label for="mc' + i + '" class="d">' + esc(dateOf(m)) + "</label></div>"
+          + (editI === i ? '<textarea id="mEdit" maxlength="600">' + esc(m.t) + '</textarea><button class="btn" data-s="' + i + '" type="button">Save changes</button> <button class="btn o" data-n="1" type="button">Cancel</button>'
+            : '<div class="t">' + esc(m.t) + '</div><button class="btn" data-r="' + i + '" type="button">Read to me</button> <button class="btn o" data-e="' + i + '" type="button">Edit</button> <button class="btn o" data-x="' + i + '" type="button">Delete</button>') + "</div>"; }).join("") + "</details>";
+      var dt = list.querySelector("details"); if (dt) dt.addEventListener("toggle", function () { detOpen = dt.open; });
     }
     function msg(t) { note.textContent = t || ""; note.style.display = t ? "block" : "none"; }
     function open() { draw(); msg(""); sheet.classList.add("on"); }
@@ -1176,12 +1190,16 @@ html[data-day] header p{color:#0b2a55}
       var a = mine(); a.unshift({ t: t, d: new Date().toISOString() }); saveJ("ir_mine", a.slice(0, 200)); ta.value = ""; cnt.textContent = "Saved. Up to 600 letters, a line or two is perfect."; stopMic(); msg("Saved on this phone."); draw();
     });
     list.addEventListener("click", function (e) {
-      var r = e.target.getAttribute && e.target.getAttribute("data-r"), x = e.target.getAttribute && e.target.getAttribute("data-x"), a = mine();
+      var r = e.target.getAttribute && e.target.getAttribute("data-r"), x = e.target.getAttribute && e.target.getAttribute("data-x"), a = mine(), g = function (k) { return e.target.getAttribute && e.target.getAttribute(k); };
+      if (g("data-c") != null && a[g("data-c")]) { var ci = +g("data-c"); if (e.target.checked) delete a[ci].off; else a[ci].off = true; saveJ("ir_mine", a); draw(); return; }
+      if (g("data-e") != null) { editI = +g("data-e"); draw(); var te = document.getElementById("mEdit"); if (te) te.focus(); return; }
+      if (g("data-n")) { editI = -1; draw(); return; }
+      if (g("data-s") != null && a[g("data-s")]) { var si = +g("data-s"), nt = (document.getElementById("mEdit").value || "").replace(/\s+/g, " ").trim().slice(0, 600); if (!nt) { msg("An entry can't be empty. Tap Delete to remove it."); return; } a[si].t = nt; saveJ("ir_mine", a); editI = -1; msg("Changes saved."); draw(); return; }
       if (r != null && a[r]) { var it = itemOf(a[r]); close(); reader.run([{ label: label(it), text: speech(it), show: show(it) }]); }
       if (x != null && a[x]) { if (e.target.getAttribute("data-sure") !== "1") { e.target.setAttribute("data-sure", "1"); e.target.textContent = "Tap again to delete"; return; } a.splice(+x, 1); saveJ("ir_mine", a); draw(); }
     });
     document.getElementById("mineAll").addEventListener("click", function () {
-      var a = mine(); if (!a.length) return; close();
+      var a = mine().filter(function (m) { return !m.off; }); if (!a.length) return; close();
       reader.run(a.map(function (m) { var it = itemOf(m); return { label: label(it), text: speech(it), show: show(it) }; }));
     });
     // dictation: the phone's own speech recognition types what is said (no sound is kept)
@@ -1198,6 +1216,8 @@ html[data-day] header p{color:#0b2a55}
       } catch (e) { msg("Could not start the microphone."); stopMic(); }
     });
   })();
+  /* Ken, 15 Dec: works with no connection. The service worker (/mf-sw.js) keeps the app, the quotes and every voice clip already heard. */
+  try { if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("/mf-sw.js").catch(function () {}); } catch (e) {}
   // Settings
   var sets = document.getElementById("sets"), sv = document.getElementById("setVoice"), sg = document.getElementById("setGap");
   var spn = document.getElementById("setPaceN"), spm = document.getElementById("setPaceM"), smk = document.getElementById("setMusKind"), sm = document.getElementById("setMus"), mv = document.getElementById("musVol"), mp = document.getElementById("musPct");
