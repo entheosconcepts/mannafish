@@ -1101,3 +1101,5 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 - **15 Dec: quote 58 reworded by Ken.** "Speak your highest and best prayers and blessings upon those around you even if they are Only on your mind." replaces the old longer version (his exact words). Still 119 quotes.
 
 - **15 Dec: picture archive.** Ken sent sand dollars, sea glass and potato chips: "save these, separate them, one image per... maybe do scriptures on those at some point. Just archive them." Saved in `archive/images/` (sea-glass 5 cut-outs on clear, sand-dollars 5 in round clear frames, chips 6 single). Not used on the site. The 11 shark teeth he sent earlier were not saved (no instruction); ask if he wants them archived too.
+
+- **15 Dec: shark teeth archived.** Ken: "archive them as well." 11 files (6 white/cream, 5 black), one tooth each, on clear, in `archive/images/shark-teeth/`. Not used on the site. Ken is using them in a theme he is building.

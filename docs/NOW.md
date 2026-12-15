@@ -310,3 +310,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 15 Dec: Create your own saves automatically as you type.
 - 15 Dec: finished own entries also save their voice reading for offline.
 - 15 Dec: sand dollar, sea glass and chip pictures archived (one each) in `archive/images/`; not on the site. Shark teeth not yet saved.
+- 15 Dec: shark teeth archived (6 white, 5 black, one each) in `archive/images/shark-teeth/`; not on the site.
