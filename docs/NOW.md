@@ -311,3 +311,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 15 Dec: finished own entries also save their voice reading for offline.
 - 15 Dec: sand dollar, sea glass and chip pictures archived (one each) in `archive/images/`; not on the site. Shark teeth not yet saved.
 - 15 Dec: shark teeth archived (6 white, 5 black, one each) in `archive/images/shark-teeth/`; not on the site.
+- 15 Dec: new tab layout (step 1) built: Prayers | Scripture+Prophets | Quotes over Signature Blend | Community Blend; hearts keep items in Signature Blend. Waiting on Ken: prayers to fill the first tab, tab names OK?, then steps 2 (sharing) and 3 (prayer submissions).

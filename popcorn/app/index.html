@@ -195,16 +195,18 @@ html[data-day] #gear,html[data-day] #mus:not(.on),html[data-day] #clear,html[dat
 :root{--b1:#ffe7a3;--b1i:#4a2a02;--b2:#e8b830;--b2i:#3b1e02;--b3:#9c1c12;--b3i:#ffe9b0;--b3e:#ffcf4a}
 #pop{display:none!important}
 .row{gap:8px}
-.side.brew{display:block;min-width:0;width:31vw;max-width:124px;min-height:66px;padding:7px 5px 8px;border-radius:16px;font-size:15px;line-height:1.12;font-weight:800;border:2px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.side.brew{display:block;min-width:0;width:31vw;max-width:124px;min-height:92px;padding:7px 5px 8px;border-radius:16px;font-size:15px;line-height:1.12;font-weight:800;border:2px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .side.brew small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:2px}
 .side.brew .cnt{display:block;font-style:normal;font-size:8px;font-weight:700;letter-spacing:.05em;opacity:.7;margin-top:3px}
 .side.brew[data-s="1"]{background:var(--b1);color:var(--b1i)}
 .side.brew[data-s="2"]{background:var(--b2);color:var(--b2i)}
 .side.brew[data-s="3"]{background:var(--b3);color:var(--b3i);border-color:var(--b3e)}
 .side.brew[data-s="4"]{background:#fff6e0;color:#3a1d00;border-color:#e0a800}
-#popC.side.brew{display:block;width:auto;max-width:none;min-width:210px;min-height:0;margin:8px auto 0;padding:9px 20px;font-size:16px}
-#popC.side.brew small{display:inline;margin:0 8px 0 0}
-html[data-heard] #popC{display:none}
+#row2{margin-top:-4px}
+.side.brew[data-s="5"]{background:#dff0ff;color:#0b2a4a;border-color:#5aa0d8}
+.k .hrt{position:absolute;top:2%;right:calc(4% + 38px);width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#ff9bb0;font-size:17px;line-height:30px;padding:0;display:none;pointer-events:auto}
+.k.on .hrt{display:block}
+.k .hrt.h{color:#ff2f5b;background:rgba(255,255,255,.9)}
 .side.brew:active{transform:scale(.95)}
 #hint{display:none}
 .side.brew.on{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 14px rgba(255,255,255,.55)}
@@ -326,13 +328,16 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     <button data-k="mix" title="Pop a mix of scripture and testimony">Mix</button>
   </div>
   <div class="row">
-    <div class="sidecol"><button class="side brew" id="popT" data-s="1" title="Spirit-inspired quotes: one, shared anonymously"><small></small><span></span></button></div>
+    <div class="sidecol"><button class="side brew" id="popR" data-s="1" title="Prayers"><small></small><span></span></button></div>
     <div class="sidecol"><button class="side brew" id="popS" data-s="2" title="Scripture: one verse"><small></small><span></span></button></div>
     <button id="pop" title="Pop one: a scripture or a testimony" aria-label="Pop">🍿</button>
-    <div class="sidecol"><button class="side brew" id="popP" data-s="3" title="Word of the Prophets: God speaking in the Scriptures"><small></small><span></span></button></div>
+    <div class="sidecol"><button class="side brew" id="popT" data-s="3" title="Spirit-inspired quotes: one, shared anonymously"><small></small><span></span></button></div>
+  </div>
+  <div class="row" id="row2">
+    <div class="sidecol"><button class="side brew" id="popC" data-s="4" title="Your own mix: what you wrote, said or hearted"><small></small><span></span></button></div>
+    <div class="sidecol"><button class="side brew" id="popM" data-s="5" title="Community Blend: what others share"><small></small><span></span></button></div>
   </div>
   <div class="hint" id="hint">Tap once for 1. Tap twice for a handful of 5.</div>
-  <button class="side brew" id="popC" data-s="4" title="Your own: what you wrote or said"><small></small><span></span></button>
   <button id="mineOpen" title="Write down what God has shown you, and hear it read back">&#9997;&#65039; Create your own</button>
   <div class="pw"><button id="ppPower" title="Play: start the voice and the music together. Tap again to pause."><span class="ic">▶</span><span class="lbl">Play</span></button></div>
   <div id="rdbar"><span id="rdtxt">Reading</span><button id="rdback" title="Back: go to the one before">⏮ Back</button><button id="rdpause" title="Pause the reading">Pause</button><button id="rdskip" title="Forward: go on to the next one">Forward ⏭</button><button id="rdstop" class="st" title="Stop reading">Stop</button></div>
@@ -361,7 +366,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   // so Read all, Shuffled and the pops never say one twice. (One near-twin testimony was also taken off the server list.)
   function sameKey(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
   function uniq(list) { var seen = {}; return (list || []).filter(function (x) { var k = sameKey(x.text); if (!k || seen[k]) return false; seen[k] = 1; return true; }); }
-  D.prophecies = uniq(D.prophecies); D.verses = uniq(D.verses); D.testimonies = uniq(D.testimonies); D.jokes = uniq(D.jokes);
+  D.prayers = uniq(D.prayers); D.prophecies = uniq(D.prophecies); D.verses = uniq(D.verses); D.testimonies = uniq(D.testimonies); D.jokes = uniq(D.jokes);
   function loadJ(k) { try { return JSON.parse(store.get(k, "") || "null"); } catch (e) { return null; } }
   function saveJ(k, v) { store.set(k, JSON.stringify(v)); }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -383,9 +388,13 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   }
   /* Ken, 14 Dec: a fourth tab (Creators Blend): the things the person wrote or said themselves */
   function myList() { var a = loadJ("pp_mine"); return Array.isArray(a) ? a.filter(function (m) { return !m.off; }) : []; }   /* Ken, 15 Dec: unticked entries are kept but not read */
+  /* Ken, 15 Dec: Scripture now holds the verses and the Prophets together (one tab) */
+  function scripts() { return (D.verses || []).concat(D.prophecies || []); }
   function nextItem(only) {
     var k = only ? only : kind === "mix" ? ["s", "t", "p"][Math.floor(Math.random() * 3)] : kind;
-    if (k === "c" && myList().length) { var cc = draw("c", myList().map(function (m) { return { text: m.t }; })); return { kind: "t", text: cc.text }; }
+    if (k === "c" && myList().length) { var cc = draw("c", myList().map(function (m) { return { text: m.t, ref: m.ref, kind: m.kind }; })); return { kind: cc.kind || "t", text: cc.text, ref: cc.ref }; }
+    if (k === "r" && D.prayers && D.prayers.length) { var pq = draw("r", D.prayers); return { kind: "r", text: pq.text }; }
+    if (k === "s") { var sv = draw("s", scripts()); return { kind: "s", text: sv.text, ref: sv.ref }; }
     if (k === "p" && D.prophecies && D.prophecies.length) { var pr = draw("p", D.prophecies); return { kind: "p", text: pr.text, ref: pr.ref }; }
     if (k === "t" && D.testimonies.length) { var t = draw("t", D.testimonies); return { kind: "t", text: t.text }; }
     if (k === "j") { var j = draw("j", D.jokes); return { kind: "j", text: j.text, punch: j.punch }; }
@@ -489,7 +498,8 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     // know it's not a scripture. Because if it's a scripture, I'll have the scripture reference there." No label at all.
     if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
     el.innerHTML = '<img alt="" src="' + esc(ker.src) + '"><div class="w"' + (ker.taper ? ' data-taper="' + ker.taper.join(",") + '"' : "") + ' style="left:' + b[0] * 100 + "%;top:" + b[1] * 100 +
-      "%;width:" + (b[2] - b[0]) * 100 + "%;height:" + (b[3] - b[1]) * 100 + '%">' + words + '</div><button class="x" title="Put this kernel away" aria-label="Close">✕</button><button class="say" title="Read this one aloud" aria-label="Read aloud">🔊</button>';
+      "%;width:" + (b[2] - b[0]) * 100 + "%;height:" + (b[3] - b[1]) * 100 + '%">' + words + '</div><button class="x" title="Put this kernel away" aria-label="Close">✕</button><button class="hrt" title="Keep this in your Signature Blend" aria-label="Heart">♥</button><button class="say" title="Read this one aloud" aria-label="Read aloud">🔊</button>';
+    var hb = el.querySelector(".hrt"); if (window.__heartIs) { var hs = window.__heartIs(it); if (hs === 2) hb.style.display = "none"; else if (hs === 1) hb.classList.add("h"); }
     var spot, sc = 1, centred = false;
     if (cell) { spot = cell; sc = Math.min(1, cell.w * 0.98 / wPx, cell.h * 0.98 / hPx); }
     else {
@@ -510,6 +520,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("in"); }); });
     el.addEventListener("click", function (e) {
       if (e.target.classList.contains("x")) { remove(el); return; }
+      if (e.target.classList.contains("hrt")) { if (window.__heartTog) { var on = window.__heartTog(it); e.target.classList.toggle("h", on); } return; }
       if (e.target.classList.contains("say")) { reader.run([{ label: label(it), text: speech(it) }]); return; }
       if (zMoved) return;   // a pinch or a drag is not a tap
       if (window.__playTap) window.__playTap();   // Ken, 14 Dec: tapping the cup / kernel / drop plays, pauses or resumes
@@ -565,7 +576,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     document.getElementById("hint").textContent = "One at a time.";
     document.getElementById("popS").addEventListener("click", function () { pop(1, "s"); });
     document.getElementById("popT").addEventListener("click", function () { pop(1, "t"); });
-    document.getElementById("popP").addEventListener("click", function () { pop(1, "p"); });
+    document.getElementById("popR").addEventListener("click", function () { pop(1, "r"); });
     document.getElementById("pop").addEventListener("click", function () { pop(1, [Math.random() < 0.5 ? "s" : "t"]); });
   } else tapper("pop", null);
   document.getElementById("clear").addEventListener("click", function () { [].slice.call(field.children).forEach(remove); });
@@ -973,21 +984,28 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   // Ken, 9 Dec: "To hear testimonies only, or scripture only, or mix." The Read: choice (kept on the phone, Mix at first)
   // decides what Read one, Read all and Shuffled read.
   var readKind = store.get("pp_read", "t");
-  if (["s", "t", "p", "c"].indexOf(readKind) < 0) readKind = "t";
+  if (readKind === "p") readKind = "s";   /* the Prophets now live in Scripture */
+  if (["s", "t", "c", "r"].indexOf(readKind) < 0) readKind = "t";
   // Ken, 9 Dec: the lit brew tab is the kind. No mixing: Read one, Read all and Shuffled use only that tab.
-  var TABS = { t: "popT", s: "popS", p: "popP", c: "popC" };
+  var TABS = { r: "popR", s: "popS", t: "popT", c: "popC", m: "popM" };
   function showRead() { Object.keys(TABS).forEach(function (k) { var b = document.getElementById(TABS[k]); b.classList.toggle("on", k === readKind); b.setAttribute("aria-pressed", k === readKind ? "true" : "false"); }); document.getElementById("mineOpen").style.display = readKind === "c" ? "block" : "none"; }
-  Object.keys(TABS).forEach(function (k) { document.getElementById(TABS[k]).addEventListener("click", function () { readKind = k; store.set("pp_read", k); showRead();
+  Object.keys(TABS).forEach(function (k) { document.getElementById(TABS[k]).addEventListener("click", function () {
+    /* Ken, 15 Dec: Community Blend comes later; Prayers are added by Ken. Until then the tab says so and the reading stays where it is. */
+    if (k === "m") { tabNote("Community Blend is coming. It will hold what friends and others choose to share."); return; }
+    if (k === "r" && !(D.prayers || []).length) { tabNote("Prayers are being added. Check back soon."); return; }
+    readKind = k; store.set("pp_read", k); showRead();
     // Ken, 14 Dec: "if you switch brews, it needs to automatically skip to that brew. Stop the scripture and start the other one": while it is reading, switching tabs starts reading that tab at once
     if (k === "c" && !myList().length) { if (window.__mineOpen) window.__mineOpen(); return; }
     if (reader.busy()) readRound(); }, true); });
+  var tnT = null;
+  function tabNote(t) { var e = document.getElementById("rderr"); e.textContent = t; e.style.display = "block"; clearTimeout(tnT); tnT = setTimeout(function () { e.style.display = "none"; }, 4000); }
   showRead();
   function wholeList() {
     var k = readKind, out = [];
-    if (k === "s") D.verses.forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
+    if (k === "s") scripts().forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
+    if (k === "r") (D.prayers || []).forEach(function (q) { out.push({ kind: "r", text: q.text }); });
     if (k === "t") D.testimonies.forEach(function (t) { out.push({ kind: "t", text: t.text }); });
-    if (k === "p") (D.prophecies || []).forEach(function (p) { out.push({ kind: "p", text: p.text, ref: p.ref }); });
-    if (k === "c") myList().forEach(function (m) { out.push({ kind: "t", text: m.t }); });
+    if (k === "c") myList().forEach(function (m) { out.push({ kind: m.kind || "t", text: m.t, ref: m.ref }); });
     return out;
   }
   function readList(list) { reader.run(list.map(function (it) { return { label: label(it), text: speech(it), show: show(it) }; })); }
@@ -1015,14 +1033,15 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   // the InspireRain and Jehovah Java builds): Spirit-inspired quotes (the testimonies), Scripture, and the Word of the Prophets (167
   // places where God speaks in the first person, King James, prophecy.js). They sit lightest to boldest across the bottom.
   var BRAND = { app: "Prophetic Popcorn", one: "kernel", many: "kernels", sound: "movie theater sounds", icon: "🍿",
-    t: ["Signature Series Blend", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture", "the classic"],
-    p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"], c: ["Creators Blend", "Your own", "something of your own"],
+    t: ["Overcomer's Blend", "Sweet · Spirit-inspired quotes", "something sweet"], s: ["Golden Butter", "Classic · Scripture & Prophets", "the classic"],
+    p: ["Fire Popped", "Hot · Word of the Prophets", "something with fire"], c: ["Signature Blend", "Your own mix", "something of your own"],
+    r: ["Intercessor's Blend", "Prayers", "a prayer"], m: ["Community Blend", "Shared by others", "something shared"],
     hello: "Welcome to Prophetic Popcorn. Grab a seat. The show is about to begin.", ready: "Your popcorn is ready", bye: "Now sit back, and enjoy the show." };
-  [["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popS", "s", "one scripture"], ["popP", "p", "the Word of the Prophets: God speaking in the Scriptures"], ["popC", "c", "the things you wrote or said yourself"]].forEach(function (x) {
+  [["popR", "r", "prayers"], ["popS", "s", "one scripture, from the Scriptures and the Prophets"], ["popT", "t", "one Spirit-inspired quote, shared anonymously"], ["popC", "c", "your own mix: what you wrote, said or hearted"], ["popM", "m", "what others share"]].forEach(function (x) {
     var b = document.getElementById(x[0]), n = BRAND[x[1]]; b.querySelector("small").textContent = n[1]; b.querySelector("span").textContent = n[0];
     b.title = n[0] + ": " + x[2];
     /* Ken, 14 Dec: the number of quotes / scriptures / prophecies in very tiny writing on each tab */
-    var cn = { t: [D.testimonies, "quotes"], s: [D.verses, "scriptures"], p: [D.prophecies, "prophecies"] }[x[1]];
+    var cn = { r: [D.prayers, "prayers"], t: [D.testimonies, "quotes"], s: [scripts(), "scriptures"] }[x[1]];
     if (cn && cn[0] && cn[0].length) { var em = document.createElement("em"); em.className = "cnt"; em.textContent = cn[0].length + " " + cn[1]; b.appendChild(em); } });
   (function () {
     // Ken, 9 Dec (later): "I think we need something easy to start the audio working, like a power button, maybe. Turn on and off
@@ -1040,10 +1059,10 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     sub.textContent = "Tap Start. " + BRAND.app + " shows you around, then starts reading.";
     var STEPS = [
       [null, BRAND.hello],
+      ["#popR", "For " + BRAND.r[2] + ", tap " + BRAND.r[0] + ". Prayers to pray along with.", "r"],
+      ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture and the Prophets.", "s"],
       ["#popT", "For " + BRAND.t[2] + ", tap " + BRAND.t[0] + ". Anonymous quotes, words inspired by the Holy Spirit.", "t"],
-      ["#popS", "For " + BRAND.s[2] + ", tap " + BRAND.s[0] + ", to hear the Word of God in Scripture.", "s"],
-      ["#popP", "For " + BRAND.p[2] + ", tap " + BRAND.p[0] + ". The Word of the Prophets. The prophetic voice of God, through the Scriptures.", "p"],
-      ["#popC", "For " + BRAND.c[2] + ", tap " + BRAND.c[0] + ". Write down, or say, what God has shown you, and hear it read back."],
+      ["#popC", "Tap " + BRAND.c[0] + " for your own mix. Tap the heart on anything you like to keep it there, or write your own."],
       [null, "Tap the " + BRAND.one + " on the screen to play, pause or resume. It reads to you, one after another, with the music."],
       ["#popT", "The lit tab is what gets read. Tap another tab to hear something else."],
       ["#voice", "Read one reads just one, and Shuffled mixes them up."],
@@ -1177,15 +1196,25 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     var sheet = document.getElementById("mine"), ta = document.getElementById("mineT"), list = document.getElementById("mineList"), cnt = document.getElementById("mineCnt"),
       note = document.getElementById("mineNote"), mic = document.getElementById("mineMic"), allRow = document.getElementById("mineAllRow"), empty = document.getElementById("mineEmpty");
     function mine() { var a = loadJ("pp_mine"); return Array.isArray(a) ? a : []; }
-    function itemOf(m) { return { kind: "t", text: m.t }; }
+    function itemOf(m) { return { kind: m.kind || "t", text: m.t, ref: m.ref }; }
+    /* Ken, 15 Dec: a heart on anything keeps it in the Signature Blend (stored with the person's own entries; ticked, so it is read; Delete takes it out) */
+    window.__heartIs = function (it) { var k = sameKey(it.text), a = mine(); for (var i = 0; i < a.length; i++) if (sameKey(a[i].t) === k) return a[i].h ? 1 : 2; return 0; };
+    window.__heartTog = function (it) {
+      var k = sameKey(it.text), a = mine(), i;
+      for (i = 0; i < a.length; i++) if (sameKey(a[i].t) === k && a[i].h) { a.splice(i, 1); saveJ("pp_mine", a); recount(); return false; }
+      a.unshift({ id: "h" + Date.now(), t: it.text, ref: it.ref || "", kind: it.kind === "r" ? "r" : it.kind === "s" || it.kind === "p" ? "s" : "t", h: 1, d: new Date().toISOString() });
+      saveJ("pp_mine", a.slice(0, 200)); recount(); keepClips(it.text, it); return true;
+    };
+    function recount() { var b = document.getElementById("popC"), em = b.querySelector(".cnt"), n = myList().length; if (!em) { em = document.createElement("em"); em.className = "cnt"; b.appendChild(em); } em.textContent = n ? n + " yours" : "heart, or write"; }
+    recount();
     function dateOf(m) { try { return new Date(m.d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
     var editI = -1, detOpen = true;
     function draw() {
-      var a = mine(), on = a.filter(function (m) { return !m.off; }).length; empty.style.display = a.length ? "none" : "block"; allRow.style.display = on > 1 ? "flex" : "none";
-      list.innerHTML = !a.length ? "" : '<details class="mdet"' + (detOpen ? " open" : "") + '><summary>Your own (' + on + ' of ' + a.length + ' ticked to read)</summary>' + a.map(function (m, i) {
+      recount(); var a = mine(), on = a.filter(function (m) { return !m.off; }).length; empty.style.display = a.length ? "none" : "block"; allRow.style.display = on > 1 ? "flex" : "none";
+      list.innerHTML = !a.length ? "" : '<details class="mdet"' + (detOpen ? " open" : "") + '><summary>Signature Blend (' + on + ' of ' + a.length + ' ticked to read)</summary>' + a.map(function (m, i) {
         return '<div class="it' + (m.off ? " off" : "") + '"><div class="top"><input type="checkbox" data-c="' + i + '" id="mc' + i + '" aria-label="Include in the reading"' + (m.off ? "" : " checked") + '><label for="mc' + i + '" class="d">' + esc(dateOf(m)) + "</label></div>"
           + (editI === i ? '<textarea id="mEdit" maxlength="600">' + esc(m.t) + '</textarea><button class="btn" data-s="' + i + '" type="button">Save changes</button> <button class="btn o" data-n="1" type="button">Cancel</button>'
-            : '<div class="t">' + esc(m.t) + '</div><button class="btn" data-r="' + i + '" type="button">Read to me</button> <button class="btn o" data-e="' + i + '" type="button">Edit</button> <button class="btn o" data-x="' + i + '" type="button">Delete</button>') + "</div>"; }).join("") + "</details>";
+            : '<div class="t">' + (m.h ? "\u2665 " : "") + esc(m.t) + (m.ref ? " <i>" + esc(m.ref) + "</i>" : "") + '</div><button class="btn" data-r="' + i + '" type="button">Read to me</button> ' + (m.h ? "" : '<button class="btn o" data-e="' + i + '" type="button">Edit</button> ') + '<button class="btn o" data-x="' + i + '" type="button">Delete</button>') + "</div>"; }).join("") + "</details>";
       var dt = list.querySelector("details"); if (dt) dt.addEventListener("toggle", function () { detOpen = dt.open; });
     }
     function msg(t) { note.textContent = t || ""; note.style.display = t ? "block" : "none"; }
@@ -1206,7 +1235,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     }
     /* Ken, 15 Dec: new entries should also work offline. When an entry is finished (Save, Close, app left, or edited), its reading in the chosen voice is fetched
        quietly so the phone keeps it. */
-    function keepClips(t) { try { if (!t || navigator.onLine === false) return; chunks(speech({ kind: "t", text: t })).forEach(function (pt) { fetch(sayUrl(pt)).then(function (r) { return r.ok ? r.blob() : null; }).catch(function () {}); }); } catch (e) {} }
+    function keepClips(t, it) { try { if (!t || navigator.onLine === false) return; chunks(speech(it || { kind: "t", text: t })).forEach(function (pt) { fetch(sayUrl(pt)).then(function (r) { return r.ok ? r.blob() : null; }).catch(function () {}); }); } catch (e) {} }
     function later() { clearTimeout(atimer); atimer = setTimeout(autosave, 900); }
     window.__mineFlush = function () { if (sheet.classList.contains("on") && ta.value.trim()) { autosave(); keepClips(ta.value.replace(/\s+/g, " ").trim().slice(0, 600)); curId = null; ta.value = ""; cnt.textContent = "Up to 600 letters, a line or two is perfect."; } };
     ta.addEventListener("input", function () { cnt.textContent = ta.value.length + " of 600 letters"; later(); });
@@ -1255,9 +1284,10 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
   function offUrls() {
     var items = [], urls = [], seen = {}, mineAll = loadJ("pp_mine");
     D.verses.forEach(function (v) { items.push({ kind: "s", text: v.text, ref: v.ref }); });
+    (D.prayers || []).forEach(function (q) { items.push({ kind: "r", text: q.text }); });
     D.testimonies.forEach(function (t) { items.push({ kind: "t", text: t.text }); });
     (D.prophecies || []).forEach(function (q) { items.push({ kind: "p", text: q.text, ref: q.ref }); });
-    (Array.isArray(mineAll) ? mineAll : []).forEach(function (m) { items.push({ kind: "t", text: m.t }); });
+    (Array.isArray(mineAll) ? mineAll : []).forEach(function (m) { items.push({ kind: m.kind || "t", text: m.t, ref: m.ref }); });
     items.forEach(function (it) { chunks(speech(it)).forEach(function (pt) { var u = sayUrl(pt); if (!seen[u]) { seen[u] = 1; urls.push(u); } }); });
     return urls;
   }
