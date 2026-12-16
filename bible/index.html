@@ -433,6 +433,8 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
 <script src="/fish-lang/account.js" defer></script>
 <script src="/fish-lang/back.js" defer></script>
 <script src="/fish-lang/hlundo.js"></script>
+<script>try{if(localStorage.getItem("mf-admin-on")==="1"&&localStorage.getItem("mf-admin-key"))document.documentElement.classList.add("mf-admin")}catch(e){}</script>
+<style>html:not(.mf-admin) .adm-only{display:none!important}</style>
 </head>
 <body>
 <div class="bar"><div class="in r1">
@@ -1577,7 +1579,8 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     return '<h6>Recent passages</h6>'+(H.length?'<div class="mrc">'+H.map(function(x){ return '<button type="button" data-go="'+x.b+','+x.c+',0">'+esc(B[x.b][0]+' '+x.c)+'</button>'; }).join('')+'</div>':'<p class="mnone">The chapters you read will show here.</p>')
       +st('hl','&#128397;&#xFE0E;','My highlights',n.hl?n.hl+' saved · tap to see them all':'None yet · slide a finger across words to highlight')
       +st('notes','&#128221;&#xFE0E;','My notes',n.notes?n.notes+' saved · tap to see them all':'None yet · tap a verse, then Note')+'<hr>'; }
-  function siteMenuUI(){ var it=function(k,ic,t,sm){ return '<button type="button" class="mi" role="menuitem" data-site="'+k+'"><span class="ic">'+ic+'</span><span class="tx">'+t+'<small>'+sm+'</small></span></button>'; };
+  function siteMenuUI(){ var HIDEU={pray:1,vision:1,plan:1,stories:1,tour:1,match:1,translate:1,java:1,popcorn:1,rain:1,hubs:1,card:1,about:1,admin:1};   /* Ken, 17 Dec: hidden for visitors, shown in Admin view */
+    var it=function(k,ic,t,sm){ return '<button type="button" class="mi'+(HIDEU[k]?' adm-only':'')+'" role="menuitem" data-site="'+k+'"><span class="ic">'+ic+'</span><span class="tx">'+t+'<small>'+sm+'</small></span></button>'; };
     var dk=root.getAttribute('data-mode')!=='light', tl=document.body.classList.contains('tools-open'), sd=$('studyB').getAttribute('aria-pressed')==='true';
     $('menu').innerHTML=it('dash','&#127968;&#xFE0E;','My dashboard','Everything in this menu, as icons you can move')+'<hr>'+it('bible','&#10013;&#xFE0E;','Bible','Every book and chapter')+it('today','&#128031;&#xFE0E;','Today&rsquo;s MannaFish devotional','Tap the fish to flip it')+it('pen','&#128397;&#xFE0E;','Highlighter pen','Slide across the words to highlight')+it('devo','&#128231;&#xFE0E;','Free devotional by email or text','Daily, weekly or monthly')+'<hr>'+mine()+it('mode',dk?'&#9728;&#xFE0E;':'&#9790;&#xFE0E;',dk?'Light mode':'Dark mode','Change the page colours')+it('tools','&#129520;&#xFE0E;',tl?'Hide the tools':'Bible tools','Side by side, versions, columns, compare')+it('study','&alpha;',sd?'Turn off word study':'Word study','Hebrew and Greek behind the words')+'<hr>'+it('pray','&#128330;&#xFE0E;','Time with God','A few quiet minutes of prayer')+it('vision','&#9654;&#xFE0E;','The vision','Listen &middot; 3 min')
       +it('plan','&#128214;&#xFE0E;','Bible in a Year','Day and night readings, 2 Fish a day')+it('stories','&#128031;&#xFE0E;','Fish stories','Share your catch')+it('catch','&#127907;&#xFE0E;','Catch a fish and share it','Random, or pick one')+it('tour','&#10024;&#xFE0E;','Take a tour','How it works')

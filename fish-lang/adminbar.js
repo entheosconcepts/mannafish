@@ -58,5 +58,7 @@
   window.addEventListener('storage',function(e){ if(e.key==='mf-admin-on'||e.key==='mf-admin-key'||e.key===null){ bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(x){} } });
   window.addEventListener('pageshow',function(){ bar(); });
   window.MFadmin={on:on,toggle:toggle,logout:logout,refresh:bar};
+  // Ken, 17 Dec: Admin view is no longer in the menus (visitors do not see it). Open any page with ?admin=1 to turn it on (the password is asked once).
+  try{ var q=new URLSearchParams(location.search); if(q.get('admin')==='1'){ q.delete('admin'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); if(!on()) setTimeout(function(){ toggle(); },600); } }catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bar); else bar();
 })();

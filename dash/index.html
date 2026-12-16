@@ -46,7 +46,9 @@ h1{font:600 1.9rem/1.15 'Fraunces',Georgia,serif;text-align:center;margin:18px 0
 .pick .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 4px;cursor:pointer}.pick .row .ic{font-size:1.5rem}
 body.mftabbed{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 </style>
-<link rel="stylesheet" href="/fish-lang/bigmarks.css"><script src="/fish-lang/back.js" defer></script></head>
+<link rel="stylesheet" href="/fish-lang/bigmarks.css"><script src="/fish-lang/back.js" defer></script><script>try{if(localStorage.getItem("mf-admin-on")==="1"&&localStorage.getItem("mf-admin-key"))document.documentElement.classList.add("mf-admin")}catch(e){}</script>
+<style>html:not(.mf-admin) .adm-only{display:none!important}</style>
+</head>
 <body>
 <div class="wrap">
   <div class="top"><a class="ib mfback" data-mfback href="/dash/" aria-label="Back">&lsaquo; Back</a><a class="brand" href="/">Manna<b>Fish</b></a><span><button type="button" class="ib" id="modeB" aria-label="Light or dark">&#9728;&#xFE0E;</button></span></div>
@@ -61,7 +63,7 @@ body.mftabbed{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   var $=function(i){ return document.getElementById(i); };
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
   function get(k,d){ try{ var v=JSON.parse(ls(k)||'null'); return v==null?d:v; }catch(e){ return d; } }
-  function put(k,v){ ls(k,JSON.stringify(v)); if(window.MFacct&&MFacct.touch) try{ MFacct.touch(k==='mf-dash'?'dash':'prio'); }catch(e){} }
+  function put(k,v){ if(k==='mf-dash'&&Array.isArray(v)&&typeof HIDT!=='undefined'&&!adm()){ var old=get('mf-dash',null); if(Array.isArray(old)) old.forEach(function(id){ if(HIDT.indexOf(id)>=0&&v.indexOf(id)<0) v.push(id); }); } ls(k,JSON.stringify(v)); if(window.MFacct&&MFacct.touch) try{ MFacct.touch(k==='mf-dash'?'dash':'prio'); }catch(e){} }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   if(ls('mf-mode')==='light') document.documentElement.setAttribute('data-mode','light');
   $('modeB').addEventListener('click',function(){ var l=document.documentElement.getAttribute('data-mode')!=='light'; if(l) document.documentElement.setAttribute('data-mode','light'); else document.documentElement.removeAttribute('data-mode'); ls('mf-mode',l?'light':'dark'); });
@@ -78,7 +80,11 @@ body.mftabbed{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   /* Ken, 16 Dec: the three apps show on everyone's dashboard (once), after that it is theirs to arrange */
   var MENU=['bible','today','gofish','pen','devo','tools','study','pray','vision','plans','stories','catch','tour','memory','translate','java','popcorn','rain','hubs','card','about','notes','hl','prof','me','acct','fb'];
   (function(){ try{ if(ls('mf-dash-v')==='3') return; var a=get('mf-dash',null); if(Array.isArray(a)&&a.length){ MENU.forEach(function(id){ if(a.indexOf(id)<0&&ALL.some(function(t){ return t[0]===id; })) a.push(id); }); ls('mf-dash',JSON.stringify(a)); } ls('mf-dash-v','3'); }catch(e){} })();
-  function mine(){ var a=get('mf-dash',null); a=Array.isArray(a)?a.filter(function(id){ return ALL.some(function(t){ return t[0]===id; }); }):null; return a&&a.length?a:DEF.slice(); }
+  /* Ken, 17 Dec: the busy tiles are hidden for visitors and shown in Admin view; what a visitor's dashboard drops is kept in the saved list so Admin view still has it */
+  var HIDT=['pray','vision','plans','stories','tour','memory','translate','java','popcorn','rain','hubs','card','about','gofish','catch'].filter(function(x){ return x!=='catch'&&x!=='gofish'; });
+  function adm(){ try{ return localStorage.getItem('mf-admin-on')==='1'&&!!localStorage.getItem('mf-admin-key'); }catch(e){ return false; } }
+  function vis(id){ return adm()||HIDT.indexOf(id)<0; }
+  function mine(){ var a=get('mf-dash',null); a=Array.isArray(a)?a.filter(function(id){ return ALL.some(function(t){ return t[0]===id; })&&vis(id); }):null; return a&&a.length?a:DEF.filter(vis); }
   function tile(id){ return ALL.filter(function(t){ return t[0]===id; })[0]; }
   function draw(){ var M=mine(); document.body.classList.toggle('edit',EDIT); $('editB').textContent=EDIT?'✓ Done':'✎ Edit my dashboard'; 
     $('grid').innerHTML=M.map(function(id,i){ var t=tile(id); var inner='<span class="ic">'+t[1]+'</span><span>'+esc(t[2])+'</span>'+(EDIT?'<button type="button" class="x" data-x="'+id+'" aria-label="Take off">✕</button>'+(i>0?'<button type="button" class="mv l" data-m="'+i+'" data-d="-1" aria-label="Move left">◀</button>':'')+(i<M.length-1?'<button type="button" class="mv r" data-m="'+i+'" data-d="1" aria-label="Move right">▶</button>':''):'');
@@ -87,7 +93,7 @@ body.mftabbed{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   $('grid').addEventListener('click',function(e){ var x=e.target.closest('[data-x]'), m=e.target.closest('[data-m]'), a=e.target.closest('[data-add]'), g=e.target.closest('[data-go]');
     if(x){ e.preventDefault(); put('mf-dash',mine().filter(function(id){ return id!==x.dataset.x; })); draw(); return; }
     if(m){ e.preventDefault(); var M=mine(), i=+m.dataset.m, j=i+(+m.dataset.d), t=M[i]; M[i]=M[j]; M[j]=t; put('mf-dash',M); draw(); return; }
-    if(a){ var have=mine(), left=ALL.filter(function(t){ return have.indexOf(t[0])<0; });
+    if(a){ var have=mine(), left=ALL.filter(function(t){ return have.indexOf(t[0])<0&&vis(t[0]); });
       $('pickIn').innerHTML='<h2 style="margin:4px 4px 8px;font:600 1.2rem Fraunces,serif">Add to my dashboard</h2>'+(left.length?left.map(function(t){ return '<button type="button" class="row" data-pick="'+t[0]+'"><span class="ic">'+t[1]+'</span><b>'+esc(t[2])+'</b></button>'; }).join(''):'<p class="empty">Everything is already on your dashboard.</p>')+'<button type="button" class="ib" style="margin:10px 4px 0" data-pick="">Close</button>'; $('pick').hidden=false; return; }
     if(g&&!EDIT){ var el=$(g.dataset.go.slice(1)+'P'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); } });
   $('pick').addEventListener('click',function(e){ var p=e.target.closest('[data-pick]'); if(e.target===$('pick')||(p&&p.dataset.pick==='')){ $('pick').hidden=true; return; } if(p){ var M=mine(); M.push(p.dataset.pick); put('mf-dash',M); $('pick').hidden=true; draw(); } });
