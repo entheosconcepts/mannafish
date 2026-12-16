@@ -5489,8 +5489,8 @@ window.MF=(function(){
   function netAll(){ return (NET||[]).concat(DES); }
   /* Ken, 28 Nov: Go Fish holds EVERY fish we have made (the original 24 shuffled in with all the others), face down; flip them yourself, or hide them and cast */
   var GFP=null;
-  function gfPool(){ return GFP?Promise.resolve(GFP):fetch('/fish/catch.json').then(function(r){ return r.ok?r.json():{fish:{}}; }).catch(function(){ return {fish:{}}; }).then(function(j){ var F=(j&&j.fish)||{};
-      GFP=Object.keys(F).map(function(k){ var f=F[k]; return {id:'c:'+k,word:f.title,ref:f.ref,verse:f.verse,ver:f.ver||'KJV'}; }); return GFP; }); }
+  function gfPool(){ return GFP?Promise.resolve(GFP):Promise.all([fetch('/fish/catch.json').then(function(r){ return r.ok?r.json():{fish:{}}; }).catch(function(){ return {fish:{}}; }),fetch('/fish/series.json').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })]).then(function(a2){ var j=a2[0], se=a2[1], U={}; if(se&&se.use) se.use.forEach(function(k){ U[k]=1; }); var F=(j&&j.fish)||{};   /* Ken, 17 Dec: only action words, in Go Fish too (Grapes was in it) */
+      GFP=Object.keys(F).filter(function(k){ return !se||!se.use||U[k]; }).map(function(k){ var f=F[k]; return {id:'c:'+k,word:f.title,ref:f.ref,verse:f.verse,ver:f.ver||'KJV'}; }); return GFP; }); }
   function gfExtra(){ return GFP||netAll(); }
   function gfDeck(){ var deal=ORDER.filter(function(k){ return DATA[k]; }).map(function(k){ return {k:k}; }).concat(gfExtra()); for(var q=deal.length-1;q>0;q--){ var z=Math.floor(Math.random()*(q+1)), tmp=deal[q]; deal[q]=deal[z]; deal[z]=tmp; } return deal; }
   function gfCards(d){ var cd=d.querySelector('#gfCards'); if(!cd) return; cd.innerHTML=(d._deal||[]).map(function(x,i){ return '<button type="button" class="gfc" data-gc="'+i+'" aria-label="Flip this fish over"><span class="gfci"><span class="gfb"><img src="/brand/mannafish-in-fish.webp" alt="" draggable="false" loading="lazy"></span><span class="gff"></span></span></button>'; }).join('');
