@@ -71,11 +71,13 @@ body.mftabbed{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
     ['notes','📝','My notes','/you/#no'],['hl','🖍️','My highlights','/you/#hl'],['translate','💬','Translator','/translate/'],['hubs','📍','MannaFish Hubs','/hubs/'],
     ['stories','🐠','Fish stories','/?today=1&do=stories'],['vision','▶️','The vision','/?today=1&do=vision'],['about','👁️','About MannaFish','/vision/'],['tour','✨','Take a tour','/?today=1&do=tour'],['me','⚙️','Settings','/you/#st'],
     ['java','☕','Jehovah Java','/jehovahjava/'],['popcorn','🍿','Prophetic Popcorn','/popcorn/app/'],['rain','🌧️','Refreshing Rain','/refreshingrain/'],['devo','📧','Free devotional by email or text','/#signup-section'],['card','🎴','Make a card','/card/'],
+    ['pen','🖍️','Highlighter pen','/bible/?do=pen'],['tools','🧰','Bible tools','/bible/?do=tools'],['study','α','Word study','/bible/?do=study'],['catch','🎣','Catch a fish and share it','/?today=1&do=catch'],['prof','👤','My stuff','/you/'],['acct','🔑','Sign in or my account','/you/#acct'],['fb','💬','Send feedback','/bible/?do=fb'],
     ['prio','✅','Priority list','#prio'],['cal','📅','Calendar','#cal']];
-  var DEF=['bible','today','gofish','memory','java','popcorn','rain','pray','prayers','plans','prio','cal','me'];
+  var DEF=['bible','today','gofish','pen','devo','tools','study','pray','vision','plans','stories','catch','tour','memory','translate','java','popcorn','rain','hubs','card','about','notes','hl','prof','me','acct','fb','prayers','prio','cal'];
   var EDIT=false;
   /* Ken, 16 Dec: the three apps show on everyone's dashboard (once), after that it is theirs to arrange */
-  (function(){ try{ if(ls('mf-dash-v')==='2') return; var a=get('mf-dash',null); if(Array.isArray(a)&&a.length){ ['java','popcorn','rain'].forEach(function(id){ if(a.indexOf(id)<0) a.splice(Math.min(4,a.length),0,id); }); ls('mf-dash',JSON.stringify(a)); } ls('mf-dash-v','2'); }catch(e){} })();
+  var MENU=['bible','today','gofish','pen','devo','tools','study','pray','vision','plans','stories','catch','tour','memory','translate','java','popcorn','rain','hubs','card','about','notes','hl','prof','me','acct','fb'];
+  (function(){ try{ if(ls('mf-dash-v')==='3') return; var a=get('mf-dash',null); if(Array.isArray(a)&&a.length){ MENU.forEach(function(id){ if(a.indexOf(id)<0&&ALL.some(function(t){ return t[0]===id; })) a.push(id); }); ls('mf-dash',JSON.stringify(a)); } ls('mf-dash-v','3'); }catch(e){} })();
   function mine(){ var a=get('mf-dash',null); a=Array.isArray(a)?a.filter(function(id){ return ALL.some(function(t){ return t[0]===id; }); }):null; return a&&a.length?a:DEF.slice(); }
   function tile(id){ return ALL.filter(function(t){ return t[0]===id; })[0]; }
   function draw(){ var M=mine(); document.body.classList.toggle('edit',EDIT); $('editB').textContent=EDIT?'✓ Done':'✎ Edit my dashboard'; 
