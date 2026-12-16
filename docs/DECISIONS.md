@@ -1152,3 +1152,6 @@ Ken: if the word is not in the chosen translation, do not offer that reference (
 
 ### 17 Dec: Admin log out
 Ken: "an easy way to log out of admin... not completely signing out; the admin red button still appears." Cause: "Switch to user view" only flipped `mf-admin-on`; the password stayed and other tabs did not notice; the card maker, Bible card item, sponsor builder and basket still used the stored password. Done: `MFadmin.logout()` (adminbar.js) clears `mf-admin-on` and `mf-admin-key`; button "Log out of admin" in the admin panel and in the home menu while admin is on; storage/pageshow listeners remove the bar in other tabs; those other pages now need `mf-admin-on`=1 as well as the key. Switch to user view still keeps the password for a quick return.
+
+### 17 Dec: Reader tools moved to the top row
+Ken: move the translation picker, Highlight words and the three dots from the bottom to the top row with the English/KJV and Greek buttons, on every word study. Done in `index.html`: `placeTools()` moves #rVer, #rPen, #rHlMore into #rSay (the top row) while it is shown, and puts them back in the bottom bar when it is not; #rHlMenu opens under the row. Checked in a desktop browser (Playwright) only, not on a phone. The Bible page's own reader was not touched.

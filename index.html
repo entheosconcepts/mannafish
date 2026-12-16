@@ -847,6 +847,8 @@ body.mftabbed .bkfab{bottom:calc(92px + env(safe-area-inset-bottom));right:12px;
 /* the version picker at the bottom of the card, beside the version's name */
 .rfoot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .rfoot .rver{margin:0;font-size:.66rem;padding:3px 8px}
+.rsay .rver{margin:0;font-size:.72rem;padding:5px 10px;flex:0 0 auto;order:9}.rsay .rpen{flex:0 0 auto;order:9}
+.reader.lexmode .rsay .rver,.reader.lexmode .rsay .rpen,.reader.lexmode .rsay .rhlmore{display:none!important}
 .reader.lexmode .rfoot .rver{display:none!important}
 .frv select{height:24px;border-radius:999px;border:1px solid var(--line);background:var(--ink2,#0b1620);color:var(--foam);font:600 .66rem 'Archivo',sans-serif;padding:0 6px;margin-inline-end:6px}
 .frsay select{height:32px;border-radius:999px;border:1px solid var(--line);background:var(--ink2,#0b1620);color:var(--foam);font:600 .74rem 'Archivo',sans-serif;padding:0 8px;max-width:150px;min-width:0}
@@ -2977,8 +2979,12 @@ window.MF=(function(){
   var RSAY={en:['Verse','Chapter','Stop'],es:['Versículo','Capítulo','Detener'],tl:['Talata','Kabanata','Ihinto'],zh:['经文','整章','停止'],hi:['पद','अध्याय','रोकें'],
     el:['Εδάφιο','Κεφάλαιο','Διακοπή'],de:['Vers','Kapitel','Stopp'],ko:['구절','장 전체','멈춤'],he:['פסוק','פרק','עצור'],ar:['آية','أصحاح','إيقاف'],ru:["Стих","Глава","Стоп"]};
   var RBIB={en:'KJV',es:'RV 1909',tl:'Ang Biblia',zh:'和合本',hi:'IRV',el:'FPB',de:'Elberfelder',ko:'개역',he:'המסורה · דליטש',ar:'فاندايك',ru:"Синодальный"};
+  /* Ken, 17 Dec: the version picker, Highlight words and the three dots sit at the top, in the same row as the language and Greek buttons (back at the bottom when that row is not shown) */
+  function placeTools(){ var say=$('rSay'), ft=reader.querySelector('.rfoot'), v=$('rVer'), pen=$('rPen'), more=$('rHlMore'), menu=$('rHlMenu'); if(!say||!ft||!v||!pen||!more) return;
+    if(!say.hidden){ [v,pen,more].forEach(function(x){ if(x.parentNode!==say) say.appendChild(x); }); if(menu&&menu.previousElementSibling!==say){ say.parentNode.insertBefore(menu,say.nextSibling); } }
+    else { var nt=$('rNote'); [v,pen,more,menu].forEach(function(x){ if(x&&x.parentNode!==ft) ft.insertBefore(x,nt); }); } }
   function rsayUI(l){ var T=RSAY[MF.lang]||RSAY.en, kd=window.MFreader&&window.MFreader.kind, st=kd==='ref'||kd==='strongs', lx=kd==='strongs';
-    $('rSay').hidden=!st; $('rLang').hidden=lx; $('rPlayV').hidden=lx; $('rVLab').textContent=VOICEL[MF.lang]||VOICEL.en;
+    $('rSay').hidden=!st; placeTools(); $('rLang').hidden=lx; $('rPlayV').hidden=lx; $('rVLab').textContent=VOICEL[MF.lang]||VOICEL.en;
     $('rExp').textContent=expLab(reader.classList.contains('lexbig')); if(!st) $('rExp').hidden=true;
     var R0=window.MFreader, p0=kd==='ref'&&R0&&DATA[R0.k]&&DATA[R0.k].refs[R0.i]?parseRef(DATA[R0.k].refs[R0.i][0]):null;
     $('rOrig').hidden=!p0; if(p0){ $('rOrig').textContent=origLab(p0); $('rOrig').setAttribute('aria-pressed',RO?'true':'false'); }
