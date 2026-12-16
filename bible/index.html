@@ -75,7 +75,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .bkdrop .bkch p{margin:0 0 8px;font:600 .92rem 'Fraunces',Georgia,serif}
 .bkdrop .bkch .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .bkdrop .bkch .nums button{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:9px;height:38px;font:700 .85rem 'Archivo',sans-serif;cursor:pointer}.bkdrop .bkch .nums button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.chv{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--text);font-size:1.7rem;line-height:1;padding:0 0 4px;cursor:pointer}.chv:disabled{opacity:.25;cursor:default}
+.chv{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--text);font-size:1.7rem;line-height:1;padding:0 0 4px;cursor:pointer}.chv:disabled{opacity:.25;cursor:default}.chv{font-size:0!important}
 #main>.sub{text-align:center}
 .ht{text-align:center;margin:0 0 10px}.htb{border:1px solid var(--line);background:none;color:var(--text);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;cursor:pointer}
 .htb .ar,.htmore summary .ar{display:inline-block;color:var(--dim);transition:transform .2s}.htb[aria-expanded=true] .ar,.htmore[open] summary .ar{transform:rotate(180deg)}
@@ -388,6 +388,7 @@ mark.ph2{border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-
 .bar .r1 .ib.sm{width:auto;min-width:44px}
 #xBible::after{content:none}.bar .r1 #xBible{width:auto;min-width:44px;padding:0 14px;font-size:.95rem}#searchBtn::after{content:"Search"}#back::after{content:none}
 .laysw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:6px}
+.laysw .laylab{display:flex;align-items:center;padding:0 12px;height:38px;font:700 .74rem 'Archivo',sans-serif;color:var(--text);border-right:1px solid var(--line);white-space:nowrap}
 .laysw button{border:0;background:none;color:var(--dim);padding:0 12px;height:38px;font:700 .8rem 'Archivo',sans-serif;cursor:pointer;white-space:nowrap}
 .laysw button[aria-pressed=true]{background:var(--sel);color:var(--text)}
 .par .txt .pr{gap:0 28px}.phd{gap:28px}
@@ -447,7 +448,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   <span id="mfbkSlot" style="display:inline-flex;flex:none"></span><button type="button" class="where" id="where" aria-haspopup="dialog">John 1</button>
   <select class="ver" id="ver" aria-label="Bible version"></select>
   <button type="button" class="ib" id="say" aria-pressed="false" aria-label="Listen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-  <span class="laysw" id="laySw" role="group" aria-label="Page layout" hidden><button type="button" data-lay="c" title="One centred column, large text">Centered</button><button type="button" data-lay="l" title="Today's fish and the books on the left">Left rail</button><button type="button" data-lay="t" title="Books left, text middle, today's fish right">Three panes</button></span>
+  <span class="laysw" id="laySw" role="group" aria-label="Customize your view" hidden><span class="laylab">Customize your view</span><button type="button" data-lay="c" title="One centred column, large text">Centered</button><button type="button" data-lay="l" title="Today's fish and the books on the left">Left rail</button><button type="button" data-lay="t" title="Books left, text middle, today's fish right">Three panes</button></span>
 </div></div>
 <span id="movedBtns" hidden><button type="button" class="ib sm" id="mode" aria-label="Light or dark">&#9728;&#xFE0E;</button><button type="button" class="ib sm" id="toolsRound" aria-expanded="false" aria-controls="htP" aria-label="Tools" title="Tools">&#129520;&#xFE0E;</button><button type="button" class="ib sm" id="studyB" aria-pressed="false" aria-label="Word study: Hebrew and Greek" title="Word study"><span class="og2" id="studyI">&alpha;</span></button></span>
 <div class="menu" id="menu" role="menu" hidden></div>
