@@ -324,3 +324,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 16 Dec: home page toolbar now shows the username/icon (or email) when signed in. Other pages have no sign-in indicator yet.
 - 16 Dec: Ambassador monthly packet idea (2 of each design, shirt, keychain, resources) logged for brainstorming; nothing built.
 - 16 Dec: Dashboard is first in the 3-dot menu; the dashboard shows every menu item as an icon (older saved dashboards get the missing ones added); card menu item opens the card maker.
+- 16 Dec: Member sign-in: /signin/ (open) checks the account via /api/member-pass and gives a 30-day member pass, so signed-in members get through the gate (apps too). Optional MF_MEMBERS email list. Link 'Already a member? Sign in' on the public page. Not tested on a phone.

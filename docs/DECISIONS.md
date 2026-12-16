@@ -1130,3 +1130,7 @@ Ken: it sent as two texts. A separate url field made Messages send the words and
 
 ### 16 Dec: Dashboard first, every menu item an icon
 Ken: "Dashboard should be the first thing you see on the 3 dots... see everything in icon form that's on that drop down list." Done: "My dashboard" first in the Bible 3-dot menu; /dash/ has a tile for every menu item (tools like Highlighter pen, Bible tools, Word study open the Bible with `?do=`); saved dashboards get missing tiles added once (`mf-dash-v`=3); card item now opens /card/. Tested with stand-ins only, not on a phone.
+
+### 16 Dec: Signed-in members get through the gate
+Ken: "build it so signed-in members get through". /signin/ (open page, existing accounts only, link or code) -> /api/member-pass checks the token with Supabase and sets a signed 30-day `mf-member` cookie (signed with MF_PREVIEW_KEY). Gate accepts it for the whole site and the three apps. New env name (optional): MF_MEMBERS (comma list of emails; when set only those get a pass). Open point: Supabase is shared with the ungated test site, so anyone who made an account there would pass unless MF_MEMBERS is set. Tested gate/function with stand-ins only. Commit below.
+MF_MEMBERS (optional list of member emails for the gate pass)
