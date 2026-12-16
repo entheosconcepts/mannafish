@@ -432,6 +432,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
 <script src="/fish-lang/dict.js" defer></script>
 <script src="/fish-lang/account.js" defer></script>
 <script src="/fish-lang/back.js" defer></script>
+<script src="/fish-lang/hlundo.js"></script>
 </head>
 <body>
 <div class="bar"><div class="in r1">
@@ -473,8 +474,8 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
 <div class="linkbar" id="linkbar" hidden><b></b><button type="button" class="chip" id="linkX">Cancel</button></div>
 <div class="linkbar" id="hlbar" hidden><b>Tap the ones to remove</b><button type="button" class="chip" id="hlAll">All</button><button type="button" class="chip" id="hlGo" style="background:#e8735c;border-color:#e8735c">Remove</button><button type="button" class="chip" id="hlX">Done</button></div>
 <button type="button" class="histb" id="hist" hidden></button>
-<div class="penbar" id="colbar" hidden><b>&#128397;&#xFE0E; Highlight</b><span id="colDots" style="display:flex;gap:4px;align-items:center"></span><button type="button" class="chip" id="colX">Done</button><div id="colTools" style="width:100%;display:flex;gap:6px;flex-wrap:wrap"></div><div id="colNoteBox" hidden style="width:100%"><textarea id="colNoteT" rows="3" maxlength="2000" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 10px;font:inherit" placeholder="Your note on this verse"></textarea><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="chip" data-ct="notesave">Save note</button><button type="button" class="chip" data-ct="notedel">Delete</button><button type="button" class="chip" data-ct="noteclose">Close</button></div></div></div>
-<div class="penbar" id="penbar" hidden><b>&#128397;&#xFE0E; Slide across the words</b><span id="penDots" style="display:flex;gap:4px"></span><button type="button" class="chip" id="penX">Done</button></div>
+<div class="penbar" id="colbar" hidden><b>&#128397;&#xFE0E; Highlight</b><span id="colDots" style="display:flex;gap:4px;align-items:center"></span><button type="button" class="chip" data-hlu="undo" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button><button type="button" class="chip" data-hlu="redo" title="Redo (Ctrl+Y)" aria-label="Redo">&#8631;</button><button type="button" class="chip" id="colX">Done</button><div id="colTools" style="width:100%;display:flex;gap:6px;flex-wrap:wrap"></div><div id="colNoteBox" hidden style="width:100%"><textarea id="colNoteT" rows="3" maxlength="2000" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 10px;font:inherit" placeholder="Your note on this verse"></textarea><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="chip" data-ct="notesave">Save note</button><button type="button" class="chip" data-ct="notedel">Delete</button><button type="button" class="chip" data-ct="noteclose">Close</button></div></div></div>
+<div class="penbar" id="penbar" hidden><b>&#128397;&#xFE0E; Slide across the words</b><span id="penDots" style="display:flex;gap:4px"></span><button type="button" class="chip" data-hlu="undo" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button><button type="button" class="chip" data-hlu="redo" title="Redo (Ctrl+Y)" aria-label="Redo">&#8631;</button><button type="button" class="chip" id="penX">Done</button></div>
 <div class="dictsheet" id="dictS" role="dialog" aria-label="Dictionary" hidden><div class="in"><div class="dh"><b id="dictW"></b><button type="button" class="dx" id="dictX" aria-label="Close">&#10005;</button></div><div class="dchips" id="dictC"></div><div class="dbody" id="dictB"></div><p class="dsrc">Webster&rsquo;s Dictionary, public domain. Old and unusual words are marked (old).</p></div></div>
 <div class="act xrsheet" id="xrs" role="dialog" aria-label="Cross references"><div class="in" id="xrsIn"></div></div>
 <div class="act" id="act" role="dialog" aria-label="Verse"><div class="in"><button type="button" class="actx" id="aClose" aria-label="Close">&#10005;</button>
@@ -653,6 +654,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function phrases(v,h){ var pre=plain(AT.b,AT.c,v)+'#', out=[]; Object.keys(h).forEach(function(k){ var x=h[k]; if(x.kind==='phrase'&&x.ver===vcode()&&String(x.ref).indexOf(pre)===0) out.push({k:k,s:+x.s,e:+x.e,c:HLC[x.c]?x.c:'gold'}); });
     return out.sort(function(a,b){ return a.s-b.s; }); }
   var HLM=null;   // choosing highlights to take off: {key:1}
+  window.addEventListener('mf-hl-undo',function(){ try{ paint(); }catch(e){} });
   function paint(){ var h=hls(), n=0; [].forEach.call($('txt').querySelectorAll('.v'),function(sp){ var v=+sp.dataset.v, hk=hkey(AT.b,AT.c,v), x=h[hk], c=x&&(HLC[x.c]?x.c:'gold'), t=VT[v]||'';
     sp.classList.toggle('hl',!!x); sp.style.background=x?HLC[c]:''; sp.style.color=x?ink(c):''; sp.classList.toggle('gone',!!(x&&HLM&&HLM[hk])); if(x) n++;
     var ph=x?[]:phrases(v,h), at=0, P=[]; ph.forEach(function(p){ var a=Math.max(p.s,at), z=Math.min(p.e,t.length); if(z<=a) return; n++; P.push({k:p.k,c:p.c,s:a,e:z}); at=z; });
