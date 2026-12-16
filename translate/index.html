@@ -91,10 +91,10 @@ main{flex:1;overflow-y:auto;padding:8px 14px 16px;display:flex;flex-direction:co
 .hall{display:block;margin:12px auto 0}
 .turn .det{font-size:.8rem;font-weight:700;color:#93bff5;margin:0 0 4px}
 </style>
-<link rel="stylesheet" href="/fish-lang/bigmarks.css"></head>
+<link rel="stylesheet" href="/fish-lang/bigmarks.css"><script src="/fish-lang/back.js" defer></script></head>
 <body>
 <header class="top">
-  <a class="back" href="/" id="back">&larr; <span id="backLab">Devotional</span></a>
+  <a class="back" href="/dash/" id="back" data-mfback>&larr; <span id="backLab">Back</span></a>
   <a class="brand" href="/"><img src="/w/img/logo-email.png" alt="MannaFish" width="112" height="26"><span id="brandSub">Translator</span></a>
   <select id="voice" aria-label="Voice"></select>
 </header>
@@ -135,14 +135,14 @@ main{flex:1;overflow-y:auto;padding:8px 14px 16px;display:flex;flex-direction:co
   function UIL(){ return typeof pair!=='undefined'&&NAME[pair[0]]?pair[0]:(NAME[site]?site:'en'); }
   var CODE={en:'en-US',es:'es-US',tl:'fil-PH',zh:'zh-CN',hi:'hi-IN',el:'el-GR',de:'de-DE',ko:'ko-KR',he:'he-IL',ar:'ar-SA',ru:"ru-RU",tr:'tr-TR',fr:'fr-FR',pt:'pt-BR',ht:'ht-HT',vi:'vi-VN',ja:'ja-JP',it:'it-IT',pl:'pl-PL',uk:'uk-UA',fa:'fa-IR',ur:'ur-PK',sw:'sw-KE'};
   var VOICES=[['thunder','Thunder'],['titan','Titan'],['elder','Elder'],['narrator','Narrator'],['pastor','Pastor'],['herald','Herald'],['prophet','Prophet'],['rally','Rally'],['jubilee','Jubilee'],['tale','Tale'],['awe','Awe'],['cowboy','Cowboy'],['grace','Grace'],['canyon','Canyon'],['deborah','Deborah'],['magnolia','Magnolia'],['sunrise','Sunrise'],['sparkle','Sparkle'],['shimmer','Shimmer'],['alloy','Alloy']];
-  var UI={en:{back:'Devotional',sub:'A translator for sharing Jesus with anyone in their own language',brand:'Translator',talk:'Tap to talk',stop:'Tap to stop',
+  var UI={en:{back:'Back',sub:'A translator for sharing Jesus with anyone in their own language',brand:'Translator',talk:'Tap to talk',stop:'Tap to stop',
       eh:'Tap Start, then just talk.',et:'Take turns speaking in either language. It hears which one, says it out loud in the other, then listens again. No buttons to push. If it gets a language wrong, tap that language at the side before you speak.',
       ph:'💬 Phrases',kb:'⌨ Type',clr:'Clear',listen:'Listening… tap when you are done',hearing:'Hearing…',trans:'Translating…',again:'🔊 Again',show:'Show them',
       none:'Didn’t catch that. Tap and try again.',mic:'Please allow the microphone. On iPhone: Settings › Safari › Microphone › Allow.',fail:'Could not translate right now. Please try again.',busy:'Many requests just now; wait a minute.',
       key:'Live translation is not turned on yet.',ready:'Ready-made phrases',verses:'Verses',typ:'Type in either language…',flip:'Turn',close:'Close',voice:'Voice',hist:'🕘 History',histT:'Translation history',histNone:'Nothing yet.',histSign:'Sign in on the MannaFish home page (••• › Sign in) to keep your translation history in your account.',delAll:'Delete all history',delQ:'Delete all translation history?',inAcct:'Saved in your account',
       det:'🔍 Detect their language',detS:'Detect',found:'🔍 They’re speaking {l}.',foundNo:'🔍 They’re speaking {l}. The translator will speak {l} back to them.',
       first:'Let them speak first, so I can hear their language.',detType:'Choose their language to type, or let them speak first.'},
-    es:{back:'Devocional',sub:'Un traductor para compartir a Jesús con cualquiera en su propio idioma',brand:'Traductor',talk:'Toca para hablar',stop:'Toca para parar',
+    es:{back:'Atr\u00e1s',sub:'Un traductor para compartir a Jesús con cualquiera en su propio idioma',brand:'Traductor',talk:'Toca para hablar',stop:'Toca para parar',
       eh:'Toca Empezar y habla.',et:'Hablen por turnos en cualquiera de los dos idiomas. Reconoce cuál es, lo dice en voz alta en el otro y vuelve a escuchar. Sin tocar botones. Si se equivoca de idioma, toca ese idioma al lado antes de hablar.',
       ph:'💬 Frases',kb:'⌨ Escribir',clr:'Borrar',listen:'Escuchando… toca al terminar',hearing:'Oyendo…',trans:'Traduciendo…',again:'🔊 Otra vez',show:'Mostrarle',
       none:'No se oyó bien. Toca y vuelve a intentarlo.',mic:'Permite el micrófono. En iPhone: Ajustes › Safari › Micrófono › Permitir.',fail:'No se pudo traducir ahora. Inténtalo otra vez.',busy:'Muchas solicitudes; espera un minuto.',
