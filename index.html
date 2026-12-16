@@ -1,6 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
+<script src="/fish-lang/hlundo.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MannaFish: a free daily Scripture word study devotional</title>
 <meta name="description" content="MannaFish is a free word study devotional: one word of Scripture in the middle of a fish, with its verse around it, its Hebrew and Greek, and the verses that trace it. Listen, read, and sign up free by email or text.">
@@ -5143,12 +5144,13 @@ window.MF=(function(){
       delete h[k]; n++; if(window.MFcloudHl&&MFcloudHl.on()) MFcloudHl.del(x.ref,x.ver); });
     saveHls(h); if(window.MFhlMarkStage) MFhlMarkStage(); document.querySelectorAll('.fr').forEach(function(fr){ if(fr._ctx&&window.MFhlMarkFig) MFhlMarkFig(fr); });
     var st=$('ptStage'), q=st&&st.querySelector('.ptq.mk'); if(q&&!(PT.hlc&&h[PT.hlc.key])) ptHlUI(false); hlPaint(); return n; }
+  window.addEventListener('mf-hl-undo',function(){ if(window.MFhlMarkStage) MFhlMarkStage(); document.querySelectorAll('.fr').forEach(function(fr){ if(fr._ctx&&window.MFhlMarkFig) MFhlMarkFig(fr); }); var st=$('ptStage'), q=st&&st.querySelector('.ptq.mk'); if(q&&!(PT.hlc&&hls()[PT.hlc.key])) ptHlUI(false); hlPaint(); try{ var hb=$('hlList'); if(hb&&hb.offsetParent) showHl(); }catch(e){} });
   // menu: the box it opens in, the ⋯ button, and the chapter on screen (or null)
   window.MFhlMenu=function(box,btn,c){ var L=HLM[MF.lang]||HLM.en, open=box.hidden;
     btn.setAttribute('aria-expanded',String(open)); if(!open){ box.hidden=true; return; }
-    box.innerHTML='<button type="button" data-m="hide">'+(hlHidden()?'👁 '+esc(L[1]):'🙈 '+esc(L[0]))+'</button><button type="button" data-m="see">📋 '+esc(L[4])+'</button>'
+    box.innerHTML='<button type="button" data-hlu="undo">&#8630; Undo</button><button type="button" data-hlu="redo">&#8631; Redo</button><button type="button" data-m="hide">'+(hlHidden()?'👁 '+esc(L[1]):'🙈 '+esc(L[0]))+'</button><button type="button" data-m="see">📋 '+esc(L[4])+'</button>'
       +(c?'<button type="button" class="hlx" data-m="ch">🗑 '+esc(L[2])+'</button>':'')+'<button type="button" class="hlx" data-m="all">🗑 '+esc(L[3])+'</button>';
-    box.hidden=false;
+    box.hidden=false; if(window.MFhlUndo) MFhlUndo.ui();
     box.onclick=function(e){ var m=e.target.closest('[data-m]'); if(!m) return; m=m.dataset.m;
       if(m==='hide'){ hlSetHidden(!hlHidden()); }
       else if(m==='see'){ $('notesBox').style.zIndex='95'; if($('notesBox').hidden) $('notesBtn').click(); tab(true); }   /* above the reader and the devotional; closing it goes back */
@@ -5190,8 +5192,8 @@ window.MF=(function(){
     ar:['🖍 تمييز الكلمات','مرّروا الإصبع على الكلمات لتمييزها. اضغطوا على التمييز لإزالته.','✓ تم'],ru:["🖍 Выделить слова","Проведите пальцем по словам, чтобы выделить их. Нажмите на выделение, чтобы убрать его.","✓ Готово"]};
   function penL(){ return PENL[MF.lang]||PENL.en; }
   function penBar(bar,off){ var L=penL(), col=hlColor();
-    bar.innerHTML='<span class="pbt">'+esc(L[1])+'</span><span class="pbc">'+HLK().map(function(c){ return '<button type="button" data-pc="'+c+'" aria-label="'+c+'" aria-pressed="'+(c===col)+'" style="background:'+HLC[c].replace(/,[.\d]+\)$/,',1)')+'"></button>'; }).join('')+'</span><button type="button" class="pbd">'+esc(L[2])+'</button>';
-    bar.onclick=function(e){ var c=e.target.closest('[data-pc]'); if(c){ try{ localStorage.setItem('mf-hl-color',c.dataset.pc); }catch(er){} penBar(bar,off); return; } if(e.target.closest('.pbd')) off(); }; }
+    bar.innerHTML='<span class="pbt">'+esc(L[1])+'</span><span class="pbc">'+HLK().map(function(c){ return '<button type="button" data-pc="'+c+'" aria-label="'+c+'" aria-pressed="'+(c===col)+'" style="background:'+HLC[c].replace(/,[.\d]+\)$/,',1)')+'"></button>'; }).join('')+'</span><button type="button" class="pbd" data-hlu="undo" title="Undo (Ctrl+Z)" aria-label="Undo" style="margin-right:4px">&#8630;</button><button type="button" class="pbd" data-hlu="redo" title="Redo (Ctrl+Y)" aria-label="Redo" style="margin-right:4px">&#8631;</button><button type="button" class="pbd" data-done="1">'+esc(L[2])+'</button>'; if(window.MFhlUndo) MFhlUndo.ui();
+    bar.onclick=function(e){ var c=e.target.closest('[data-pc]'); if(c){ try{ localStorage.setItem('mf-hl-color',c.dataset.pc); }catch(er){} penBar(bar,off); return; } if(e.target.closest('[data-done]')) off(); }; }
   function caretAt(x,y){ var r=null; if(document.caretRangeFromPoint) r=document.caretRangeFromPoint(x,y); else if(document.caretPositionFromPoint){ var q=document.caretPositionFromPoint(x,y); if(q){ r=document.createRange(); r.setStart(q.offsetNode,q.offset); } } return r; }
   // root: where the words are; ctxFn: their book, chapter and version; sel: what one verse is
   function penBind(root,ctxFn,sel,free){ var P=null;
