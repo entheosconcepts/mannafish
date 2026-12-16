@@ -335,3 +335,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: Highlight undo/redo: Ctrl/Cmd+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes; ↶ ↷ buttons in the highlighter bar and the ⋯ menu (Today reader) and the Bible's pen bar. fish-lang/hlundo.js. Tested in the Today reader with a mouse; the Bible page and phone not driven.
 - 17 Dec: Bible-in-a-year plan pages hide non-action fish (256 of 624 readings show the reading with no fish). The One word plan (166 of 297 days use a non-action word like Garden, Mother) NOT changed: Ken to decide.
 - 17 Dec: WAITING ON KEN: Gabriel's list of what to keep to declutter (Bible, today's devotional, highlighter pen, free devotional by email/text, My highlights, My notes, Word Study, Bible tools, Light mode, Settings, Sign in, easy reading); remove the rest. Nothing changed yet.
+- 17 Dec: WAITING ON KEN: Gabriel's 3-dot menu list (details in DECISIONS 17 Dec). Nothing changed.
