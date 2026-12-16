@@ -1134,3 +1134,6 @@ Ken: "Dashboard should be the first thing you see on the 3 dots... see everythin
 ### 16 Dec: Signed-in members get through the gate
 Ken: "build it so signed-in members get through". /signin/ (open page, existing accounts only, link or code) -> /api/member-pass checks the token with Supabase and sets a signed 30-day `mf-member` cookie (signed with MF_PREVIEW_KEY). Gate accepts it for the whole site and the three apps. New env name (optional): MF_MEMBERS (comma list of emails; when set only those get a pass). Open point: Supabase is shared with the ungated test site, so anyone who made an account there would pass unless MF_MEMBERS is set. Tested gate/function with stand-ins only. Commit below.
 MF_MEMBERS (optional list of member emails for the gate pass)
+
+### 16 Dec: Password option and code box
+Ken: "Allow user to create a password or click on email a link... they need a place to paste that code." Code box now appears as soon as the link is sent (/signin/, /you/). Password: sign in, make an account with a password (confirm email may be needed), set or change one when signed in (`MFacct.pwIn/pwUp/pwSet`). Tested with stand-ins only. Note: /signin/ stays existing-accounts-only for email links; "make account with password" is on /you/ (still gated).
