@@ -264,11 +264,11 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
   function card(w,d,h){ var r=R(w,d,h), f=r.f, k=key(w,d,h), done=!!ST.done[k], am=h==='am';
     var el=document.createElement('article'); el.className='rd '+h+(done?' done':''); el.dataset.k=k;
     el.innerHTML='<div class="k"><span class="ico" aria-hidden="true">'+(am?'&#9728;&#xFE0E;':'&#9790;&#xFE0E;')+'</span>'+(am?'Day reading':'Night reading')+'<span class="for">'+(am?'One for me':'One for you')+'</span></div>'
-      +'<h2>'+esc(r.label)+'</h2><p class="m">About '+mins(r)+' minutes</p><div class="fish" tabindex="0"></div>'
-      +'<p class="verse">“'+esc(f.verse)+'” <small>'+esc(f.ref)+'</small></p>'
+      +'<h2>'+esc(r.label)+'</h2><p class="m">About '+mins(r)+' minutes</p>'+(f.skip?'':'<div class="fish" tabindex="0"></div>'
+      +'<p class="verse">“'+esc(f.verse)+'” <small>'+esc(f.ref)+'</small></p>')
       +'<div class="btns"><button type="button" class="b p" data-a="read">&#128214;&#xFE0E; Read</button><button type="button" class="b ok" data-a="done" aria-pressed="'+done+'">&#10003; '+(done?'Read':'Mark read')+'</button>'
-      +(am?'':'<button type="button" class="b" data-a="send">&#10148; Send this fish</button>')+'<button type="button" class="b" data-a="basket" aria-label="Love '+esc(f.word)+'">&#129530; Love</button></div>';
-    putFish(el.querySelector('.fish'),f); return el; }
+      +(am||f.skip?'':'<button type="button" class="b" data-a="send">&#10148; Send this fish</button>')+(f.skip?'':'<button type="button" class="b" data-a="basket" aria-label="Love '+esc(f.word)+'">&#129530; Love</button>')+'</div>';
+    if(!f.skip) putFish(el.querySelector('.fish'),f); return el; }
 
   // ── the day being shown ──
   function show(){ var day=$('day'); day.innerHTML='';
@@ -282,7 +282,7 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
   function behind(n){ var out=[]; ALLR.forEach(function(x){ var at=(x.w-1)*7+x.d; if(at<n&&!ST.done[key(x.w,x.d,x.h)]) out.push(x); }); return out; }
   function restCard(n){ var el=document.createElement('section'), b=behind(n); el.className='rest';
     el.innerHTML='<h2>Rest and catch up</h2><p>'+(b.length?'Here is anything you missed. No hurry: one reading at a time.':'You are all caught up. Rest, pray, and go fishing with a friend.')+'</p>'
-      +(b.length?'<ul class="catch">'+b.slice(0,14).map(function(x){ var r=R(x.w,x.d,x.h); return '<li><span class="ico">'+(x.h==='am'?'&#9728;&#xFE0E;':'&#9790;&#xFE0E;')+'</span><span class="t">'+esc(r.label)+'<small>Week '+x.w+' · Day '+(x.d+1)+' · '+esc(r.f.word)+'</small></span><button type="button" class="b" data-open="'+key(x.w,x.d,x.h)+'">Read</button></li>'; }).join('')+'</ul>'+(b.length>14?'<p>…and '+(b.length-14)+' more in the plan below.</p>':''):'')
+      +(b.length?'<ul class="catch">'+b.slice(0,14).map(function(x){ var r=R(x.w,x.d,x.h); return '<li><span class="ico">'+(x.h==='am'?'&#9728;&#xFE0E;':'&#9790;&#xFE0E;')+'</span><span class="t">'+esc(r.label)+'<small>Week '+x.w+' · Day '+(x.d+1)+(r.f.skip?'':' · '+esc(r.f.word))+'</small></span><button type="button" class="b" data-open="'+key(x.w,x.d,x.h)+'">Read</button></li>'; }).join('')+'</ul>'+(b.length>14?'<p>…and '+(b.length-14)+' more in the plan below.</p>':''):'')
       +'<div class="btns" style="justify-content:center;margin-top:12px"><a class="b p" href="/go/" style="text-decoration:none">MannaFish Memory</a></div>'; return el; }
   function progress(){ var t=ALLR.length, n=ALLR.filter(function(x){ return ST.done[key(x.w,x.d,x.h)]; }).length, b=ST.start?behind(dayNo(new Date())).length:0;
     $('bar').style.width=(100*n/t).toFixed(1)+'%'; $('pDone').textContent=n+' of '+t+' readings'; $('pBehind').textContent=b?b+' to catch up':(n?'Right on track':''); }
@@ -296,7 +296,7 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
   function fill(el,W){ var ul=el.querySelector('.dl'); if(ul.childNodes.length) return; var h='';
     W.days.forEach(function(D,d){ h+='<li class="day">Day '+(d+1)+'</li>';
       ['am','pm'].forEach(function(x){ var r=D[x], k=key(W.w,d,x), on=!!ST.done[k];
-        h+='<li><button type="button" class="ck" data-ck="'+k+'" aria-pressed="'+on+'" aria-label="'+(on?'Read':'Not read yet')+': '+esc(r.label)+'">&#10003;</button><span class="t"><b>'+(x==='am'?'&#9728;&#xFE0E; ':'&#9790;&#xFE0E; ')+esc(r.label)+'</b><small><span class="w">'+esc(r.f.word)+'</span> · '+esc(r.f.ref)+' · '+mins(r)+' min</small></span><button type="button" class="b" data-open="'+k+'">Read</button></li>'; }); });
+        h+='<li><button type="button" class="ck" data-ck="'+k+'" aria-pressed="'+on+'" aria-label="'+(on?'Read':'Not read yet')+': '+esc(r.label)+'">&#10003;</button><span class="t"><b>'+(x==='am'?'&#9728;&#xFE0E; ':'&#9790;&#xFE0E; ')+esc(r.label)+'</b><small>'+(r.f.skip?'':'<span class="w">'+esc(r.f.word)+'</span> · '+esc(r.f.ref)+' · ')+mins(r)+' min</small></span><button type="button" class="b" data-open="'+k+'">Read</button></li>'; }); });
     ul.innerHTML=h; }
   function refreshWeek(w){ var el=document.querySelector('details.wk[data-w="'+w+'"]'); if(!el) return; var W=P.weeks[w-1], i=0, dots=el.querySelectorAll('.dots i');
     W.days.forEach(function(D,d){ ['am','pm'].forEach(function(h){ dots[i++].className=ST.done[key(w,d,h)]?'on':''; }); });
@@ -319,12 +319,12 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
     RD={k:k,r:r}; $('rTitle').textContent=r.label; $('rSub').textContent='Week '+w+' · Day '+(d+1)+' · '+(h==='am'?'Day reading':'Night reading')+' · about '+mins(r)+' min';
     $('rDone').setAttribute('aria-pressed',!!ST.done[k]); $('rTxt').innerHTML='<p style="color:var(--dim)">Opening…</p>'; $('rdr').classList.add('open'); document.body.style.overflow='hidden'; $('rBody').scrollTop=0;
     try{ history.replaceState(null,'','?r='+k); }catch(e){}
-    var fm=/^(.+?) (\d+):(\d+)(?:[–-](\d+))?$/.exec(r.f.ref), fb=fm?fm[1]:'', fc=fm?+fm[2]:0, fv1=fm?+fm[3]:0, fv2=fm?+(fm[4]||fm[3]):0;
+    var fm=r.f.skip?null:/^(.+?) (\d+):(\d+)(?:[–-](\d+))?$/.exec(r.f.ref), fb=fm?fm[1]:'', fc=fm?+fm[2]:0, fv1=fm?+fm[3]:0, fv2=fm?+(fm[4]||fm[3]):0;
     Promise.all(r.ch.map(function(c){ return fetch('/fish-lang/bible/kjv/'+bookFile(c)+'.json').then(function(x){ if(!x.ok) throw 0; return x.json(); }); })).then(function(js){
       if(RD.k!==k) return; var h2='';
       js.forEach(function(j,i){ var c=r.ch[i], mine=c[0]===fb&&c[1]===fc; h2+='<h4>'+esc(c[0]+' '+c[1])+'</h4><p>';
         j.t.forEach(function(t,n){ var v=n+1, fv=mine&&v>=fv1&&v<=fv2; h2+='<span class="vn">'+v+'</span><span class="v'+(fv?' fv':'')+'" data-c="'+i+'" data-v="'+v+'">'+esc(t)+'</span> '; }); h2+='</p>'; });
-      $('rTxt').innerHTML=h2+'<p style="color:var(--dim);font:600 .9rem Archivo,sans-serif;text-align:center;margin-top:26px">The fish for this reading: <b style="font-family:MFHobo;font-weight:400;font-size:1.2rem;color:var(--text)">'+esc(r.f.word)+'</b> · '+esc(r.f.ref)+' (marked above)</p>';
+      $('rTxt').innerHTML=h2+(r.f.skip?'':'<p style="color:var(--dim);font:600 .9rem Archivo,sans-serif;text-align:center;margin-top:26px">The fish for this reading: <b style="font-family:MFHobo;font-weight:400;font-size:1.2rem;color:var(--text)">'+esc(r.f.word)+'</b> · '+esc(r.f.ref)+' (marked above)</p>');
     }).catch(function(){ $('rTxt').innerHTML='<p>This reading could not be opened. Please check your connection and try again.</p>'; }); }
   function openChapters(chs,opt){ stopSay(); opt=opt||{}; RD={k:opt.mode||'pace',chs:chs,opt:opt}; var lab=chs.length>1&&chs[0][0]===chs[chs.length-1][0]?chs[0][0]+' '+chs[0][1]+'–'+chs[chs.length-1][1]:chs.map(function(c){ return c[0]+' '+c[1]; }).join(', ');
     $('rTitle').textContent=lab; $('rSub').textContent=opt.sub||('My pace · '+chs.length+' chapter'+(chs.length>1?'s':'')); $('rDone').innerHTML='&#10003; I read '+(chs.length>1?'these':'it'); $('rNext').innerHTML=opt.mode==='word'?'Next chapter &rarr;':'Suggest the next &rarr;';
@@ -400,7 +400,7 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
   function nRead(){ return Object.keys(PC.read).length; }
   function owed(){ return Math.max(0,Math.floor(nRead()/2)-(PC.catch.length-(PC.base||0))); }   // base: the fish kept from before a start over
   var FISH=[], FBYCH={};   // every reading's fish; the fish of the reading each chapter is in
-  function paceIndex(){ P.weeks.forEach(function(W){ W.days.forEach(function(D){ ['am','pm'].forEach(function(h){ var r=D[h]; FISH.push(r.f); r.ch.forEach(function(c){ (FBYCH[ci(c)]=FBYCH[ci(c)]||[]).push(r.f); }); }); }); }); }
+  function paceIndex(){ P.weeks.forEach(function(W){ W.days.forEach(function(D){ ['am','pm'].forEach(function(h){ var r=D[h]; if(r.f.skip) return; FISH.push(r.f); r.ch.forEach(function(c){ (FBYCH[ci(c)]=FBYCH[ci(c)]||[]).push(r.f); }); }); }); }); }
   function fishById(id){ for(var i=0;i<FISH.length;i++) if(FISH[i].id===id) return FISH[i]; return null; }
   function unread(b){ var out=[]; for(var c=1;c<=BK[b][1];c++) if(!PC.read[b+':'+c]) out.push(c); return out; }
   function two(b,c){ var out=[[BK[b][0],c]]; if(c+1<=BK[b][1]&&!PC.read[b+':'+(c+1)]) out.push([BK[b][0],c+1]); return out; }
@@ -534,7 +534,10 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
   window.addEventListener('pageshow',function(){ pload(); if(P&&PC.view==='pace') paceAll(); });
   (function hook(n){ if(!window.MFacct){ if(n<50) setTimeout(function(){ hook(n+1); },200); return; } MFacct.on(function(){ pload(); if(P&&PC.view==='pace') paceAll(); }); })(0);
 
-  fetch('/plan/plan.json').then(function(r){ return r.json(); }).then(function(j){ P=j; paceIndex(); var mp=myPlan()||(PC.view!=='plan'?PC.view:'');
+  Promise.all([fetch('/plan/plan.json').then(function(r){ return r.json(); }),fetch('/fish/series.json').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })]).then(function(a2){ var j=a2[0], se=a2[1]; P=j;
+    /* Ken, 17 Dec: only action-word fish. A reading whose fish is not an action word shows the reading with no fish at all. */
+    if(se&&se.hold){ var U={}; ['notaction','maybe','notinverse'].forEach(function(g){ (se.hold[g]||[]).forEach(function(k){ U[k]=1; }); }); P.weeks.forEach(function(W){ W.days.forEach(function(D){ ['am','pm'].forEach(function(h){ var f=D[h].f; if(f&&U[f.id]) f.skip=true; }); }); }); }
+    paceIndex(); var mp=myPlan()||(PC.view!=='plan'?PC.view:'');
     if(/[?&]word=1/.test(location.search)) setView('word',true); else if(/[?&]pace=1/.test(location.search)) setView('pace',true); else if(/[?&]plan=1/.test(location.search)) setView('plan',true); else if(mp==='pace'||mp==='word') setView(mp,true);
     P.weeks.forEach(function(W){ W.days.forEach(function(D,d){ ['am','pm'].forEach(function(h){ ALLR.push({w:W.w,d:d,h:h}); }); }); });
     if(ST.start){ $('main').hidden=false; show(); } else { $('start').hidden=false; progress(); }
