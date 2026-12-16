@@ -8,7 +8,7 @@
 // These stay open so printed QR codes and email links keep working: /q/<code>, the QR address list, unsubscribe, the text-reply webhook.
 const HOSTS = /^(www\.)?manna-fish\.com$/i;
 // Ken, 17 Nov: the pre-launch page (what members will see), its sign-up, the privacy and terms page and the few files they use are public, so the carrier's reviewer can see a real business and a real opt-in; everything else stays behind the gate
-const OPEN = [/^\/(popcorn\/app|jehovahjava|refreshingrain)(\/(index\.html)?)?$/i, /^\/(popcorn\/app|jehovahjava|refreshingrain)\/[\w.-]+\.webmanifest$/, /^\/share\/?$/, /^\/api\/fish-share$/, /^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/];
+const OPEN = [/^\/share\/?$/, /^\/api\/fish-share$/, /^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/];
 
 // what the plain devotional needs: its pictures, fonts, data and scripts (never the other pages), and only these /api routes (each keeps its own per-visitor limits)
 const STATIC = /\.(svg|png|jpe?g|webp|gif|ico|css|js|mjs|json|woff2?|ttf|otf|mp3|m4a|ogg|wav|txt)$/i, NOSTATIC = /^\/(admin|print|dash|tools|docs)\//;
@@ -21,6 +21,7 @@ main{max-width:30rem}h1{font:800 2rem/1.15 system-ui,sans-serif;margin:0 0 .6rem
 <body><main><h1>MannaFish is coming soon</h1><p>One word of Scripture in the middle of a fish, with its verse around it.</p>
 <p>A free Bible app and a daily devotional, on the way.</p><p><a href="/" style="color:#7fb1ff">See what MannaFish members will get, and sign up free</a></p><small>MannaFish is a project of Entheos Concepts, 4563 Technology Dr, Unit 6, Wilmington, NC 28405 · <a href="/privacy/" style="color:#7fb1ff">Privacy &amp; Terms</a></small></main></body></html>`;
 
+const APPPAGE = /^\/(popcorn\/app|popcorn\/heard|jehovahjava|refreshingrain)(\/(index\.html)?|\/[\w.-]+\.webmanifest)?$/i;
 const cookieOf = (req, name) => { const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]*)').exec(req.headers.get('cookie') || ''); return m ? decodeURIComponent(m[1]) : ''; };
 const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
@@ -42,6 +43,13 @@ export default async (request, context) => {
   /* Ken, 12 Dec: invite-only, no public opening and no automatic opening date. The site opens to everyone only if MF_LAUNCHED=1 is set by hand in Netlify. */
   if (env('MF_LAUNCHED') === '1') return full();         // launched
   const key = env('MF_PREVIEW_KEY'), getm = request.method === 'GET' || request.method === 'HEAD';
+  /* Ken, 16 Dec: "Don't let anybody in to Jehovah Java, Prophetic Popcorn or Refreshing Rain." The three apps are private: only a phone holding the private preview cookie (or opening the private ?preview= link) gets in. A shared-fish pass does not open them. Everyone else sees the coming-soon page (a 403, so the offline copy never saves it). */
+  if (APPPAGE.test(url.pathname)) {
+    const given0 = url.searchParams.get('preview');
+    if (key && same(given0 || '', key)) { url.searchParams.delete('preview'); return new Response(null, { status: 302, headers: { location: url.pathname + (url.search || ''), 'set-cookie': `mf-preview=${encodeURIComponent(key)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`, 'cache-control': 'no-store' } }); }
+    if (key && same(cookieOf(request, 'mf-preview'), key)) return context.next();
+    return new Response(PAGE, { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  }
   if (key && await passOk(key, cookieOf(request, 'mf-invite'))) return full();     // this phone came in through a shared fish or a gift QR code
   if (key && isShare(url, getm)) { const res = url.pathname === '/' ? await full() : await context.next(); if (res.status < 400) res.headers.append('set-cookie', await passCookie(key)); return res; }   // a shared fish opens the whole site (with sign-in), and a gift QR scan gives the pass
   if (OPEN.some((r) => r.test(url.pathname))) return context.next();

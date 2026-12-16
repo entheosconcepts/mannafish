@@ -315,3 +315,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 16 Dec: the three fold-down headers under the devotional (What is MannaFish?, What is "2 Fish"?, Sign up) are now centred (Ken). Test site env: `MF_REDIRECT_TO` not yet added (Ken to add on the test site only, if he wants old test links to forward).
 - 16 Dec: Bible top-left labels no longer overlap on wide screens; Sign in button now flips to Log out after an emailed-link sign-in (tested with a stand-in only; Ken to try a real one).
 - 16 Dec: Jehovah Java, Prophetic Popcorn, Refreshing Rain added to the Bible 3-dot menu. Waiting on Ken: yes to the Back button + always-draggable dashboard plan; where his highlights are (phone sign-in).
+- 16 Dec: Jehovah Java, Prophetic Popcorn, Refreshing Rain now private on manna-fish.com (private preview link only). Ken opens his private link once per device.
