@@ -109,6 +109,10 @@
     me:function(){ return me; },
     on:function(f){ subs.push(f); },
     send:function(email,back,noNew){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:!noNew,emailRedirectTo:back||(location.origin+'/')}}); }).then(function(r){ if(r.error) throw r.error; }); },
+    // Ken, 16 Dec: a password is another way in (sign in, make one with a new account, or add one once signed in)
+    pwIn:function(email,pw){ return load().then(function(){ return sb.auth.signInWithPassword({email:email,password:pw}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
+    pwUp:function(email,pw){ return load().then(function(){ return sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:location.origin+'/'}}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
+    pwSet:function(pw){ return load().then(function(){ return sb.auth.updateUser({password:pw}); }).then(function(r){ if(r.error) throw r.error; }); },
     verify:function(email,code){ return load().then(function(){ return sb.auth.verifyOtp({email:email,token:code,type:'email'}); }).then(function(r){ if(r.error) throw r.error; }); },
     out:function(){ return sb?sb.auth.signOut():Promise.resolve(); },
     token:function(){ return sb&&me?sb.auth.getSession().then(function(r){ return r&&r.data&&r.data.session?r.data.session.access_token:''; }).catch(function(){ return ''; }):Promise.resolve(''); },

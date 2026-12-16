@@ -6,7 +6,8 @@ input,button{width:100%;box-sizing:border-box;font:18px system-ui,sans-serif;pad
 input{background:#121821;color:#fff}button{background:#2a6cdf;color:#fff;border:0;font-weight:700}a{color:#7fb1ff}#m{min-height:1.5em;color:#ffd98a}</style></head><body>
 <main><h1>Member sign in</h1><p>Already have a MannaFish account? Enter your email and we will send you a sign-in link.</p>
 <form id="f"><input id="e" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Email" required><button id="go">Send my link</button></form>
-<form id="cf" hidden><p>Or type the code from the email:</p><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" aria-label="Code"><button>Sign in</button></form>
+<form id="cf" hidden><p>Paste the code from the email here, then press Sign in:</p><input id="c" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" aria-label="Code"><button>Sign in</button></form>
+<form id="pf"><p>Or use your password:</p><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button>Sign in with password</button></form>
 <p id="m" aria-live="polite"></p><p style="font-size:15px"><a href="/">Back</a></p></main>
 <script src="/fish-lang/account.js"></script>
 <script>
@@ -18,9 +19,10 @@ function pass(){ m.textContent='Opening your account...';
   .catch(function(){ m.textContent='Could not open it. Try again.'; }); }
 function when(){ if(window.MFacct&&window.MFacct.maybe()){ window.MFacct.load().then(function(){ return pass(); }).catch(function(){}); } }
 $('f').onsubmit=function(ev){ ev.preventDefault(); em=$('e').value.trim(); m.textContent='Sending...';
-  window.MFacct.send(em,location.origin+'/signin/',true).then(function(){ m.textContent='Sent. Open the link in the email on this phone, or type the code below.'; $('cf').hidden=false; })
+  window.MFacct.send(em,location.origin+'/signin/',true).then(function(){ m.textContent='Sent. Tap the link in the email, or paste the code in the box below.'; $('cf').hidden=false; })
   .catch(function(){ m.textContent='No account found for that email, or it could not send. Try again.'; }); };
 $('cf').onsubmit=function(ev){ ev.preventDefault(); window.MFacct.verify(em,$('c').value.trim()).then(pass).catch(function(){ m.textContent='That code did not work.'; }); };
+$('pf').onsubmit=function(ev){ ev.preventDefault(); em=$('e').value.trim(); if(!em){ m.textContent='Type your email at the top first.'; return; } m.textContent='Signing in...'; window.MFacct.pwIn(em,$('pw').value).then(pass).catch(function(){ m.textContent='That email and password did not match. No password yet? Use the email link above.'; }); };
 window.addEventListener('mf-link',function(e){ if(e.detail&&e.detail.ok) pass(); else m.textContent='That link did not work. Send a new one.'; });
 window.addEventListener('load',function(){ setTimeout(when,600); });
 })();
