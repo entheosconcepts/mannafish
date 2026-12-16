@@ -8,7 +8,7 @@
 // These stay open so printed QR codes and email links keep working: /q/<code>, the QR address list, unsubscribe, the text-reply webhook.
 const HOSTS = /^(www\.)?manna-fish\.com$/i;
 // Ken, 17 Nov: the pre-launch page (what members will see), its sign-up, the privacy and terms page and the few files they use are public, so the carrier's reviewer can see a real business and a real opt-in; everything else stays behind the gate
-const OPEN = [/^\/share\/?$/, /^\/api\/fish-share$/, /^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/];
+const OPEN = [/^\/share\/?$/, /^\/api\/fish-share$/, /^\/prelaunch\//, /^\/privacy\/?$/, /^\/terms\/?$/, /^\/fish\/en\/HOPE\.svg$/, /^\/icon-\d+\.png$/, /^\/w\/img\/logo-email\.png$/, /^\/api\/devo-subscribe$/, /^\/signin\/?$/, /^\/api\/member-pass$/, /^\/api\/devo-confirm$/, /^\/q\//, /^\/print\/links\.json$/, /^\/api\/qr/, /^\/api\/devo-unsubscribe/, /^\/api\/sms-in/, /^\/\.netlify\//, /^\/robots\.txt$/, /^\/sitemap\.xml$/];
 
 // what the plain devotional needs: its pictures, fonts, data and scripts (never the other pages), and only these /api routes (each keeps its own per-visitor limits)
 const STATIC = /\.(svg|png|jpe?g|webp|gif|ico|css|js|mjs|json|woff2?|ttf|otf|mp3|m4a|ogg|wav|txt)$/i, NOSTATIC = /^\/(admin|print|dash|tools|docs)\//;
@@ -29,8 +29,8 @@ const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; le
    (accounts, notes, Bible), so friends and gifts are the way in. Typing the address alone only shows the plain devotional and its sign-up.
    The pass is a signed, expiring cookie (signed with MF_PREVIEW_KEY, so nobody can make one by hand); no key set = no passes. */
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
-async function sign(key, exp) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('invite|' + exp))); }
-async function passOk(key, v) { const m = /^(\d{10,13})\.([0-9a-f]{64})$/.exec(v || ''); if (!key || !m || Number(m[1]) < Date.now()) return false; return same(m[2], await sign(key, m[1])); }
+async function sign(key, exp, tag) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode((tag || 'invite') + '|' + exp))); }
+async function passOk(key, v, tag) { const m = /^(\d{10,13})\.([0-9a-f]{64})$/.exec(v || ''); if (!key || !m || Number(m[1]) < Date.now()) return false; return same(m[2], await sign(key, m[1], tag)); }
 async function passCookie(key) { const exp = Date.now() + 30 * 864e5; return `mf-invite=${exp}.${await sign(key, exp)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`; }
 const isShare = (url, get) => get && ((url.pathname === '/' && /^[\w-]{1,60}$/.test(url.searchParams.get('fish') || url.searchParams.get('w') || '')) || /^\/q\/[\w-]{1,60}$/.test(url.pathname) || url.pathname === '/today');   // the links the Share button and gift codes make: /?w=word, /?fish=ID, /today, /q/code
 
@@ -48,8 +48,10 @@ export default async (request, context) => {
     const given0 = url.searchParams.get('preview');
     if (key && same(given0 || '', key)) { url.searchParams.delete('preview'); return new Response(null, { status: 302, headers: { location: url.pathname + (url.search || ''), 'set-cookie': `mf-preview=${encodeURIComponent(key)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`, 'cache-control': 'no-store' } }); }
     if (key && same(cookieOf(request, 'mf-preview'), key)) return context.next();
+    if (key && await passOk(key, cookieOf(request, 'mf-member'), 'member')) return context.next();   // a signed-in member (see /signin/)
     return new Response(PAGE, { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   }
+  if (key && await passOk(key, cookieOf(request, 'mf-member'), 'member')) return full();   // Ken, 16 Dec: a signed-in member gets through (the server checked the account in /api/member-pass)
   if (key && await passOk(key, cookieOf(request, 'mf-invite'))) return full();     // this phone came in through a shared fish or a gift QR code
   if (key && isShare(url, getm)) { const res = url.pathname === '/' ? await full() : await context.next(); if (res.status < 400) res.headers.append('set-cookie', await passCookie(key)); return res; }   // a shared fish opens the whole site (with sign-in), and a gift QR scan gives the pass
   if (OPEN.some((r) => r.test(url.pathname))) return context.next();
