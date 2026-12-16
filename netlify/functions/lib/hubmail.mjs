@@ -11,7 +11,7 @@
 //   news      anything Ken writes: new T-shirts, Christmas, a thank-you ...
 // Every email has the business address and a link to stop them; a host who stops gets nothing automatic or sent to all.
 import { sendMail, hasMail, FROM } from './mail.mjs';
-import { fishInfo } from './manna.mjs';
+import { fishInfo, isAction } from './manna.mjs';
 import CATCH from './catch.json';
 
 // the site the email came from (the test site's emails open the test site; manna-fish.com once it is live)
@@ -38,7 +38,7 @@ export function periodOf(now = new Date(), every = 'month') {
 }
 // every fish a host can choose for their Catch
 export function fishList() {
-  return CATCH.order.map((k) => { const f = fishInfo(k); return f ? { key: k, title: f.title, ref: f.ref, img: CATCH.fish[k] ? `/fish/${k}.svg` : `/fish/en/${k}.svg` } : null; }).filter(Boolean);
+  return CATCH.order.filter((k) => isAction(k)).map((k) => { const f = fishInfo(k); return f ? { key: k, title: f.title, ref: f.ref, img: CATCH.fish[k] ? `/fish/${k}.svg` : `/fish/en/${k}.svg` } : null; }).filter(Boolean);
 }
 
 function button(href, text, color) {

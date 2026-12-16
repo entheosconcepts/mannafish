@@ -6,6 +6,7 @@ import WORDS from './words.json';
 import ES from './es.json';
 import FISH from './fishlines.json';
 import CATCH from './catch.json';
+import SERIES from '../../../fish/series.json' with { type: 'json' };
 
 export const START = Date.UTC(2026, 9, 11); // Sunday 11 Oct 2026 (Rest)
 export const DAYS = 6;   // gathering days in a week
@@ -59,6 +60,9 @@ export function todaysManna(now = new Date(), tz = DEFAULT_TZ) {
 // only ones drawn in Spanish).
 export const isWordFish = (k) => !!WORDS.words[k];   // a word-study fish (link ?w=, picture /w/img/); any other fish is a catch fish (link ?fish=, picture /api/fish-img)
 export const CATCHFISH = CATCH.fish;
+// Ken, 17 Dec: only action words are ever offered. Fish held back (fish/series.json) stay in the round only for days already sent; lists people choose from skip them.
+const USE = new Set(SERIES.use);
+export const isAction = (k) => USE.has(k);
 export const CATCHORDER = CATCH.order;
 export function fishInfo(k, lang = 'en') { if (WORDS.words[k]) { const f = FISH[lang === 'es' ? 'es' : 'en'][k]; return { title: WORDS.words[k].title, ref: f.ref, top: f.top, bottom: f.bottom }; }
   const c = CATCH.fish[k]; return c ? { title: c.title, ref: c.ref, top: c.top, bottom: c.bottom } : null; }
