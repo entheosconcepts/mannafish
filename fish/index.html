@@ -111,15 +111,15 @@ h2{font:400 1.6rem 'MFHobo',cursive;margin:28px 0 10px}.g{display:grid;grid-temp
     if(!BOOKS||!m){ bk.innerHTML='<p class="ref">The word study isn’t ready for this fish yet.</p>'; return; }
     var b=BOOKS.indexOf(m[1]), c=+m[2], v=+m[3], fn=m[1].replace(/ /g,'_'), ot=b<39, L=ot?{n:'Hebrew',l:'he',d:'rtl'}:{n:'Greek',l:'el',d:'ltr'};
     var w=String(f.title||'').toLowerCase(), base=w.replace(/e$/,'');
-    Promise.all([J('/fish-lang/bible/kjv/'+fn+'-'+c+'.json').catch(function(){ return null; }),J('/fish-lang/bible/orig/'+fn+'-'+c+'.json').catch(function(){ return null; }),J('/fish-lang/bible/xref/'+fn+'.json').catch(function(){ return {}; })]).then(function(x){
+    Promise.all([J('/fish-lang/bible/kjv/'+fn+'-'+c+'.json').catch(function(){ return null; }),J('/fish-lang/bible/orig/'+fn+'-'+c+'.json').catch(function(){ return null; }),J('/fish-lang/bible/xref/'+fn+'.json').catch(function(){ return {}; }),J('/fish/studies.json').catch(function(){ return {}; })]).then(function(x){
       var text=x[0]&&x[0].t?x[0].t[v-1]||'':'', o=x[1]&&x[1].v?x[1].v[String(v)]:null, ow=null;
       if(o&&text){ var re=/[A-Za-z]+(?:'[A-Za-z]+)?/g, t, j=0; while((t=re.exec(text))){ var tl=t[0].toLowerCase(); if(!ow&&(tl===w||(base.length>=3&&tl.indexOf(base)===0))){ var i=o.a[j]; if(i!=null&&i>=0) ow=o.w[i]; } j++; } }
-      var xr=(x[2][c+':'+v]||[]).slice(0,6), BK=function(r){ return BOOKS[r[0]]+' '+r[1]+':'+r[2]+(r[4]?'–'+r[4]:''); };
+      var xr=[]; ((x[3]||{})[w]||{r:[]}).r.slice(0,9).forEach(function(rs){ var mr=/^(.+?)\s+(\d+):(\d+)/.exec(rs), bi=mr?BOOKS.indexOf(mr[1]):-1; if(bi>=0) xr.push([bi,+mr[2],+mr[3]]); }); /* Ken, 17 Dec: only verses that contain the word (fish/studies.json), never the verse's loose cross-references */ var BK=function(r){ return BOOKS[r[0]]+' '+r[1]+':'+r[2]+(r[4]?'–'+r[4]:''); };
       var h='<div class="sw">'+esc(f.title)+'</div>';
       if(ow){ var sn=String(ow[3]).replace(/^([HG])0*(\d+).*$/,'$1$2');
         h+='<div class="og"><span class="lg">'+L.n+'</span><div class="ow" lang="'+L.l+'" dir="'+L.d+'">'+esc(String(ow[0]).replace(/[¶,.;:·]+$/,''))+'</div><div class="tr"><i>'+esc(ow[1])+'</i> · “'+esc(String(ow[2]).replace(/[<>¿\[\]]/g,'').replace(/\s+/g,' ').trim())+'” · Strong’s '+esc(sn)+'</div><p class="def" id="def"></p></div>'; }
       else h+='<p class="ref">This word has no '+L.n+' word of its own in the verse (the translators added it).</p>';
-      h+='<div class="hq">Still hungry? Look up these Scriptures</div><div class="xr">'+(xr.length?xr.map(function(r){ var rf=BK(r); return '<a href="/bible/?r='+encodeURIComponent(rf)+'">'+esc(rf)+'</a>'; }).join(''):'<span class="ref">None listed for this verse</span>')+'</div>'
+      h+='<div class="hq">Still hungry? Look up these Scriptures</div><div class="xr">'+(xr.length?xr.map(function(r){ var rf=BK(r); return '<a href="/bible/?r='+encodeURIComponent(rf)+'">'+esc(rf)+'</a>'; }).join(''):'<span class="ref">'+esc(f.ref||'')+'</span>')+'</div>'
         +(ow?'<button type="button" class="deep" id="deep">Go deeper into the '+L.n+'</button><div id="deepOut"></div>':'');
       bk.innerHTML=h;
       if(ow){ var st=String(ow[3]), mm=/^([HG])(\d+)/.exec(st);
