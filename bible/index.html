@@ -1809,7 +1809,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   $('exTabs').addEventListener('click',function(e){ var b=e.target.closest('[data-xt]'); if(!b) return; EX.tab=b.dataset.xt; if(EX.tab==='voices') exDraw(); else { exDraw(); if(!EX.data) exFetch(); } });
   $('exBody').addEventListener('click',function(e){ if(e.target.closest('#exAsk')) exAsk(); else if(e.target.closest('#exHear')) exHearToggle(); else if(e.target.closest('#exKeepP')) exKeepP(); else if(e.target.closest('#exKeep')) exKeep(); else if(e.target.closest('[data-retry]')) exFetch(); else if(e.target.closest('[data-vmore]')){ EX.showN+=12; exVoices(); } });
   /* Ken, 26 Nov: on a highlighted verse, "Make a card": a birthday, anniversary or Christmas card with this verse in it (/card/) */
-  function premium(){ try{ return !!localStorage.getItem('mf-admin-key'); }catch(e){ return false; } }   /* Ken, 26 Nov: the card maker is a premium (sponsor) feature; for now only the admin key opens it */
+  function premium(){ try{ return localStorage.getItem('mf-admin-on')==='1'&&!!localStorage.getItem('mf-admin-key'); }catch(e){ return false; } }   /* Ken, 26 Nov: the card maker is a premium (sponsor) feature; for now only the admin key opens it */
   function premNo(){ toast('🔒 Premium · coming soon. Sponsors of MannaFish will get this.'); }
   $('aCard').classList.toggle('prem',!premium()); if(!premium()) $('aCard').querySelector('.ogi').innerHTML='&#128274;&#xFE0E;';
   $('aCard').addEventListener('click',function(){ if(!premium()){ premNo(); return; } var t=selText(), r=selLabel(); if(!t) return; location.href='/card/?r='+encodeURIComponent(r)+'&t='+encodeURIComponent(t.slice(0,400)); });

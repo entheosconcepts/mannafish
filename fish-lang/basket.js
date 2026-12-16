@@ -230,7 +230,7 @@
   var ZM=null;
   function zoom(x){ unzoom(); var lang=(LANGS.filter(function(l){ return l[0]===(x.l||'en'); })[0]||[])[1]||'';
     ZM=document.createElement('div'); ZM.className='mfbkz'; ZM.setAttribute('role','dialog'); ZM.setAttribute('aria-label',x.word);
-    var main=String(x.id).indexOf('M:')===0, admin=''; try{ admin=localStorage.getItem('mf-admin-key')||''; }catch(e){}
+    var main=String(x.id).indexOf('M:')===0, admin=''; try{ admin=localStorage.getItem('mf-admin-on')==='1'?(localStorage.getItem('mf-admin-key')||''):''; }catch(e){}
     ZM.innerHTML='<button type="button" class="zx" aria-label="Close">&#10005;</button><div class="zf"></div><p><b>'+esc(x.word)+'</b>'+(x.ref?' · '+esc(x.ref):'')+(main&&lang?' · '+esc(lang):'')+'</p>'
       +'<span class="zb">'+(window.MFfeedback?'<button type="button" data-z="fb">🎨 Something looks wrong</button>':'')+(admin&&main?'<a href="/edit/?find='+encodeURIComponent(x.word)+'&code='+encodeURIComponent(x.l||'en')+'">✏️ Fix it in the edit sheet</a>':'')+'</span><small>Tap anywhere to close</small>';
     document.body.appendChild(ZM); var f=ZM.querySelector('.zf'); thumb(f,x);

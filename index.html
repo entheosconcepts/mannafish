@@ -4429,8 +4429,8 @@ window.MF=(function(){
   // Ken, 22 Oct: Time with God (/pray/), like the Bible App's guided prayer, and more
   $('smPray').addEventListener('click',function(){ location.href='/pray/'; });
   // Ken, 3 Nov: Admin view and User view, one tap apart (fish-lang/adminbar.js; the admin password is asked for once)
-  function admUI(){ var a=window.MFadmin&&MFadmin.on(); $('smAdmLab').textContent=a?'Switch to user view':'Admin view'; $('smAdmSub').textContent=a?'See it exactly as visitors do':'For testing: edit tools and admin pages'; }
-  $('smAdmin').addEventListener('click',function(){ var m=$('siteMenu'); if(m) m.hidden=true; if(window.MFadmin) MFadmin.toggle().then(admUI); });
+  function admUI(){ var a=window.MFadmin&&MFadmin.on(); $('smAdmLab').textContent=a?'Log out of admin':'Admin view'; $('smAdmSub').textContent=a?'Back to user view; forgets the admin password':'For testing: edit tools and admin pages'; }
+  $('smAdmin').addEventListener('click',function(){ var m=$('siteMenu'); if(m) m.hidden=true; if(window.MFadmin){ if(MFadmin.on()) MFadmin.logout(); else MFadmin.toggle().then(admUI); admUI(); } });
   window.addEventListener('mf-admin',admUI); setTimeout(admUI,1500);
   window.MFadminFish=function(){ return cur?{word:titleIn('en',cur),key:cur}:null; };
   $('smDash').addEventListener('click',function(){ location.href='/dash/'; });
