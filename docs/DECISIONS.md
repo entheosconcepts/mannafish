@@ -1137,3 +1137,6 @@ MF_MEMBERS (optional list of member emails for the gate pass)
 
 ### 16 Dec: Password option and code box
 Ken: "Allow user to create a password or click on email a link... they need a place to paste that code." Code box now appears as soon as the link is sent (/signin/, /you/). Password: sign in, make an account with a password (confirm email may be needed), set or change one when signed in (`MFacct.pwIn/pwUp/pwSet`). Tested with stand-ins only. Note: /signin/ stays existing-accounts-only for email links; "make account with password" is on /you/ (still gated).
+
+### 17 Dec: "Signed in but it still says sign in" (Gabriel)
+Cause: on manna-fish.com a person without the pass sees the plain devotional (no account bar), so signing in showed nothing. Fix: on that page (`html.lite`), after the link works or when a sign-in is stored, the page calls /api/member-pass; if accepted the full site opens (at most 2 automatic reloads per session), if refused (MF_MEMBERS list) a green "Signed in as <email>" bar shows. Tested with stand-ins only.
