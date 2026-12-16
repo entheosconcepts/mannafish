@@ -320,3 +320,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 16 Dec: Back buttons on Bible, Pray, You, Plans, Dashboard, Hubs; dashboard icons move freely (no Edit mode) and include the 3 apps; apps need a signed-in account (device check). Ken to try on his phone. Waiting on Ken: Netlify deploy status for manna-fish.com (he still saw the old Bible overlap).
 - 16 Dec: card maker unlocked on the pages; Ken adds MF_CARD_FREE=1 on manna-fish.com to test it tomorrow (words, pictures, email).
 - 16 Dec: brainstorm tomorrow: Ambassador (Hub sponsor or facilitator) = premium account. Logged in DECISIONS D; nothing built.
+- 16 Dec: Ambassador plan recorded (monthly sponsor = premium stays on; one-time = one use; free trial is Ken's call). Card maker stays open for tomorrow's test (MF_CARD_FREE=1).
