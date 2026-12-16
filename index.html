@@ -4374,7 +4374,7 @@ window.MF=(function(){
   var SML={en:[['Talk with anyone'],['Write, save and hear them'],['Same step for both: your email, a link, no password'],['Notes, highlights, history'],['My stuff','Prayers, notes, highlights, orders, history'],['Settings','Plan, language, light or dark, listening'],['Sign out','Sign in or make a free account'],['Bible in a Year','Day and night readings, 2 Fish a day','My pace: any order, a fish every 2 chapters','One Word: one word, four chapters a day']],
     es:[['Habla con cualquiera'],['Escribe, guarda y escucha'],['El mismo paso para ambos: tu correo, un código, sin contraseña'],['Notas, resaltados, historial'],['Mis cosas','Oraciones, notas, resaltados, pedidos, historial'],['Ajustes','Plan, idioma, claro u oscuro, audio'],['Cerrar sesión','Inicia sesión o crea una cuenta gratis'],['La Biblia en un año','Lectura de día y de noche, 2 peces al día','A mi ritmo: en cualquier orden','Una palabra: una palabra, cuatro capítulos al día']]};
   // Ken, 21 Oct: Profile, Settings, and Sign in / Sign out in the menu
-  function smSigned(){ return !/Sign in|Iniciar/.test($('acctLab').textContent); }
+  function smSigned(){ return $('acctLab').dataset.in==='1'; }
   function smLabels(){ var L=SML[MF.lang]||SML.en, inn=smSigned(); $('smNotesLab').textContent=$('notesLab').textContent;
     $('trnSub').textContent=L[0][0]; $('smNotesSub').textContent=L[1][0];
     $('smProfLab').textContent=L[4][0]; $('smProfSub').textContent=L[4][1]; $('smSetLab').textContent=L[5][0]; $('smSetSub').textContent=L[5][1];
@@ -5239,7 +5239,9 @@ window.MF=(function(){
       .then(function(r){ setMe(r&&r.data&&r.data.session&&r.data.session.user||null); return sb; });
     return sbLoading; }
   function setMe(u){ var was=me; me=u; acctUi(); if(window.MFmeChanged) setTimeout(function(){ MFmeChanged(u); },0); if(u && (!was || was.id!==u.id)){ if(window.MFresumeCloud) MFresumeCloud(u.user_metadata&&u.user_metadata.mf_resume); if(window.MFplanCloud) MFplanCloud(u.user_metadata&&u.user_metadata.mf_plan); moveDeviceNotes().then(function(){ if(!$('acctBox').hidden) fillAcct(); if(!$('notesBox').hidden) showNotes(); }); logView(cur); } }
-  function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me||window.self!==window.top; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up: free, no password','Inicia sesión o regístrate: gratis, sin contraseña'); } $('acctLab').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctSheetT').textContent=$('acctLab').textContent;
+  /* Ken, 16 Dec: say who is signed in: the username from Settings (mf-set.name), or the email when there is none, with the picture or icon if one is set */
+  function whoTxt(em){ var n='',av=''; try{ var o=JSON.parse(localStorage.getItem('mf-set')||'{}')||{}; n=(o.name||'').trim(); av=o.avatar||''; }catch(e){} var w=n||em||localStorage.getItem('mf-who')||T('Signed in','Sesión iniciada'); if(w.length>22) w=w.slice(0,21)+'\u2026'; var ic=av.indexOf('ico:')===0?av.slice(4):''; return (ic?ic+' ':'')+w; }
+  function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me||window.self!==window.top; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up: free, no password','Inicia sesión o regístrate: gratis, sin contraseña'); } var tok=false; try{ tok=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);}); }catch(e){} $('acctLab').textContent=me?whoTxt(me.email):tok?whoTxt(''):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctLab').dataset.in=(me||tok)?'1':''; $('acctSheetT').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis');
     $('acctOut').hidden=!!me; $('acctIn').hidden=!me; if(me) $('acctMe').textContent=me.email||'';
     $('acctHd').textContent=T('New here, or coming back? It is the same step.','¿Eres nuevo o vuelves? Es el mismo paso.');
     $('acctWhy').textContent=T('Enter your email and we send you a link. Tap it and you are in. A new email makes your free account, and a known one signs you in. One email, one account. No password.','Escribe tu correo y te enviamos un enlace. Tócalo y entras. Un correo nuevo crea tu cuenta gratis y uno conocido inicia tu sesión. Un correo, una cuenta. Sin contraseña.');
@@ -5348,6 +5350,7 @@ window.MF=(function(){
     $('acctMsg').textContent=T('That sign-in link has expired or was already used. Enter your email to get a new one, then type the code from the email.','Ese enlace ya se usó o venció. Escribe tu correo para recibir uno nuevo y luego escribe el código del correo.');
     setTimeout(function(){ $('acctBox').scrollIntoView({behavior:'smooth',block:'center'}); },400); })();
   // returning visitors who signed in before: start quietly, so their notes and history are ready
+  try{ if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);})){ $('acctLab').textContent=whoTxt(''); $('acctLab').dataset.in='1'; } }catch(e){}   /* right away, before the account has loaded */
   try{ if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);}) || /access_token=|[?&]code=/.test(location.href)) loadSb().catch(function(){}); }catch(e){}
   window.MFview=logView;
   acctUi(); MF.onChange(function(){ acctUi(); if(!$('acctBox').hidden) fillAcct(); });
