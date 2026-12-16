@@ -26,6 +26,7 @@
     EL.addEventListener('click',function(e){ var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, p=EL.querySelector('.p');
       if(a==='tog'){ var open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',String(open)); if(open) fill(p); }
       else if(a==='user'){ toggle(); }
+      else if(a==='out'){ logout(); }
       else if(a==='fb'&&window.MFfeedback){ p.hidden=true; MFfeedback.open(); } }); }
   function fill(p){ var f=window.MFadminFish?window.MFadminFish():null, ed='';
     if(f&&f.word){ var k=String(f.key||''), set=/^D\d/.test(k)?'daily':/^[WX]\d/.test(k)?'new':'';
@@ -40,7 +41,8 @@
       +'<a href="/print/orders/">🛒 Card orders<small>Requests from Make the back yours</small></a>'+'<a href="/admin/status/">⚙ Settings status<small>Which settings are set</small></a><a href="/print/admin/">🖨 Print runs</a><a href="/prayers/admin/">🙏 Prayers<small>Approve prayers, add your own</small></a><a href="/flip/">🔄 Show a customer: card flip<small>Front and back, English or Spanish</small></a><a href="/proof/">🔍 Proofreading</a>'
       +'<a href="'+CHECK+'" target="_blank" rel="noopener">✅ Test checklist<small>Opens in Claude</small></a>'
       +(window.MFfeedback?'<button type="button" data-a="fb">📝 Note something to change</button>':'')
-      +'<hr><button type="button" class="u" data-a="user">👤 Switch to user view<small>See it exactly as visitors do</small></button>'; }
+      +'<hr><button type="button" class="u" data-a="user">👤 Switch to user view<small>See it exactly as visitors do</small></button>'
+      +'<button type="button" class="u" data-a="out">🚪 Log out of admin<small>Forget the admin password on this device</small></button>'; }
   // turning it on asks for the admin password once; the server checks it (the same password as the edit sheet)
   function toggle(){ if(on()){ ls('mf-admin-on',''); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} return Promise.resolve(false); }
     var k=ls('mf-admin-key'); var ask=function(){ var v=window.prompt('Admin password (the edit sheet’s password):'); return v?v.trim():''; };
@@ -50,6 +52,11 @@
         ls('mf-admin-key',key); ls('mf-admin-on','1'); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} return true; })
         .catch(function(){ window.alert('Can’t reach the server just now.'); return false; }); };
     return go(k||ask()); }
-  window.MFadmin={on:on,toggle:toggle,refresh:bar};
+  // Ken, 17 Dec: a real log out. It forgets the admin password and the admin switch on this device, so no admin button or admin tool stays anywhere.
+  function logout(){ ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} return Promise.resolve(false); }
+  // an admin switch changed in another tab or window: follow it here too
+  window.addEventListener('storage',function(e){ if(e.key==='mf-admin-on'||e.key==='mf-admin-key'||e.key===null){ bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(x){} } });
+  window.addEventListener('pageshow',function(){ bar(); });
+  window.MFadmin={on:on,toggle:toggle,logout:logout,refresh:bar};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bar); else bar();
 })();

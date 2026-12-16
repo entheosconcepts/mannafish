@@ -232,7 +232,7 @@ $('em').addEventListener('click',function(){ var to=$('toE').value.trim(); if(!/
   .catch(function(){ $('em').disabled=false; toast('sendMsg','It could not be sent just now. You can download it instead.'); }); });
 
 // AI: the words, then the picture
-function KEY(){ try{ return localStorage.getItem('mf-admin-key')||''; }catch(e){ return ''; } }
+function KEY(){ try{ return localStorage.getItem('mf-admin-on')==='1'?(localStorage.getItem('mf-admin-key')||''):''; }catch(e){ return ''; } }
 function post(u,b){ return fetch(u,{method:'POST',headers:{'content-type':'application/json','x-mf-key':KEY()},body:JSON.stringify(b)}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok){ var e=new Error(j.msg||j.error||'failed'); e.code=j.code||j.error; throw e; } return j; }); }); }
 function loadImg(src){ return new Promise(function(res,rej){ var i=new Image(); i.onload=function(){ res(i); }; i.onerror=rej; i.src=src; }); }
 function makePicture(desc){ return post('/api/picture',{prompt:desc,shape:'tall',kind:'card'}).then(function(j){ return loadImg(j.img); }).then(function(i){ S.bg=i; S.bgKind='ai'; draw(); return true; }); }

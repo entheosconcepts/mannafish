@@ -312,7 +312,7 @@ function lbApply(top,bot){ var c=cur(); if(!c.verse) return; c.verse.top=top; c.
 ['lbtop','lbbot'].forEach(function(id){ $(id).addEventListener('input',function(){ lbApply($('lbtop').value,$('lbbot').value); }); });
 $('lbdone').addEventListener('click',function(){ $('lb').open=false; $('lb').scrollIntoView({block:'nearest'}); });
 $('lbreset').addEventListener('click',function(){ var c=cur(); if(!c.verse||!LB.text) return; var m=formsRe(c.word).exec(LB.text); if(!m) return; loadMake().then(function(){ var L=MFmake.lines(LB.text,m[0].toLowerCase()); lbApply(L.top,L.bot); lbSync(); }); });
-function adminKey(){ try{ return localStorage.getItem('mf-admin-key')||''; }catch(e){ return ''; } }
+function adminKey(){ try{ return localStorage.getItem('mf-admin-on')==='1'?(localStorage.getItem('mf-admin-key')||''):''; }catch(e){ return ''; } }
 $('lbok').addEventListener('click',function(){ var c=cur(), k=lbKey(c); if(!k||!lbCheck()) return; if(!confirm('Approve these two lines for every fish with '+c.verse.ref+' and the word '+c.word+'?')) return;
   fetch('/api/fish-lines',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:adminKey(),key:k,top:c.verse.top,bot:c.verse.bot})}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'failed'); }); })
    .then(function(){ HANDLINES[k]={top:c.verse.top,bot:c.verse.bot}; $('lbnote').textContent='Approved. Every fish made here with this verse now uses these lines. The fish already drawn as files change when they are redrawn.'; $('lbnote').style.color='var(--ok)'; }).catch(function(e){ $('lbnote').textContent='Not saved: '+e.message; $('lbnote').style.color='var(--bad)'; }); });
