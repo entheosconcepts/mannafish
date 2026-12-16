@@ -322,3 +322,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 16 Dec: brainstorm tomorrow: Ambassador (Hub sponsor or facilitator) = premium account. Logged in DECISIONS D; nothing built.
 - 16 Dec: Ambassador plan recorded (monthly sponsor = premium stays on; one-time = one use; free trial is Ken's call). Card maker stays open for tomorrow's test (MF_CARD_FREE=1).
 - 16 Dec: home page toolbar now shows the username/icon (or email) when signed in. Other pages have no sign-in indicator yet.
+- 16 Dec: Ambassador monthly packet idea (2 of each design, shirt, keychain, resources) logged for brainstorming; nothing built.
