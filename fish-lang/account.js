@@ -22,7 +22,7 @@
         sb.auth.onAuthStateChange(function(ev,s){ setMe(s&&s.user||null); }); return sb.auth.getSession(); })
       .then(function(r){ setMe(r&&r.data&&r.data.session&&r.data.session.user||null); return sb; });
     return loading; }
-  function setMe(u){ var was=me; me=u; if((was&&was.id)!==(u&&u.id)){ subs.forEach(function(f){ try{ f(u); }catch(e){} }); if(u) soon(50); } }
+  function setMe(u){ var was=me; me=u; try{ if(u&&u.email) localStorage.setItem('mf-who',u.email); else if(!u&&was) localStorage.removeItem('mf-who'); }catch(e){} if((was&&was.id)!==(u&&u.id)){ subs.forEach(function(f){ try{ f(u); }catch(e){} }); if(u) soon(50); } }
   function stamp(name){ var S=get('mf-sync-at',{}); S[name]=Date.now(); put('mf-sync-at',S); }
 
   // ── notes ──
