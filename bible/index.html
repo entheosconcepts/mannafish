@@ -383,6 +383,9 @@ mark.ph2{border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-
 .bar .in{max-width:1360px}
 .bar .ib.sm::after{content:attr(aria-label);font:700 .78rem 'Archivo',sans-serif;margin-left:5px;white-space:nowrap}
 .bar .ib.sm{padding:0 12px}
+/* Ken, 16 Dec: on a wide screen the labels ran into each other (fixed 44px buttons with the label added): let them grow, and use short labels */
+.bar .r1 .ib.sm{width:auto;min-width:44px}
+#xBible::after{content:"Close"}#searchBtn::after{content:"Search"}#back::after{content:none}
 .laysw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:6px}
 .laysw button{border:0;background:none;color:var(--dim);padding:0 12px;height:38px;font:700 .8rem 'Archivo',sans-serif;cursor:pointer;white-space:nowrap}
 .laysw button[aria-pressed=true]{background:var(--sel);color:var(--text)}
@@ -526,7 +529,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
   var Q=new URLSearchParams(location.search), EMBED=Q.get('embed')==='1'; if(EMBED) document.body.classList.add('embed');
   (function(){ function t(){ var b=document.getElementById('acctTop'); if(!b) return; var inn=window.MFacct&&MFacct.me(), maybe=window.MFacct&&MFacct.maybe(); b.hidden=!!EMBED; b.textContent=(inn||maybe)?'Log out':'Sign in'; }
-    document.addEventListener('DOMContentLoaded',t); window.addEventListener('load',t); if(window.MFacct) MFacct.on(t); setTimeout(t,0);
+    document.addEventListener('DOMContentLoaded',t); window.addEventListener('load',function(){ t(); if(window.MFacct) MFacct.on(t); }); if(window.MFacct) MFacct.on(t); setTimeout(t,0); window.addEventListener('focus',t); document.addEventListener('visibilitychange',t);
     document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#acctTop'); if(!b) return; if(window.MFacct&&(MFacct.me()||MFacct.maybe())){ if(confirm('Log out? What is saved on this device stays here.')) MFacct.load().then(function(){ return MFacct.out(); }).then(function(){ location.reload(); }); } else location.href='/you/#acct'; }); })();
   (function(){ function f(){ var r=document.getElementById('signRow'); if(!r) return; var inn=window.MFacct&&(MFacct.me()||MFacct.maybe()); r.hidden=!!(EMBED||inn); } f(); if(window.MFacct) MFacct.on(f); window.addEventListener('load',f); })();
   // the person's own settings (You → Settings; Ken, 20 Oct: "highly customizable in a settings tab, and most things already in place as default")

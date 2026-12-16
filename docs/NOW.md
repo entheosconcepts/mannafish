@@ -313,3 +313,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 15 Dec: shark teeth archived (6 white, 5 black, one each) in `archive/images/shark-teeth/`; not on the site.
 - 15 Dec: new tab layout (step 1) built: Prayers | Scripture+Prophets | Quotes over Signature Blend | Community Blend; hearts keep items in Signature Blend. Waiting on Ken: prayers to fill the first tab, tab names OK?, then steps 2 (sharing) and 3 (prayer submissions).
 - 16 Dec: the three fold-down headers under the devotional (What is MannaFish?, What is "2 Fish"?, Sign up) are now centred (Ken). Test site env: `MF_REDIRECT_TO` not yet added (Ken to add on the test site only, if he wants old test links to forward).
+- 16 Dec: Bible top-left labels no longer overlap on wide screens; Sign in button now flips to Log out after an emailed-link sign-in (tested with a stand-in only; Ken to try a real one).

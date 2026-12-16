@@ -136,4 +136,7 @@
   }
   // signed in on this device already: open the account and catch up, quietly
   if(hasSession()) load().catch(function(){});
+  // Ken, 16 Dec: signing in from the email link in another tab or window should show here too (the Sign in button said Sign in)
+  window.addEventListener('storage',function(e){ if(e.key===TOKEN&&e.newValue&&!me) load().then(function(){ return sb.auth.getSession(); }).then(function(r){ setMe(r&&r.data&&r.data.session&&r.data.session.user||null); }).catch(function(){}); });
+  window.addEventListener('focus',function(){ if(hasSession()&&!me) load().catch(function(){}); });
 })();
