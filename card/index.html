@@ -162,7 +162,7 @@ $('grads').addEventListener('click',function(e){ var b=e.target.closest('[data-g
 [['tsz','tsz'],['bsz','bsz'],['dk','dk']].forEach(function(p){ $(p[0]).addEventListener('input',function(){ S[p[1]]=+$(p[0]).value; lazy(); }); });
 $('tFront').addEventListener('click',function(){ view('front'); }); $('tIn').addEventListener('click',function(){ view('in'); });
 function view(v){ S.view=v; $('tFront').setAttribute('aria-pressed',String(v==='front')); $('tIn').setAttribute('aria-pressed',String(v==='in')); draw(); }
-try{ if(!localStorage.getItem('mf-admin-key')) $('premNote').hidden=false; }catch(e){ $('premNote').hidden=false; }
+/* Ken, 16 Dec: the card maker is open for testing (the server decides: MF_CARD_FREE=1 or the admin key); the premium note shows only if the server says it is closed */
 var T=0; function lazy(){ clearTimeout(T); T=setTimeout(draw,140); }
 
 // a verse from the Bible (the highlighted verse)
