@@ -317,3 +317,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 16 Dec: Jehovah Java, Prophetic Popcorn, Refreshing Rain added to the Bible 3-dot menu. Waiting on Ken: yes to the Back button + always-draggable dashboard plan; where his highlights are (phone sign-in).
 - 16 Dec: Jehovah Java, Prophetic Popcorn, Refreshing Rain now private on manna-fish.com (private preview link only). Ken opens his private link once per device.
 - 16 Dec: username (blank = email) and profile picture/icon in /you/ Settings; Bible top button shows them and opens a Signed in as box. Not on the home page yet. Ken to try on his phone.
+- 16 Dec: Back buttons on Bible, Pray, You, Plans, Dashboard, Hubs; dashboard icons move freely (no Edit mode) and include the 3 apps; apps need a signed-in account (device check). Ken to try on his phone. Waiting on Ken: Netlify deploy status for manna-fish.com (he still saw the old Bible overlap).

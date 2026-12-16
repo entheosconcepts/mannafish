@@ -146,7 +146,7 @@ textarea.field{min-height:92px;resize:vertical}
 <div class="veil" aria-hidden="true"></div>
 
 <div class="top">
-  <button type="button" class="rb" id="xBtn" aria-label="Close">&#10005;</button>
+  <button type="button" class="rb" id="xBtn" aria-label="Back" style="width:auto;padding:0 16px;font-size:.95rem;font-weight:800">&lsaquo; Back</button>
   <div class="mid"><div class="ring" id="ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div></div>
   <div class="mid"><button type="button" class="rb" id="sayBtn" aria-pressed="false" aria-label="Listen: read each step aloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
     <button type="button" class="rb" id="moreBtn" aria-label="More">&#8226;&#8226;&#8226;</button></div>
@@ -373,7 +373,7 @@ textarea.field{min-height:92px;resize:vertical}
   $('menu').addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(!b) return; var m=b.dataset.m;
     if(m==='add') compose(); if(m==='remind') open('remind'); if(m==='restart'){ closeSheets(); goTo(0); } if(m==='fb'){ closeSheets(); if(window.MFfeedback) MFfeedback.open(); }
     if(m==='answered'){ try{ sessionStorage.setItem('mf-you-tab','pr'); }catch(er){} } });
-  $('xBtn').addEventListener('click',function(){ sayStop(); snd.start('off'); if(document.referrer&&new URL(document.referrer).origin===location.origin) history.back(); else location.href='/'; });
+  $('xBtn').addEventListener('click',function(){ sayStop(); snd.start('off'); if(document.referrer&&new URL(document.referrer).origin===location.origin) history.back(); else location.href='/dash/'; });
 
   // add a prayer: typed, or said and tidied
   var EDITING=null;

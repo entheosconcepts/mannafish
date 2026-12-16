@@ -34,7 +34,8 @@ button,select{font:inherit;color:inherit}
 .pick .hd .pbk{width:auto;padding:0 12px;border-radius:999px;font-weight:700;font-size:.9rem}
 .ib.sm{height:36px;min-width:36px;padding:0 9px}
 /* Ken, 13 Dec: "the little tiny X's and arrows need to be made bigger, I can barely see them even with my glasses on" */
-#xBible,.bar .r1 .ib.sm{font-size:1.5rem;font-weight:800}.bar .r1 .ib.sm{width:44px;height:44px;min-width:44px}
+#xBible,.bar .r1 .ib.sm{font-size:1.5rem;font-weight:800}
+.bar .r1 #xBible{width:auto;min-width:44px;padding:0 12px;font-size:.95rem;white-space:nowrap}.bar .r1 .ib.sm{width:44px;height:44px;min-width:44px}
 .where::after{font-size:1.35em!important;opacity:1!important}
 .tfc{font-size:1.7rem;line-height:1;color:var(--text)}
 .chv{width:52px;height:52px;font-size:0;padding:0;position:relative}.chv::before{content:'';position:absolute;left:50%;top:50%;width:15px;height:15px;border:solid currentColor;border-width:0 0 5px 5px;border-radius:2px;transform:translate(-30%,-50%) rotate(45deg)}#nextT.chv::before{transform:translate(-70%,-50%) rotate(-135deg)}.tbtn .ar{font-size:.85em!important;color:var(--text)!important}
@@ -385,7 +386,7 @@ mark.ph2{border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-
 .bar .ib.sm{padding:0 12px}
 /* Ken, 16 Dec: on a wide screen the labels ran into each other (fixed 44px buttons with the label added): let them grow, and use short labels */
 .bar .r1 .ib.sm{width:auto;min-width:44px}
-#xBible::after{content:"Close"}#searchBtn::after{content:"Search"}#back::after{content:none}
+#xBible::after{content:none}.bar .r1 #xBible{width:auto;min-width:44px;padding:0 14px;font-size:.95rem}#searchBtn::after{content:"Search"}#back::after{content:none}
 .laysw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:6px}
 .laysw button{border:0;background:none;color:var(--dim);padding:0 12px;height:38px;font:700 .8rem 'Archivo',sans-serif;cursor:pointer;white-space:nowrap}
 .laysw button[aria-pressed=true]{background:var(--sel);color:var(--text)}
@@ -430,10 +431,11 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
 <script src="/fish-lang/makefish.js" defer></script>
 <script src="/fish-lang/dict.js" defer></script>
 <script src="/fish-lang/account.js" defer></script>
+<script src="/fish-lang/back.js" defer></script>
 </head>
 <body>
 <div class="bar"><div class="in r1">
-  <span class="lt"><a class="ib sm" id="xBible" href="/dash/" aria-label="Close the Bible: my dashboard" title="Close the Bible" style="text-decoration:none">&#10005;</a><button type="button" class="ib back sm" id="back" aria-label="Back to the devotional">&lsaquo;<span class="bl">&nbsp;Devotional</span></button>
+  <span class="lt"><a class="ib sm" id="xBible" data-mfback href="/dash/" aria-label="Back" title="Back" style="text-decoration:none">&lsaquo; Back</a><button type="button" class="ib back sm" id="back" aria-label="Back to the devotional">&lsaquo;<span class="bl">&nbsp;Devotional</span></button>
     <button type="button" class="ib sm" id="searchBtn" aria-label="Search the Bible" title="Search the Bible">&#128269;&#xFE0E;</button></span>
   <a class="brand" href="/">Manna<b>Fish</b></a>
   <span class="rt"><button type="button" class="sgnb" id="acctTop">Sign in</button><button type="button" class="ib sm" id="penB" hidden aria-pressed="false" aria-label="Highlighter pen" title="Highlighter: slide across the words">&#128397;&#xFE0E;</button>

@@ -255,6 +255,14 @@ html[data-day] header p{color:#0b2a55}
 </style>
 </head>
 <body>
+<script>
+/* Ken, 16 Dec: "You must have an account, be signed in." The apps open only on a phone that is signed in (the free account: email and a code). This is a check on the phone, not a lock on the server. Without it the page is replaced before anything can start (no voice, no music). */
+(function () { try { if (Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); })) return; } catch (e) { return; }
+  var nm = (document.title || "this app").replace(/\s*[-\u2013|:].*$/, "");
+  document.body.innerHTML = '<div style="position:fixed;inset:0;z-index:2147483647;background:#0b0f14;color:#f2f4f7;display:grid;place-items:center;text-align:center;padding:24px;font:18px/1.5 Georgia,serif"><div style="max-width:26rem"><div style="font-size:3rem">&#128100;</div><h1 style="font:800 1.6rem/1.2 system-ui,sans-serif;margin:.4rem 0">Sign in to use ' + nm.replace(/[<>&]/g, "") + '</h1><p style="color:#c9d1db">It is free: your email, a code, no password.</p><p><a href="/you/#acct" style="display:inline-block;background:#2a5fb0;color:#fff;text-decoration:none;font:800 1.05rem system-ui,sans-serif;padding:13px 28px;border-radius:999px">Sign in</a></p><p style="color:#8b96a5;font:14px system-ui,sans-serif">Then come back to this app from your dashboard.</p></div></div>';
+  try { window.stop(); } catch (e) {}   /* the rest of the page is never read, so nothing can start behind the sign-in screen */
+})();
+</script>
 <canvas id="rain" aria-hidden="true"></canvas><header><h1>Refreshing <span>Rain</span></h1><p>Scripture and testimony</p></header>
 <button id="clear" title="Clear every drop off the screen">Clear</button>
 <button id="gear" title="Settings: the reading voice, the time between drops and the background music" aria-label="Settings">⚙</button>
