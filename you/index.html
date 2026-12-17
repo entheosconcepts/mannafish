@@ -124,7 +124,8 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     <div id="prList"></div>
     <details id="prDone"><summary></summary><div id="prDoneList"></div></details>
   </section>
-  <section id="no"><div style="display:flex;gap:8px;margin:0 0 10px"><input class="find" id="noFind" type="search" placeholder="Search my notes" autocomplete="off" style="margin:0;flex:1"><a class="b p" href="/?notes=1">&#9998;&#xFE0E; Write a note</a></div><div id="noList"></div></section>
+  <section id="no"><div style="display:flex;gap:8px;margin:0 0 10px"><input class="find" id="noFind" type="search" placeholder="Search my notes" autocomplete="off" style="margin:0;flex:1"></div><div class="card" id="noNew" style="margin-bottom:12px"><textarea id="noText" rows="3" placeholder="Add a note: write anything, or tap the microphone and speak" style="width:100%;box-sizing:border-box;font:inherit;font-size:1rem;background:transparent;color:inherit;border:1px solid rgba(196,210,214,.25);border-radius:10px;padding:10px"></textarea>
+    <div class="row" style="margin-top:8px"><button type="button" class="b" id="noMic" aria-pressed="false" hidden>&#127908;&#xFE0E; Speak</button><button type="button" class="b p" id="noSave">Save note</button><span class="msg" id="noM" aria-live="polite"></span></div></div><div id="noList"></div></section>
   <section id="hl"><div class="cf" id="hlCol"></div><div class="selrow" id="hlBar"></div><div id="hlList"></div></section>
   <section id="sv"><div id="svList"></div></section>
   <section id="li"><div id="liList"></div></section>
@@ -188,10 +189,21 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     return out.sort(function(a,b){ return (b.n.ed||b.n.at)-(a.n.ed||a.n.at); }); }
   function drawNo(){ var q=$('noFind').value.trim().toLowerCase(), L=allNotes(); $('nNo').textContent=L.length||'';
     L=L.filter(function(x){ return !q||x.n.text.toLowerCase().indexOf(q)>=0||x.k.toLowerCase().indexOf(q)>=0; });
-    $('noList').innerHTML=L.length?L.map(function(x){ var ap=x.k.indexOf('APPLY:')===0, bi=ap||x.k.indexOf('BIBLE:')===0, name=bi?x.k.slice(6):word(x.k);
-      return '<div class="card"><div class="h"><b class="t">'+(ap?'🕊️ '+esc(day(x.n.at))+' · Applied to me · '+esc(name):(bi?'📖 ':'🐟 ')+esc(name))+'</b><span class="d">'+esc(day(x.n.at))+(x.n.ed?' · edited':'')+'</span></div>'+(x.n.words?'<p class="q">“'+esc(x.n.words)+'”</p>':'')+'<p style="white-space:pre-wrap">'+esc(x.n.text)+'</p>'
-        +'<div class="row"><a class="b" href="'+(bi?bible(name):'/?w='+x.k.toLowerCase())+'">'+(bi?'📖 Open in the Bible':'🐟 Open the fish')+'</a><button type="button" class="b" data-nd="'+esc(x.k)+'|'+esc(String(x.n.id))+'">Delete</button></div></div>'; }).join(''):'<p class="empty">'+(q?'No notes match.':'No notes yet. Write one on a fish, or tap Note on a verse in the Bible.')+'</p>'; }
+    $('noList').innerHTML=L.length?L.map(function(x){ var my=x.k.indexOf('NOTE:')===0, ap=x.k.indexOf('APPLY:')===0, bi=ap||x.k.indexOf('BIBLE:')===0, name=my?'My note':bi?x.k.slice(6):word(x.k);
+      return '<div class="card"><div class="h"><b class="t">'+(ap?'🕊️ '+esc(day(x.n.at))+' · Applied to me · '+esc(name):my?'✏️ My note':(bi?'📖 ':'🐟 ')+esc(name))+'</b><span class="d">'+esc(day(x.n.at))+(x.n.ed?' · edited':'')+'</span></div>'+(x.n.words?'<p class="q">“'+esc(x.n.words)+'”</p>':'')+'<p style="white-space:pre-wrap">'+esc(x.n.text)+'</p>'
+        +'<div class="row">'+(my?'':'<a class="b" href="'+(bi?bible(name):'/?w='+x.k.toLowerCase())+'">'+(bi?'📖 Open in the Bible':'🐟 Open the fish')+'</a>')+'<button type="button" class="b" data-nd="'+esc(x.k)+'|'+esc(String(x.n.id))+'">Delete</button></div></div>'; }).join(''):'<p class="empty">'+(q?'No notes match.':'No notes yet. Write one on a fish, or tap Note on a verse in the Bible.')+'</p>'; }
   $('noFind').addEventListener('input',drawNo);
+  /* Ken, 17 Dec: add a note right here, typed or spoken */
+  (function(){ var SRC=window.SpeechRecognition||window.webkitSpeechRecognition, mic=$('noMic'), ta=$('noText'), rec=null, on=false, base='';
+    if(SRC){ mic.hidden=false; mic.addEventListener('click',function(){ if(on){ try{ rec.stop(); }catch(e){} return; }
+      rec=new SRC(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=true; base=ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value;
+      rec.onresult=function(ev){ var t=''; for(var i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript; ta.value=base+t; };
+      rec.onend=function(){ on=false; mic.setAttribute('aria-pressed','false'); mic.innerHTML='&#127908;&#xFE0E; Speak'; };
+      rec.onerror=function(){ $('noM').textContent='The microphone did not start. Check that this page may use it.'; };
+      try{ rec.start(); on=true; mic.setAttribute('aria-pressed','true'); mic.innerHTML='&#9209;&#xFE0E; Stop'; $('noM').textContent=''; }catch(e){} }); }
+    $('noSave').addEventListener('click',function(){ var t=ta.value.trim(); if(!t){ $('noM').textContent='Write or speak something first.'; return; } if(on){ try{ rec.stop(); }catch(e){} }
+      var N=get('mf-notes2',{}); (N['NOTE:My note']=N['NOTE:My note']||[]).push({id:'d'+Date.now(),text:t,at:Date.now(),ed:0}); put('mf-notes2',N); ta.value=''; $('noM').textContent='Saved'; setTimeout(function(){ $('noM').textContent=''; },1500);
+      try{ if(window.MFacct) MFacct.touch('notes'); }catch(e){} drawNo(); }); })();
   $('noList').addEventListener('click',function(e){ var b=e.target.closest('[data-nd]'); if(!b||!confirm('Delete this note?')) return; var i=b.dataset.nd.lastIndexOf('|'), k=b.dataset.nd.slice(0,i), id=b.dataset.nd.slice(i+1), N=get('mf-notes2',{});
     N[k]=(N[k]||[]).filter(function(n){ return String(n.id)!==id; }); if(!N[k].length) delete N[k]; put('mf-notes2',N); if(window.MFacct) MFacct.noteGone(id); toast('Note deleted'); drawNo(); });
 
