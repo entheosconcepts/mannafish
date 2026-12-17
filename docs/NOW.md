@@ -352,3 +352,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: desktop word window simpler: smaller colour circles, Card, Link and Pray hidden for visitors (kept Save, Note, Explain, Greek, Copy).
 - 17 Dec: 'Picture verse' tile sits up top in the verse window (opens /picture/, which has Share and Save).
 - 17 Dec: Bible page: choosing Español in Language also reloads today's MannaFish card in Spanish (and back to English).
+- 17 Dec: Language (far left) and Version (far right) are in the top bar again, with the listen buttons between; not under the chapter name.

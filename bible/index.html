@@ -56,7 +56,7 @@ h1{font:600 1.7rem 'Fraunces',Georgia,serif;margin:18px 0 4px}
 .htb{display:none}
 body:not(.tools-open) #sub,body:not(.tools-open) #stb,body:not(.tools-open) #htP{display:none!important}
 body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{background:rgba(68,143,255,.2);border-color:var(--blue2)}
-.th{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 0 4px}html:not(.mf-admin) #where,html:not(.mf-admin) #mfbkSlot,html:not(.mf-admin) #laySw{display:none!important}html:not(.mf-admin) .bar .r2{justify-content:center}.th .thsel{max-width:104px;flex:none}@media(max-width:600px){.th{flex-wrap:wrap!important;justify-content:center!important}.th h1{flex:0 0 calc(100% - 100px)!important;min-width:0}.th .thsel{order:3;flex:0 0 calc(50% - 6px);max-width:none}}.th h1{margin:0;flex:1;min-width:0;text-align:center}
+.th{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 0 4px}html:not(.mf-admin) #where,html:not(.mf-admin) #mfbkSlot,html:not(.mf-admin) #laySw{display:none!important}html:not(.mf-admin) .bar .r2{justify-content:center}/* Ken, 17 Dec: Language far left and Version far right, up top */html:not(.mf-admin) .bar .r2{justify-content:center;position:relative}#vlang{order:-2}#ver{order:9;margin-left:auto}html:not(.mf-admin) .bar .r2 #vlang{margin-right:auto}.th h1{margin:0;flex:1;min-width:0;text-align:center}
 .tbtn{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;max-width:100%}.tbtn .ar{font-size:.5em;color:var(--dim);margin-left:6px;vertical-align:middle}
 .tbtn .ar{display:inline-block;transition:transform .2s}.tbtn[aria-expanded=true] .ar{transform:rotate(180deg)}
 /* Ken, 7 Nov: "I want the books to show up same size as Galatians directly beneath that book when clicking the arrow": the books list drops down right under the heading, each book in the heading's own size; a book opens its chapters right under it */
@@ -727,9 +727,6 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('dictS').hidden) $('dictS').hidden=true; });
   $('aWlDict').addEventListener('click',function(){ var W=wlWord(); if(W) dictOpen(W.w); });
   /* Ken, 8 Nov: three desktop layouts (Centered, Left rail, Three panes); the choice is kept in the settings, so it follows the account */
-  /* Ken, 17 Dec: Language on the left and Version on the right of the chapter name; the top bar stays plain */
-  (function(){ var th=document.querySelector('.th'), pv=$('prevT'), nx=$('nextT'), vl=$('vlang'), vr=$('ver'); if(!th||!pv||!nx||!vl||!vr) return;
-    vl.classList.add('thsel'); vr.classList.add('thsel'); th.insertBefore(vl,pv); th.appendChild(vr); })();
   (function(){ var sw=$('laySw'); if(!sw) return; var L=SET('lay','c'); if(!/^[clt]$/.test(L)) L='c';
     var ADM=document.documentElement.classList.contains('mf-admin'); if(!ADM) L='c';   /* Ken, 17 Dec: visitors get the simple centred page; the three layouts stay in the admin view */
     function apply(l){ L=l; ['c','l','t'].forEach(function(x){ document.body.classList.toggle('lay-'+x,x===l); }); [].forEach.call(sw.querySelectorAll('button'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.lay===l)); }); try{ dnavSync(); }catch(e){} }
