@@ -1178,3 +1178,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken (voice): "for the guy, Thunder and Cowboy... for the woman, Shimmer and Grace." Done: index.html VOICES and fish-lang/voicepick.js NAT trimmed to those four unless admin; others hidden, not deleted.
 
 - 17 Dec. Ken: "get rid of the other ones... no more background music... narrator options next to Listen are redundant." Done: ambient.js inert (MFambientNoAuto, buttons hidden); dgListen/listenBtn narrator buttons removed. Open: separate Language (far left) and Version buttons on the Bible page; English at the bottom redundant.
+
+- 17 Dec. Ken: "Language on the left far side, and versions another button." Done in bible/index.html (#vlang, #ver lists versions of the chosen language; remembers the last version per language; hidden languages admin only).

@@ -341,3 +341,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 16 Dec: language list is English and Español only for visitors (others hidden, kept for admin view). Spanish fish shows. Narrator double option: Ken still thinking, not changed.
 - 17 Dec: narrator voices for visitors: Thunder, Cowboy, Shimmer, Grace only (others kept for admin). Background music hide and narrator double option still waiting on Ken.
 - 17 Dec: background music switched off and hidden everywhere (fish-lang/ambient.js, two lines at top). Extra narrator button beside Listen removed. Ken still thinking about Language vs Version buttons (separate, language on far left).
+- 17 Dec: Bible page has a separate Language button (far left) and Version button; visitors see English and Español only (others in admin). Not tried on a phone.
