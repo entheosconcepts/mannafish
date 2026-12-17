@@ -2638,10 +2638,11 @@ window.MF=(function(){
     var fh=(fb?fb.offsetHeight:w/2)+44, front=st.classList.contains('on')?Math.max(w*10/16+(innerWidth<=640?(innerWidth<380?62:34):0),fh):fh;   /* a phone: room for Greek and Hebrew side by side */
     // a phone gets more room for a verse or a Strong's card opened on the fish (Ken, 11 Oct)
     if(st.classList.contains('on')&&reader.classList.contains('stacked')&&reader.classList.contains('open')&&innerWidth<=640) front=Math.max(front,Math.round(innerHeight*0.62));
-    if(BIGBK&&st.classList.contains('on')) front=Math.max(front,Math.round(innerHeight*0.78));   /* Ken, 1 Dec: the bigger view gets a taller card */
+    /* Ken, 17 Dec: the bigger view grows to its own content (see fit() in buildDeck); a height taken from the window made the card inside the Bible page grow without end */
     st.style.height=front+'px'; if(st.classList.contains('on')){ buildDeck(st.querySelector('.face.back')); clearTimeout(sizeStage.t); sizeStage.t=setTimeout(function(){ if(st.classList.contains('on')) buildDeck(st.querySelector('.face.back')); },500); }   /* again once the card has grown to its height */
     if(reader.classList.contains('lexbig') && reader.classList.contains('stacked')) st.style.height='auto'; }
-  window.addEventListener('resize',sizeStage);
+  /* Ken, 17 Dec: only a change of WIDTH re-sizes the card; a change of height (the Bible page growing the frame the card sits in) made the card grow and shake without end */
+  var __rw=innerWidth; window.addEventListener('resize',function(){ if(innerWidth===__rw) return; __rw=innerWidth; sizeStage(); });
 
   // Ken, 9 Oct: "a deck of cards" -- the back of the fish is the same rectangle as the decal. The word with its Greek
   // and Hebrew is the first card; the verses follow on as many cards as they need, stacked, with arrows to move through.
@@ -2687,7 +2688,7 @@ window.MF=(function(){
   document.querySelector('#stage .face.back').addEventListener('click',function(e){ var r=e.target.closest('.deck .ref'), c=e.target.closest('.deck .lang[data-c]');
     if(r){ e.stopPropagation(); openReader(cur,+r.dataset.i,r.dataset.l); }   /* Ken, 10 Nov: like Listen, show that verse in its place, not the whole Bible */
     else if(c){ e.stopPropagation(); e.preventDefault(); openStrongs(cur,c.dataset.c==='g'); } });
-  window.addEventListener('resize',function(){ clearTimeout(window.__dkT); window.__dkT=setTimeout(function(){ document.querySelectorAll('.face.back.decked').forEach(function(f){ if(f.offsetParent) buildDeck(f); }); },200); });
+  var __rw2=innerWidth; window.addEventListener('resize',function(){ if(innerWidth===__rw2) return; __rw2=innerWidth; clearTimeout(window.__dkT); window.__dkT=setTimeout(function(){ document.querySelectorAll('.face.back.decked').forEach(function(f){ if(f.offsetParent) buildDeck(f); }); },200); });
   // Ken, 31 Oct: a verse on the back of the fish opens the Bible (the same one as ••• Bible, in the reader's own version and language) over
   // the page, at that verse; ‹ Back closes it and the fish is still turned over
   function fishBible(k,i,l){ var ref=DATA[k]&&DATA[k].refs[i]; if(!ref) return; l=l||MF.lang; var bv=l==='en'?curVer().k:PTBV[l], o=$('tBible');

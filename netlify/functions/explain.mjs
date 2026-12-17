@@ -38,6 +38,31 @@ export default async (req, context) => {
   if (!book || !(c >= 1 && c <= 150)) return bad('Which passage?', 400);
   const key = process.env.OPENAI_TRANSLATE_KEY || process.env.OPENAI_API_KEY;
   if (!key) return bad('Not set up yet', 501, 'nokey');
+  // Church voices in another language (Ken, 17 Dec: "if I select Spanish, all of them should be in Spanish"): the old writers' excerpts, read here from the
+  // site's own files (never taken from the person), translated once per passage and language, then kept.
+  if (b.voices === true) {
+    if (lang === 'en') return Response.json({ texts: [] });
+    const f = book.replace(/ /g, '_'), vs1 = Math.max(1, parseInt(b.v1, 10) || 1), vs2 = Math.min(vs1 + 29, Math.max(vs1, parseInt(b.v2, 10) || vs1)), n = Math.min(36, Math.max(1, parseInt(b.n, 10) || 12));
+    let comm; try { const r0 = await fetch(new URL(`/fish-lang/bible/comm/${f}.json`, req.url)); if (!r0.ok) throw 0; comm = await r0.json(); } catch (e) { return bad('Those writings could not be read', 404); }
+    const src = []; for (let v = vs1; v <= vs2; v++) (comm[`${c}:${v}`] || []).forEach((e) => { if (e && e[2]) src.push(String(e[2]).slice(0, 1500)); });
+    const texts = src.slice(0, n); if (!texts.length) return Response.json({ texts: [] });
+    const vstore = getStore('mannafish-explain'), vid = `ev/${lang}/${f}/${c}/${vs1}-${vs2}/${texts.length}`;
+    try { const hit = await vstore.get(vid, { type: 'json' }); if (hit && Array.isArray(hit.texts) && hit.texts.length === texts.length) return Response.json({ texts: hit.texts, cached: true }, { headers: { 'cache-control': 'public, max-age=3600' } }); } catch (e) { /* make it */ }
+    if (await limited(context && context.ip, 'ev', EXPLAIN_PER_HOUR)) return bad('Please wait a little and try again', 429, 'busy');
+    let rv;
+    try {
+      rv = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+        body: JSON.stringify({ model: MODEL, temperature: 0.2, max_tokens: 3500, response_format: { type: 'json_object' }, messages: [
+          { role: 'system', content: `You translate short excerpts written long ago by Christian writers into ${LANG[lang]}. Keep the meaning, the tone and the length. Add nothing and leave nothing out. Do not explain. Return ONLY JSON: {"texts": [...]} with exactly ${texts.length} strings, in the same order.` },
+          { role: 'user', content: JSON.stringify({ texts }) }] }) });
+    } catch (e) { return bad('The helper could not be reached', 502); }
+    if (!rv.ok) return bad('The helper had a problem', 502);
+    let ov; try { ov = JSON.parse((await rv.json()).choices[0].message.content); } catch (e) { return bad('The answer could not be read', 502); }
+    if (!ov || !Array.isArray(ov.texts) || ov.texts.length !== texts.length) return bad('The answer could not be read', 502);
+    const out = ov.texts.map((t) => String(t).slice(0, 2500));
+    try { await vstore.setJSON(vid, { texts: out }); } catch (e) { /* still answer */ }
+    return Response.json({ texts: out }, { headers: { 'cache-control': 'public, max-age=3600' } });
+  }
   // the passage, from the site's own files
   let verses;
   try { const r = await fetch(new URL(`/fish-lang/bible/kjv/${book.replace(/ /g, '_')}-${c}.json`, req.url)); if (!r.ok) throw 0; verses = (await r.json()).t || []; } catch (e) { return bad('That chapter could not be read', 404); }

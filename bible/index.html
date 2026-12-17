@@ -1756,8 +1756,9 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   // The passage is a section (from fish-lang/bible/sect/) around the verse; Explain and Apply come from /api/explain (written with AI, kept per passage and
   // language); Voices are public-domain excerpts from older Christian writers (fish-lang/bible/comm/, tools/bible-comm/build.py).
   var EX={b:0,c:1,v1:1,v2:10,tab:'explain',head:'',busy:0,sect:null,comm:null,authors:null,showN:12};
-  var EXT=[['explain','Explain'],['apply','Apply to me'],['voices','Church voices']];
-  function exLang(){ var l=ls('mf-lang')||'en'; return ['en','es','tl','zh','hi','el','de','ko','he','ar','ru'].indexOf(l)>=0?l:'en'; }
+  var EXT=[['explain','Explain'],['apply','Apply to me'],['voices','Church voices']], EXTES=[['explain','Explicar'],['apply','Aplicar a mí'],['voices','Voces de la iglesia']];
+  /* Ken, 17 Dec: Explain, Apply to me and Church voices all follow the language picked here (English or Español, started from the site's language); it can be changed on any tab */
+  function exLang(){ if(EX.lang) return EX.lang; var l=ls('mf-lang')||'en', adm=document.documentElement.classList.contains('mf-admin'); return (adm?['en','es','tl','zh','hi','el','de','ko','he','ar','ru']:['en','es']).indexOf(l)>=0?l:'en'; }
   function exSect(b){ var f=B[b][0].replace(/ /g,'_'); return EX.sect&&EX.sect.b===b?Promise.resolve(EX.sect.list):fetch('/fish-lang/bible/sect/'+f+'.json').then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; }).then(function(l){ EX.sect={b:b,list:l}; return l; }); }
   function exRange(list,c,v){ // the section holding c:v, clamped to this chapter and to 24 verses
     var s=null; list.forEach(function(x){ var a=x[0]*1000+x[1], z=x[2]*1000+x[3], p=c*1000+v; if(!s&&p>=a&&p<=z) s=x; });
@@ -1765,7 +1766,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     if(s){ v1=s[0]===c?s[1]:1; v2=s[2]===c?s[3]:(n||s[3]); head=s[4]||''; }
     if(v2-v1>23){ v1=Math.max(v1,v-6); v2=Math.min(v2,v1+23); } return {v1:v1,v2:Math.max(v1,v2),head:head}; }
   var BV={}; // verses per chapter, as we learn them
-  function exOpen(v){ EX.b=AT.b; EX.c=AT.c; v=v||(SEL.length?SEL[0]:1); EX.tab='explain'; $('exSheet').hidden=false; exSet(AT.b,AT.c,v); }
+  function exOpen(v){ EX.lang=null; EX.vtr=null; EX.b=AT.b; EX.c=AT.c; v=v||(SEL.length?SEL[0]:1); EX.tab='explain'; $('exSheet').hidden=false; exSet(AT.b,AT.c,v); }
   function exSet(b,c,v){ EX.b=b; EX.c=c; exSect(b).then(function(list){ var nv=Object.keys(VT).length; if(b===AT.b&&c===AT.c) (BV[b]=BV[b]||{})[c]=Math.max.apply(null,Object.keys(VT).map(Number).concat([0]))||nv;
       var r=exRange(list,c,v); EX.v1=r.v1; EX.v2=r.v2; EX.head=r.head; EX.list=list; EX.data=null; EX.personal=null; EX.showN=12; exDraw(); exFetch(); }); }
   function exStep(d){ var list=EX.list||[], p=EX.c*1000+EX.v1, i=-1; list.forEach(function(x,k){ if(x[0]*1000+x[1]<=p) i=k; }); var j=i+d;
@@ -1778,7 +1779,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       .catch(function(e){ if(my!==EX.busy) return; EX.data={error:(e&&e.error)==='nokey'?'This helper is not switched on yet.':(e&&e.error)==='busy'?'Lots of people are asking right now. Please try again in a few minutes.':'The explanation could not be made just now. Please try again.'}; exDraw(); }); }
   function li(a){ return '<ul>'+(a||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
   function exDraw(){ var ref=B[EX.b][0]+' '+EX.c+':'+EX.v1+(EX.v2>EX.v1?'–'+EX.v2:''); $('exRef').innerHTML='<b>'+esc(ref)+'</b>'+(EX.head?'<small>'+esc(EX.head)+'</small>':'');
-    $('exTabs').innerHTML=EXT.map(function(t){ return '<button type="button" role="tab" data-xt="'+t[0]+'" aria-selected="'+(EX.tab===t[0])+'">'+t[1]+'</button>'; }).join('');
+    $('exTabs').innerHTML=(exLang()==='es'?EXTES:EXT).map(function(t){ return '<button type="button" role="tab" data-xt="'+t[0]+'" aria-selected="'+(EX.tab===t[0])+'">'+t[1]+'</button>'; }).join('')+'<span class="exlg" role="group" aria-label="Language" style="margin-left:auto;display:inline-flex;gap:4px">'+[['en','English'],['es','Español']].map(function(x){ return '<button type="button" data-xl="'+x[0]+'" aria-pressed="'+(exLang()===x[0])+'" style="border:1px solid var(--line);border-radius:999px;background:'+(exLang()===x[0]?'var(--blue,#2a5fb0)':'none')+';color:inherit;font:700 .76rem Archivo,sans-serif;padding:3px 10px;cursor:pointer">'+x[1]+'</button>'; }).join('')+'</span>';
     var body=$('exBody'), d=EX.data, h=''; if(EX.tab!=='explain'||!d||d.error) exHearStop();
     if(EX.tab==='voices'){ exVoices(); return; }
     if(!d){ body.innerHTML='<p>Reading the passage…</p>'; return; }
@@ -1795,7 +1796,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function exHearStop(){ if(!EX.hear) return; EX.hear=0; halt(); exHearBtn(); }
   function exHearToggle(){ if(EX.hear){ exHearStop(); return; } var d=EX.data; if(EX.tab!=='voices'&&(!d||d.error)) return; stopSay(); ogStop();
     var l=exLang(), en=l==='en', L=[], H=function(t){ if(en) L.push(t+'.'); };
-    if(EX.tab==='voices'){ L.push($('exRef').innerText.replace(/\n/g,'. ')+'.'); (EX.vrows||[]).forEach(function(x){ var e=x[1], au=(EX.authors||[])[e[0]]||{n:''}; L.push((au.n?au.n+' said:':'')); L.push(e[2]); }); }
+    if(EX.tab==='voices'){ L.push($('exRef').innerText.replace(/\n/g,'. ')+'.'); (EX.vrows||[]).forEach(function(x,ix){ var e=x[1], au=(EX.authors||[])[e[0]]||{n:''}; L.push((au.n?au.n+(l==='es'?' dijo:':' said:'):'')); L.push((EX.vtr&&EX.vtr.t&&EX.vtr.t[ix])||e[2]); }); }
     else if(EX.tab==='apply'){ L.push($('exRef').innerText.replace(/\n/g,'. ')+'.'); H('Living it out today'); (d.apply||[]).forEach(function(x){ L.push(x); }); H('Think about it'); (d.questions||[]).forEach(function(x){ L.push(x); }); var p=EX.personal; if(p&&!p.error){ L.push(p.message); (p.steps||[]).forEach(function(x){ L.push(x); }); H('Things to pray about'); (p.pray_about||[]).forEach(function(x){ L.push(x); }); } }
     else { L.push($('exRef').innerText.replace(/\n/g,'. ')+'.'); H('What it says'); L.push(d.summary); H('Background'); L.push(d.context); H('Understanding it'); (d.understand||[]).forEach(function(x){ L.push(x); });
     if(d.keywords&&d.keywords.length){ H('Words worth knowing'); d.keywords.forEach(function(k){ L.push(k.word+': '+k.meaning); }); }
@@ -1820,12 +1821,17 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       EX.comm={f:f,d:a[0]}; EX.authors=a[1]; if(EX.tab!=='voices'||my!==EX.busy&&false) return; var rows=[];
       for(var v=EX.v1;v<=EX.v2;v++) (a[0][EX.c+':'+v]||[]).forEach(function(e){ rows.push([v,e]); });
       if(!rows.length){ body.innerHTML='<p>The older writers in this collection (John Chrysostom, Augustine, Thomas Aquinas, Jerome, John Calvin, John Wesley, Martin Luther) did not comment on these verses in the pieces we have. Try the next passage, or tap Explain.</p>'; return; }
-      EX.vrows=rows.slice(0,EX.showN); var h='<div style="text-align:center;margin:0 0 6px"><button type="button" class="exgo" id="exHear" aria-label="Listen to this">'+(EX.hear?'&#9632;&#xFE0E; Stop':'&#128266;&#xFE0E; Listen')+'</button></div>', last=0; rows.slice(0,EX.showN).forEach(function(x){ var e=x[1], au=(EX.authors||[])[e[0]]||{n:'',y:''}; if(x[0]!==last){ h+='<div class="vh">Verse '+x[0]+'</div>'; last=x[0]; }
-        h+='<div class="cv"><b class="a">'+esc(au.n)+'</b> <small>'+esc(au.y)+' · '+esc(e[1])+(e[4]?' · verses '+x[0]+'–'+e[4]:'')+'</small><p class="q">'+esc(e[2])+'</p>'+(e[3]?'<a href="'+esc(e[3])+'" target="_blank" rel="noopener">Read the full text ›</a>':'')+'</div>'; });
-      if(rows.length>EX.showN) h+='<button type="button" class="exgo" data-vmore="1">Show more ('+(rows.length-EX.showN)+' left)</button>'; body.innerHTML=h; }); }
+      EX.vrows=rows.slice(0,EX.showN); var vl=exLang(); if(!EX.vtr||EX.vtr.l!==vl||EX.vtr.k!==EX.b+':'+EX.c+':'+EX.v1+':'+EX.v2+':'+EX.showN) EX.vtr=null; var tr=EX.vtr&&EX.vtr.t||[]; var h='<div style="text-align:center;margin:0 0 6px"><button type="button" class="exgo" id="exHear" aria-label="Listen to this">'+(EX.hear?'&#9632;&#xFE0E; Stop':'&#128266;&#xFE0E; Listen')+'</button></div>', last=0, cnt=0; rows.slice(0,EX.showN).forEach(function(x){ var e=x[1], au=(EX.authors||[])[e[0]]||{n:'',y:''}; if(x[0]!==last){ h+='<div class="vh">Verse '+x[0]+'</div>'; last=x[0]; }
+        h+='<div class="cv"><b class="a">'+esc(au.n)+'</b> <small>'+esc(au.y)+' · '+esc(e[1])+(e[4]?' · verses '+x[0]+'–'+e[4]:'')+'</small><p class="q" data-q="'+(cnt++)+'">'+esc(tr[cnt-1]||e[2])+'</p>'+(e[3]?'<a href="'+esc(e[3])+'" target="_blank" rel="noopener">Read the full text ›</a>':'')+'</div>'; });
+      if(rows.length>EX.showN) h+='<button type="button" class="exgo" data-vmore="1">'+(vl==='es'?'Mostrar más':'Show more')+' ('+(rows.length-EX.showN)+(vl==='es'?' más)':' left)')+'</button>'; body.innerHTML=h;
+      /* another language: the older writers wrote in English, so the excerpts are translated (once per passage, then kept) */
+      if(vl!=='en'&&!EX.vtr){ var key=EX.b+':'+EX.c+':'+EX.v1+':'+EX.v2+':'+EX.showN, note=document.createElement('p'); note.className='exnote'; note.style.cssText='opacity:.7;font-size:.85rem;text-align:center'; note.textContent=vl==='es'?'Traduciendo al español…':'Translating…'; body.insertBefore(note,body.firstChild);
+        fetch('/api/explain',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({b:B[EX.b][0],c:EX.c,v1:EX.v1,v2:EX.v2,lang:vl,voices:true,n:EX.showN})}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+          if(EX.tab!=='voices'||exLang()!==vl) return; if(!j||!j.texts||!j.texts.length){ note.textContent=vl==='es'?'La traducción no está disponible ahora; se muestra en inglés.':'Not available right now; showing English.'; return; }
+          EX.vtr={l:vl,k:key,t:j.texts}; [].forEach.call(body.querySelectorAll('[data-q]'),function(q){ var t=j.texts[+q.dataset.q]; if(t) q.textContent=t; }); note.remove(); }).catch(function(){ note.textContent=vl==='es'?'La traducción no está disponible ahora; se muestra en inglés.':'Not available right now; showing English.'; }); } }); }
   $('exX').addEventListener('click',function(){ exHearStop(); $('exSheet').hidden=true; });
   $('exPrev').addEventListener('click',function(){ exStep(-1); }); $('exNext').addEventListener('click',function(){ exStep(1); });
-  $('exTabs').addEventListener('click',function(e){ var b=e.target.closest('[data-xt]'); if(!b) return; EX.tab=b.dataset.xt; if(EX.tab==='voices') exDraw(); else { exDraw(); if(!EX.data) exFetch(); } });
+  $('exTabs').addEventListener('click',function(e){ var lg=e.target.closest('[data-xl]'); if(lg){ if(EX.lang===lg.dataset.xl) return; exHearStop(); EX.lang=lg.dataset.xl; EX.data=null; EX.personal=null; EX.vtr=null; exDraw(); if(EX.tab!=='voices') exFetch(); return; } var b=e.target.closest('[data-xt]'); if(!b) return; EX.tab=b.dataset.xt; if(EX.tab==='voices') exDraw(); else { exDraw(); if(!EX.data) exFetch(); } });
   $('exBody').addEventListener('click',function(e){ if(e.target.closest('#exAsk')) exAsk(); else if(e.target.closest('#exHear')) exHearToggle(); else if(e.target.closest('#exKeepP')) exKeepP(); else if(e.target.closest('#exKeep')) exKeep(); else if(e.target.closest('[data-retry]')) exFetch(); else if(e.target.closest('[data-vmore]')){ EX.showN+=12; exVoices(); } });
   /* Ken, 26 Nov: on a highlighted verse, "Make a card": a birthday, anniversary or Christmas card with this verse in it (/card/) */
   function premium(){ try{ return localStorage.getItem('mf-admin-on')==='1'&&!!localStorage.getItem('mf-admin-key'); }catch(e){ return false; } }   /* Ken, 26 Nov: the card maker is a premium (sponsor) feature; for now only the admin key opens it */
@@ -1945,7 +1951,10 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   /* Ken, 8 Nov: from the email or a text (?fish=ID or ?fish=today) the Bible opens at the chapter of that fish's verse */
   function startDefault(){ if(last&&B[last.b]) go(last.b,Math.min(last.c,B[last.b][1])); else go(42,1); }
   /* Ken, 8 Nov: an email, text or notification link opens the Bible app where the person last read (the whole Bible is under the fish); only ?r= opens a verse */
-  if(r) go(r.b,r.c,r.v);
+  /* Ken, 17 Dec: a refresh stays at the top with the fish; it must not jump down to the verse (a link to a verse still does) */
+  var RELOAD=false; try{ RELOAD=((performance.getEntriesByType('navigation')[0]||{}).type==='reload'); }catch(e){}
+  if(RELOAD){ try{ history.scrollRestoration='manual'; }catch(e){} setTimeout(function(){ window.scrollTo(0,0); },50); setTimeout(function(){ window.scrollTo(0,0); },600); }
+  if(r) go(r.b,r.c,r.v,false,RELOAD);
   else startDefault();
   /* Ken, 16 Dec: the dashboard's icons for the tools in this menu open the Bible and do the same thing (?do=pen, tools, study, fb) */
   (function(){ var d=Q.get('do'); if(d&&/^(pen|tools|study|fb)$/.test(d)) setTimeout(function(){ try{ siteAct(d); }catch(e){} },1000); })();

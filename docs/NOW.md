@@ -355,3 +355,5 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: Language (far left) and Version (far right) are in the top bar again, with the listen buttons between; not under the chapter name.
 - 17 Dec: fish card: full-screen and share arrows hidden (admin only); basket is now a heart at the top left (fills when favorited; tooltip as Ken worded). Bible page: changing Language or Version no longer jumps to the verse. Spanish fish art exists only for the original 24; the other fish stay English (page says so). Waiting on Ken: build Spanish art for the daily fish?
 - 17 Dec: back of the fish: two columns, bigger print, card grows to fit (no inner scroll bar); the 'arrow' is now an EXPAND / SMALLER button; Letters and numbers opens without flipping the fish; duplicate bigger-arrow hidden for visitors. KJV is already the English default.
+
+- 17 Dec: Fixed card growing/shaking in the Bible page, refresh now stays at top, Explain tabs (Explain/Apply/Church voices) follow Spanish with English|Español buttons; church-voices translation needs the OpenAI key (not tested with a real key).
