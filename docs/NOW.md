@@ -345,3 +345,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: Bible page simplified for visitors: no book bubble or Customize-your-view bar (admin keeps them), always Centered; Language and Version sit beside the chapter name; Today's MannaFish devotional always shows folded under its title (tap to show/hide).
 - 17 Dec: My stuff sign-in card simplified: email, password, Sign in / Create account, or Email me a link. Ken followed an email link on desktop and still saw Sign in: likely Supabase Redirect URLs lacking https://manna-fish.com/** (Ken to add); not confirmed.
 - 17 Dec: Reveal/Hide button on every password box (My stuff, sign-in). Ken set a password via the code box; the email link itself still does not sign him in (cause unknown; no Supabase fault found).
+- 17 Dec: after a code or password sign-in on My stuff, the page goes to the devotional page (/) which shows who is signed in.
