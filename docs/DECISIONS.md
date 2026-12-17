@@ -1198,3 +1198,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: simplify the desktop word window: smaller colour circles; hide Card, Link, Pray; keep Explain, Copy, Save. Done in bible/index.html (adm-only on #aPray and #aLink; window 480px; smaller dots). Note and Greek kept.
 
 - 17 Dec. Ken: Picture verse up top where the squares are, with sharing. Done in bible/index.html (#aPicT tile opens the existing /picture/ page, which already has Share and Save buttons).
+
+- 17 Dec. Ken: Spanish selection from language should also change the MannaFish image to Spanish. Done in bible/index.html (#vlang change sets mf-lang and reloads the card iframe with lang=es/en). Card not viewed open in Spanish; only the iframe address was checked.
