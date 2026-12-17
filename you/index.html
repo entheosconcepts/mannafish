@@ -93,11 +93,13 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   <p style="text-align:center;margin:-4px 0 14px"><button type="button" id="fbOpen" onclick="window.MFfeedback&&MFfeedback.open()" style="border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:8px 16px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer">&#128172;&#xFE0E; Tell us what you think</button></p>
   <div id="acJoin" hidden></div>
   <div class="acct" id="acct">
-    <div id="acOut"><h2>Sign in or make a free account</h2><p>New here, or coming back? It is the same step. Enter your email and we send you a link. Tap it and you are in. A new email makes your free account, and a known one signs you in. One email, one account. Your notes, prayers, highlights, saved verses and settings stay safe on every phone and computer. You can also use a password if you like.</p>
-      <form id="acF"><input id="acE" type="email" autocomplete="email" placeholder="Your email" required><button type="submit" class="b p">Email me a link</button></form>
+    <div id="acOut"><h2>Sign in</h2><p>Type your email, then choose: sign in with a password, or have us email you a link. New here? Choose “Create account”. It is free.</p>
+      <input id="acE" type="email" autocomplete="email" placeholder="Your email">
+      <form id="acP" style="margin-top:8px"><input id="acW" type="password" autocomplete="current-password" minlength="8" placeholder="Password (8 or more characters)"><button type="submit" class="b p" id="acPin">Sign in</button><button type="button" class="b" id="acPup">Create account</button></form>
+      <p style="margin:10px 0 4px;opacity:.7;font-size:.85rem">or, with no password:</p>
+      <form id="acF"><button type="submit" class="b">Email me a link</button></form>
       <button type="button" id="acAlt" hidden style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer;padding:6px 0">Link didn’t work? Type the code instead.</button>
       <form id="acC" hidden style="margin-top:8px"><input id="acK" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email"><button type="submit" class="b p">Confirm code</button></form>
-      <form id="acP" style="margin-top:10px"><input id="acW" type="password" autocomplete="current-password" minlength="8" placeholder="Or use a password (8 or more characters)"><button type="submit" class="b p" id="acPin">Sign in with password</button><button type="button" class="b" id="acPup">Make an account with this password</button></form>
       <p class="msg" id="acM" aria-live="polite"></p></div>
     <div id="acIn" hidden><div class="me"><span class="ok">&#10003;</span><b id="acWho"></b><button type="button" class="b" id="acSync">Sync now</button><button type="button" class="b" id="acX">Sign out</button></div>
       <form id="pwForm" style="margin-top:8px"><input id="pwNew" type="password" autocomplete="new-password" minlength="8" placeholder="Set or change your password (optional)"><button type="submit" class="b">Save password</button><p class="msg" id="pwM" aria-live="polite"></p></form>
@@ -319,7 +321,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   // ── the free account ──
   function acctUI(){ var u=window.MFacct&&MFacct.me(); $('acOut').hidden=!!u; $('acIn').hidden=!u; if(u){ $('acWho').textContent=(SET('name','')?SET('name','')+' · ':'')+(u.email||'Signed in'); var t=+raw('mf-synced',0); $('acS').textContent=t?'Synced '+new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Syncing…'; }
     $('foot').textContent=u?'Kept on this device and in your account; it comes back on any phone or computer when you sign in there.':'Kept on this device. With a free account (at the top), it goes to your account too, and comes back on any phone or computer.'; }
-  $('acF').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acE').value.trim(); if(!em) return; $('acM').textContent='Sending…';
+  $('acF').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acE').value.trim(); if(!em){ $('acM').textContent='Type your email above first.'; $('acE').focus(); return; } $('acM').textContent='Sending…';
     if(!window.MFacct){ $('acM').textContent='Still opening. Try again in a moment.'; return; }
     MFacct.send(em).then(function(){ $('acAlt').hidden=true; $('acC').hidden=false; $('acM').textContent='Check your email. Tap the link, or paste the code into the box below and press Confirm code.'; })
       .catch(function(err){ $('acM').textContent='Could not send the email'+(err&&err.message?': '+err.message:'')+'.'; }); });
