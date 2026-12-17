@@ -347,3 +347,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: Reveal/Hide button on every password box (My stuff, sign-in). Ken set a password via the code box; the email link itself still does not sign him in (cause unknown; no Supabase fault found).
 - 17 Dec: after a code or password sign-in on My stuff, the page goes to the devotional page (/) which shows who is signed in.
 - 17 Dec: My stuff > Notes has an Add a note box with a Speak (microphone) button and Save note. Typed test passed; the microphone is not tried (needs a real browser).
+- 17 Dec: '+ 2nd' button now says '+ Add a parallel Bible version'; later columns say '+ Add a 3rd version' and '+ Add a 4th version'.
