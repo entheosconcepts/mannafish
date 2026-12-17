@@ -939,7 +939,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function warm(t) { try { if (t) fetchClip(sayUrl(t)); } catch (e) {} }
     // items: [{ label, text, show }], read one after another; show() pops that kernel as its reading starts.
     // from: where in the list to start; at(i, done): told when item i starts and when it has been read, so the place is kept
-    function run(items, from, at) {
+    function run(items, from, at, meta) {
       seq++; quiet(); setPaused(false); var my = seq; say("");
       if (!el) { el = new Audio(); el.preload = "auto";
         el.addEventListener("playing", function () { music.duck(true); });
@@ -952,7 +952,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
           await holdWhilePaused(my);
           if (my !== seq) return;
           var t0 = Date.now(); if (at) at(i, false);
-          txt.textContent = (list.length > 1 ? (i + 1) + " of " + list.length + ": " : "") + (list[i].label || "");  // short, so it fits beside Pause, Skip and Stop
+          txt.textContent = (list.length > 1 || meta ? ((meta ? meta.offset : 0) + i + 1) + " of " + (meta ? meta.total : list.length) + ": " : "") + (list[i].label || "");  /* Ken, 17 Dec: the real count of the tab, not what is left in the deck */  // short, so it fits beside Pause, Skip and Stop
           if (list[i].show) list[i].show();
           curI = i; (function (k, my2) { var w = list[k].show && list[k].show.want; if (!w) return;
             var wd = setInterval(function () { if (my2 !== seq || curI !== k) { clearInterval(wd); return; } if (!paused && typeof cupHas === "function" && !cupHas(w)) list[k].show(); }, 600); })(i, my);
@@ -1067,7 +1067,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     if (!bag.length) { bag = shuffle(keys.slice()); if (bag.length > 1 && bag[bag.length - 1] === st.last) { var x = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = x; } }
     var order = bag.slice().reverse();
     reader.run(order.map(function (k) { var it = byKey[k]; return { label: label(it), text: speech(it), show: show(it) }; }), 0,
-      function (i, done) { if (!done) saveJ(key, { bag: order.slice(i + 1).reverse(), last: order[i] }); });
+      function (i, done) { if (!done) saveJ(key, { bag: order.slice(i + 1).reverse(), last: order[i] }); }, { offset: keys.length - order.length, total: keys.length });
   }
   document.getElementById("sayMix").addEventListener("click", function () { readRound(); });
   // Ken, 9 Dec 2026, on Jehovah Java and then all three: "Just remember, what you do for one, you do for the others ... I want all
@@ -1085,7 +1085,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     b.title = n[0] + ": " + x[2];
     /* Ken, 14 Dec: the number of quotes / scriptures / prophecies in very tiny writing on each tab */
     var cn = { r: [D.prayers, "prayers"], t: [D.testimonies, "quotes"], s: [scripts(), "scriptures"] }[x[1]];
-    if (cn && cn[0] && cn[0].length) { var em = document.createElement("em"); em.className = "cnt"; em.textContent = cn[0].length + " " + cn[1]; b.appendChild(em); } });
+    if (cn && cn[0] && cn[0].length) { var em = document.createElement("em"); em.className = "cnt"; var seenK = {}, nUn = 0; cn[0].forEach(function (q) { var kk = sameKey(q.text); if (!seenK[kk]) { seenK[kk] = 1; nUn++; } }); em.textContent = nUn + " " + cn[1];  /* the same count the reading uses (a repeated one counts once) */ b.appendChild(em); } });
   (function () {
     // Ken, 9 Dec (later): "I think we need something easy to start the audio working, like a power button, maybe. Turn on and off
     // switch. If it's on, it starts playing automatically." The power switch sits under the three. On: Read all, and when the round
