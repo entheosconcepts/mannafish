@@ -349,3 +349,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: My stuff > Notes has an Add a note box with a Speak (microphone) button and Save note. Typed test passed; the microphone is not tried (needs a real browser).
 - 17 Dec: '+ 2nd' button now says '+ Add a parallel Bible version'; later columns say '+ Add a 3rd version' and '+ Add a 4th version'.
 - 17 Dec: Bible page word/verse window on a desktop is now a small centred window (540px), not a bar across the screen; Card hidden for visitors (admin keeps it).
+- 17 Dec: desktop word window simpler: smaller colour circles, Card, Link and Pray hidden for visitors (kept Save, Note, Explain, Greek, Copy).

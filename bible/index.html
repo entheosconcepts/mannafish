@@ -117,7 +117,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .xrsheet .chip{margin:10px auto 4px;display:block}
 .act .in{max-width:760px;margin:0 auto;position:relative}
 /* Ken, 17 Dec: on a desktop the word window is a small window in the middle, not a bar across the whole screen */
-@media (min-width:900px){.act{left:0;right:0;margin:0 auto;width:min(540px,calc(100vw - 16px));bottom:16px}}
+@media (min-width:900px){.act{left:0;right:0;margin:0 auto;width:min(480px,calc(100vw - 16px));bottom:16px}.act .pill{height:44px;gap:6px}.act .pill button{width:28px;height:28px;font-size:.95rem}.act .tile{height:56px;min-width:56px;font-size:.76rem}}
 /* Ken, 2 Nov: a ✕ in a circle at the top right closes the window */
 .actx{position:absolute;top:-2px;right:0;z-index:2;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-size:.95rem;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .act .grab{display:flex;flex-direction:column;align-items:center;gap:3px;width:72px;margin:0 auto 6px;border:0;padding:2px 0;background:none;cursor:pointer;color:var(--dim)}
@@ -487,8 +487,8 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   <div class="top"><div class="pill" id="aDots" role="group" aria-label="Highlight"></div><div class="pill colmore" id="aMore" role="group" aria-label="More colours" hidden></div>
     <button type="button" class="tile" id="aSave" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button>
     <button type="button" class="tile" id="aNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Note</span></button>
-    <button type="button" class="tile" id="aPray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-1.5 2-2 5-2 8v6l-3 3M12 3c1.5 2 2 5 2 8v6l3 3"/><path d="M10 11l-3 2M14 11l3 2"/></svg><span>Pray</span></button>
-    <button type="button" class="tile" id="aLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Link</span></button>
+    <button type="button" class="tile adm-only" id="aPray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-1.5 2-2 5-2 8v6l-3 3M12 3c1.5 2 2 5 2 8v6l3 3"/><path d="M10 11l-3 2M14 11l3 2"/></svg><span>Pray</span></button>
+    <button type="button" class="tile adm-only" id="aLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Link</span></button>
     <button type="button" class="tile adm-only" id="aCard"><span class="ogi" aria-hidden="true">&#127924;&#xFE0E;</span><span>Card</span></button>
     <button type="button" class="tile" id="aExplain"><span class="ogi" aria-hidden="true">&#128161;&#xFE0E;</span><span>Explain</span></button>
     <button type="button" class="tile" id="aOrigT" aria-pressed="false"><span class="ogi" id="aOrigI" aria-hidden="true">&alpha;</span><span id="aOrigL">Greek</span></button>
