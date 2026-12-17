@@ -746,7 +746,7 @@ html.card{overflow:hidden}html.card body{overflow:hidden}
 .dcard .langs.one{grid-template-columns:1fr !important}
 .dcard .langs.one .div{display:none}
 .deck .refs{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px 14px !important;margin-top:12px !important}
-.deck .refs.r9{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px 10px !important;margin-top:8px !important}.dall .ref .r{font-size:clamp(.72rem,2.3cqw,.95rem) !important}.dall .ref .s{font-size:clamp(.66rem,1.9cqw,.85rem) !important}
+.deck .refs.r9{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px 22px !important;margin-top:10px !important}.dall .ref .r{font-size:clamp(1rem,2.7cqw,1.25rem) !important}.dall .ref .s{font-size:clamp(.88rem,2.2cqw,1.05rem) !important;white-space:normal !important;-webkit-line-clamp:2 !important}   /* Ken, 17 Dec: bigger print, two columns on the back */
 .dall .hr{margin:8px 0 !important}.dall.nosnip .ref .s{display:none}.dall.nosnip .refs.r9{gap:6px 10px !important}
 /* one card (Ken, 31 Oct): the turn-over button goes to the top left, beside the title, so the verses keep the bottom */
 .dcard.dall{padding:12px clamp(10px,3cqw,30px) 10px}.deck:has(.dall) .dturn{top:8px;bottom:auto;left:8px;height:24px;min-width:0;font-size:.66rem;letter-spacing:.06em;gap:4px;padding:0 8px 0 6px;border-width:1px}.deck:has(.dall) .dturn svg{width:13px;height:13px}
@@ -763,9 +763,9 @@ html.card{overflow:hidden}html.card body{overflow:hidden}
 .dnav{position:absolute;right:20px;bottom:18px;z-index:6;display:flex;align-items:center;gap:8px;font:600 .72rem 'Archivo',sans-serif;color:var(--foam-dim,#9fb2b6)}
 .dnav[hidden]{display:none}
 .dturn{position:absolute;left:20px;bottom:18px;z-index:6;height:30px;border-radius:999px;border:1px solid rgba(196,210,214,.3);background:#000;color:#eaf0f0;font:700 .9rem 'Archivo',sans-serif;padding:0 10px;cursor:pointer;opacity:.8}
-.dbig{position:absolute;top:8px;right:8px;z-index:6;height:24px;min-width:34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:#000;color:#fff;font:900 .8rem/1 Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+.dbig{position:absolute;top:8px;right:8px;z-index:7;height:24px;min-width:34px;letter-spacing:.06em;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:#000;color:#fff;font:900 .8rem/1 Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
 /* Ken, 1 Dec: an arrow at the top right of the back makes Greek, Hebrew and the verses bigger, centred, in ONE column (for phones); the card scrolls */
-.dcard.dall.big{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:44px clamp(14px,5cqw,30px) 28px;text-align:center}
+.dcard.dall.big{overflow:hidden;padding:44px clamp(14px,5cqw,30px) 28px;text-align:center}
 .dcard.dall.big .wsub{display:block !important}
 .dcard.dall.big .langs{grid-template-columns:1fr !important;gap:14px 0 !important}.dcard.dall.big .langs .div{display:none}
 .dcard.dall.big .lang .top{flex-direction:column;align-items:center;gap:4px !important}
@@ -2665,8 +2665,11 @@ window.MF=(function(){
       lb.innerHTML=(hw&&hw.textContent&&hw.closest('.lang').style.display!=='none'?MFletters.heb(hw.textContent):'')+(gw&&gw.textContent&&gw.closest('.lang').style.display!=='none'?MFletters.grk(gw.textContent):''); c1.appendChild(lb); }
     c1.appendChild(cl('.hr')); c1.appendChild(cl('.trace'));
     var g=document.createElement('div'); g.className='refs r9'; [].slice.call(src.querySelectorAll('.refs .ref'),0,9).forEach(function(r){ g.appendChild(noIds(r.cloneNode(true))); }); c1.appendChild(g);
-    if(!BIGBK) ['tight','tighter','tightest','nosnip'].forEach(function(t){ if(over(c1)) c1.classList.add(t); });
-    var bb=document.createElement('button'); bb.type='button'; bb.className='dbig'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Bigger: one column'); bb.title=bb.getAttribute('aria-label'); bb.textContent=BIGBK?'\u2199':'\u2197'; bb.addEventListener('click',function(e){ e.stopPropagation(); BIGBK=!BIGBK; sizeStage(); buildDeck(face); }); deck.appendChild(bb);   /* Ken, 1 Dec */
+    /* Ken, 17 Dec: no scroll bar inside the card; the card grows to show everything and the page scrolls */
+    var stg=$('stage'), base=stg.offsetHeight;
+    function fit(){ c1.style.bottom='auto'; var h=c1.offsetHeight+12; c1.style.bottom=''; if(h>12){ var want=Math.max(h,base); if(Math.abs(stg.offsetHeight-want)>2) stg.style.height=want+'px'; } }
+    fit(); c1.addEventListener('toggle',function(){ setTimeout(fit,0); },true); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+    var bb=document.createElement('button'); bb.type='button'; bb.className='dbig'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Bigger: one column'); bb.title=bb.getAttribute('aria-label'); bb.textContent=BIGBK?'SMALLER':'EXPAND'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Expand: one column, with the letters and numbers'); bb.title=bb.getAttribute('aria-label'); bb.addEventListener('click',function(e){ e.stopPropagation(); BIGBK=!BIGBK; sizeStage(); buildDeck(face); }); deck.appendChild(bb);   /* Ken, 1 Dec */
     // Ken, 16 Oct: on card 3 or 4 there was no sign of the way back -- a small button, bottom left, turns the fish over
     var tb=document.createElement('button'); tb.type='button'; tb.className='dturn'; tb.setAttribute('aria-label','Turn the fish over'); tb.title='Turn the fish over'; tb.innerHTML='<svg viewBox="0 0 24 20" width="20" height="17" aria-hidden="true"><path d="M10 1 1 10l9 9v-5.5h13v-7H10z" fill="currentColor"/></svg><span>FLIP</span>'; /* Ken, 12 Nov: "maybe even FLIP, with a short fat arrow" */ deck.appendChild(tb);
     var nav=document.createElement('div'); nav.className='dnav'; nav.innerHTML='<button type="button" class="dprev" aria-label="Previous card">‹</button><span class="dpos"></span><button type="button" class="dnext" aria-label="Next card">›</button>';
@@ -2674,6 +2677,8 @@ window.MF=(function(){
   function deckShow(deck,k){ var cs=deck.querySelectorAll('.dcard'), N=cs.length; k=Math.max(0,Math.min(N-1,k)); deck.dataset.at=k;
     [].forEach.call(cs,function(c,i){ c.className=c.className.replace(/\s*\b(cur|under1|under2|under3|past)\b/g,''); c.classList.add(i<k?'past':i===k?'cur':'under'+Math.min(3,i-k)); });
     var nav=deck.querySelector('.dnav'); if(nav){ nav.querySelector('.dpos').textContent=(k+1)+' / '+N; nav.querySelector('.dprev').disabled=k===0; nav.querySelector('.dnext').disabled=k===N-1; nav.hidden=N<2; } }
+  /* Ken, 17 Dec: opening Letters and numbers must not flip the fish back to the front */
+  document.addEventListener('click',function(e){ var t=e.target; if(t&&t.closest&&t.closest('.deck .mfl')) e.stopPropagation(); },true);
   // arrows (and the edge of the next card) move through the deck without turning the fish back over
   document.addEventListener('click',function(e){ var t=e.target, deck=t.closest&&t.closest('.deck'); if(!deck) return;
     var b=t.closest('.dprev,.dnext,.under1'); if(!b) return; e.stopPropagation(); e.preventDefault();
@@ -5949,7 +5954,7 @@ window.MF=(function(){
   function fsSet(on,half){ var st=$('stage'); st.classList.toggle('fs',on); st.classList.toggle('half',!!on&&!!half); $('fsBack').classList.toggle('half',!!on&&!!half); $('fsBack').hidden=!on; $('fsX').hidden=!on; var xm=$('xpdM'); if(xm) xm.hidden=true;
     document.documentElement.style.overflow=on?'hidden':''; setTimeout(function(){ sizeStage(); window.dispatchEvent(new Event('resize')); },30); }
   $('fsBtn').addEventListener('click',function(e){ e.stopPropagation(); fsSet(!$('stage').classList.contains('fs')); });
-  (function(){ var st=$('stage'); if(!st||$('xpd')) return; var b=document.createElement('button'); b.type='button'; b.className='xpd'; b.id='xpd'; b.setAttribute('aria-label','Make the card bigger'); b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false'); b.title='Bigger'; b.innerHTML='&#8599;&#xFE0E;';
+  (function(){ var st=$('stage'); if(!st||$('xpd')) return; var b=document.createElement('button'); b.type='button'; b.className='xpd adm-only'; b.id='xpd'; b.setAttribute('aria-label','Make the card bigger'); b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false'); b.title='Bigger'; b.innerHTML='&#8599;&#xFE0E;';
     var m=document.createElement('div'); m.className='xpdm'; m.id='xpdM'; m.hidden=true; m.setAttribute('role','menu'); m.innerHTML='<button type="button" role="menuitem" data-xs="half">Half screen</button><button type="button" role="menuitem" data-xs="full">Full screen</button>'+(window.top===window.self?'<button type="button" role="menuitem" data-zm="1">Normal size</button><button type="button" role="menuitem" data-zm="1.25">Zoom 125%</button><button type="button" role="menuitem" data-zm="1.5">Zoom 150%</button>':'');
     st.appendChild(b); st.appendChild(m);
     b.addEventListener('click',function(e){ e.stopPropagation(); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); });

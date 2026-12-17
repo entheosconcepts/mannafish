@@ -1204,3 +1204,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: "Language and version should be up top not down below." Done in bible/index.html (selects stay in the top row r2: Language left, Version right).
 
 - 17 Dec. Ken: remove the two arrows on the fish; basket becomes a heart at top left, no plus, tooltip "Favorite: adds this MannaFish to your basket so you can share your MannaFish with others, or you can share now below."; Spanish should change the decal; language change must not scroll to the verse. Done: index.html (#bkAdd heart left of Todays catch, #fsBtn and #shBtn adm-only), bible/index.html (go(...,true,true) on language and version change). Found: fish/es has only the original 24; other fish have no Spanish art (open question to Ken).
+
+- 17 Dec. Ken (desktop): back of the fish: print bigger, two columns; Letters and numbers arrow flipped the card to the front; no inner scroll bar; label the expand button. Done in index.html (.refs.r9 two columns, buildDeck fit(), click guard on .deck .mfl, .dbig text EXPAND/SMALLER, #xpd adm-only). Slow load not reproduced locally (instant); not checked on a real network.
