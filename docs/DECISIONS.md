@@ -1176,3 +1176,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 16 Dec. Ken: "just do English and Spanish for now... hide the other ones, not deleting... it needs to show the MannaFish in the Spanish." Done: CMPL trimmed to en/es unless admin; stored other-language choice falls back to English (index.html).
 
 - 17 Dec. Ken (voice): "for the guy, Thunder and Cowboy... for the woman, Shimmer and Grace." Done: index.html VOICES and fish-lang/voicepick.js NAT trimmed to those four unless admin; others hidden, not deleted.
+
+- 17 Dec. Ken: "get rid of the other ones... no more background music... narrator options next to Listen are redundant." Done: ambient.js inert (MFambientNoAuto, buttons hidden); dgListen/listenBtn narrator buttons removed. Open: separate Language (far left) and Version buttons on the Bible page; English at the bottom redundant.

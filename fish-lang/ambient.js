@@ -1,3 +1,5 @@
+/* Ken, 17 Dec: no background music in the app for now (voices only). Never starts by itself and the buttons are hidden. Remove these two lines to bring it back. */
+window.MFambientNoAuto=true;try{var __s=document.createElement('style');__s.textContent='#dgMusic,.vpmus,.mfamb{display:none!important}';document.head.appendChild(__s);}catch(e){}
 /* MannaFish ambient music: soft pads, bells and rain made in the browser (no music files, nothing to license).
    Ken, 13 Nov: his daughter's idea, under the devotional narrator, "it can't overpower the narrator"; then "a little rounder, change notes sooner,
    12 sounds + acoustic guitar, jazz and lo-fi, and a way to turn it off or on".
