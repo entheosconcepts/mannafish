@@ -911,7 +911,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   var reader = (function () {
     // Ken, 9 Dec: "Need a pause button too". Pause holds the clip where it is (or the wait between cups); Resume
     // carries on from there.
-    var seq = 0, el = null, curRes = null, paused = false, pbtn = document.getElementById("rdpause");
+    var seq = 0, curI = -1, el = null, curRes = null, paused = false, pbtn = document.getElementById("rdpause");
     function setPaused(v) { paused = v; music.hold(v); pbtn.textContent = v ? "Resume" : "Pause"; pbtn.title = v ? "Carry on reading" : "Pause the reading"; }
     function holdWhilePaused(my) { return new Promise(function (res) { (function chk() { if (!paused || my !== seq) return res(); setTimeout(chk, 200); })(); }); }
     var bar = document.getElementById("rdbar"), txt = document.getElementById("rdtxt"), err = document.getElementById("rderr");
@@ -954,6 +954,8 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
           var t0 = Date.now(); if (at) at(i, false);
           txt.textContent = (list.length > 1 ? (i + 1) + " of " + list.length + ": " : "") + (list[i].label || "");  // short, so it fits beside Pause, Skip and Stop
           if (list[i].show) list[i].show();
+          curI = i; (function (k, my2) { var w = list[k].show && list[k].show.want; if (!w) return;
+            var wd = setInterval(function () { if (my2 !== seq || curI !== k) { clearInterval(wd); return; } if (!paused && typeof cupHas === "function" && !cupHas(w)) list[k].show(); }, 600); })(i, my);
           var parts = chunks(list[i].text), r = "";
           for (var j = 0; j < parts.length; j++) {
             if (my !== seq) return;
@@ -965,6 +967,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
             if (r === "blocked") { say("The phone blocked the sound. Tap a speaker button again."); stop(); return; }
             if (r === "err") { say("The MannaFish voice did not answer, so the phone's own voice is reading."); r = await own(parts[j]); if (r === "skip" || r === "back" || r === "redo") break; }
           }
+          curI = -1;
           if (my !== seq) return;
           // Back: the one before the kernel on the screen (the first one is read again)
           if (r === "back") { i = Math.max(-1, i - 2); continue; }
@@ -1013,7 +1016,13 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   document.getElementById("rdpause").addEventListener("click", function () { reader.pause(); });
   document.getElementById("rdskip").addEventListener("click", function () { reader.skip(); });
   document.getElementById("rdstop").addEventListener("click", function () { reader.stop(); });
-  function show(it) { return function () { [].slice.call(field.children).forEach(function (k) { if (!k.classList.contains("out")) remove(k); }); lastTapped = null; popOne(null, null, it); document.getElementById("clear").style.display = "block"; }; }
+  function show(it) { var f = function () { [].slice.call(field.children).forEach(function (k) { if (!k.classList.contains("out")) remove(k); }); lastTapped = null; popOne(null, null, it); document.getElementById("clear").style.display = "block"; };
+    f.want = it.text; return f; }
+  /* Ken, 17 Dec: "once the person's speaking, if the scripture's on the cup, it's not actually reading it ... it's a different verse." While an item is being spoken, the cup on the screen must carry that same item: checked every moment, and put back if anything else took its place. */
+  function cupHas(want) {
+    var n = function (s) { return String(s || "").replace(/[\u201C\u201D"'\u2018\u2019\s]+/g, "").toLowerCase().slice(0, 24); }, w = n(want);
+    return [].slice.call(field.querySelectorAll(".k:not(.out) .t")).some(function (e) { return n(e.dataset.raw !== undefined ? e.dataset.raw : e.textContent) === w; });
+  }
   // what is on: Scripture, Testimony or both (the chips on /popcorn/app/; both on /popcorn/heard/)
   // Ken, 9 Dec: "To hear testimonies only, or scripture only, or mix." The Read: choice (kept on the phone, Mix at first)
   // decides what Read one, Read all and Shuffled read.
