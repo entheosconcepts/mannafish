@@ -357,3 +357,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: back of the fish: two columns, bigger print, card grows to fit (no inner scroll bar); the 'arrow' is now an EXPAND / SMALLER button; Letters and numbers opens without flipping the fish; duplicate bigger-arrow hidden for visitors. KJV is already the English default.
 
 - 17 Dec: Fixed card growing/shaking in the Bible page, refresh now stays at top, Explain tabs (Explain/Apply/Church voices) follow Spanish with English|Español buttons; church-voices translation needs the OpenAI key (not tested with a real key).
+- 17 Dec: PURGED every non-action fish (318 pictures deleted, 380 files; out of /fish/, Go Fish lists, One word plan now 153 days). 'Make it a MannaFish' only offers/accepts action words (fish-lang/actionwords.json, 366 words; server fish-made rejects others). Past emails to held fish links will show no picture.

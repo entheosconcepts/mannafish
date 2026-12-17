@@ -11,6 +11,10 @@ import { isFrozen } from './lib/limit.mjs';
 import { getStore } from '@netlify/blobs';
 import { sendMail, hasMail, FROM } from './lib/mail.mjs';
 import { verseText, norm } from './lib/kjvlib.mjs';
+import ACTION from '../../fish-lang/actionwords.json' with { type: 'json' };
+// Ken, 17 Dec: only action words. Any form of an action word counts (loved for love).
+const stem = (w) => w.replace(/(ing|eth|est|ed|es|s|d|th|st|e)$/, '');
+export const isActionWord = (w) => { w = String(w || '').toLowerCase().trim(); return ACTION.some((k) => k === w || (!k.includes(' ') && w.length >= 3 && k.length >= 3 && (stem(k) === stem(w) || (stem(k).length >= 3 && w.startsWith(stem(k)) && w.length - stem(k).length <= 4)))); };
 
 const okOrigin = (o) => /^https:\/\/([a-z0-9-]+\.)?manna-fish\.com$|^https:\/\/([a-z0-9-]+--)?yadamannafishtest\.netlify\.app$|^http:\/\/localhost(:\d+)?$/.test(o || '');
 const okRef = (r) => { try { return okOrigin(new URL(r).origin); } catch (e) { return false; } };
@@ -52,6 +56,7 @@ export default async (req, context) => {
   if (await limited(ip, 30)) return Response.json({ error: 'Please wait a little' }, { status: 429 });
   const f = { word: clean(b.word, 40), top: clean(b.top, 200), bot: clean(b.bot, 200), ref: clean(b.ref, 60), tag: clean(b.tag, 20), verse: clean(b.verse, 600) };
   if (!f.word) return Response.json({ error: 'Word' }, { status: 400 });
+  if (!isActionWord(f.word)) return Response.json({ error: 'Only an action word can be made into a MannaFish' }, { status: 422 });
   const real = verseText(f.ref), kjv = !f.tag || /KJV/i.test(f.tag);
   const chk = kjv ? fromVerse(f, real) : { ok: true, other: true };
   const mod = await moderate([f.word, f.top, f.bot].join(' · '));

@@ -15,6 +15,8 @@
   function title(w){ w=String(w||'').trim(); return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); }
   // the builder, loaded the first time it is needed
   function script(u,ok){ return ok()?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src=u; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+  var ACT=null; function acts(){ return ACT||(ACT=fetch('/fish-lang/actionwords.json').then(function(r){ return r.json(); }).then(function(a){ var o={}; a.forEach(function(w){ o[w]=1; }); return o; }).catch(function(){ return null; })); }
+  function isAct(A,w){ w=String(w||'').toLowerCase().trim(); if(!A) return false; if(A[w]) return true; return Object.keys(A).some(function(k){ return k.indexOf(' ')<0&&w.length>=3&&k.length>=3&&sameWord(w,k); }); }
   var DEP=null;
   function load(){ return DEP||(DEP=Promise.all([script('/fish-lang/opentype.min.js',function(){ return !!window.opentype; }).then(function(){ return script('/fish-lang/fishfmt.js',function(){ return !!window.MFfmt; }); }),
       fetch('/fish-lang/fishgeo.json').then(function(r){ return r.json(); }),fetch('/fish-lang/hobo.otf').then(function(r){ return r.arrayBuffer(); }),fetch('/api/fish-rule',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })])
@@ -92,6 +94,7 @@
     EL.addEventListener('click',function(e){ var t=e.target;
       if(t.closest('[data-x]')||t===EL){ close(); return; }
       var w=t.closest('[data-w]'); if(w){ CUR.word=title(w.dataset.w); draw(); return; }
+      if((t.closest('[data-keep]')||t.closest('[data-share]'))&&!CUR.word){ msg('Only an action word can be made into a MannaFish.'); return; }
       if((t.closest('[data-keep]')||t.closest('[data-share]'))&&!fromVerse(CUR)){ msg(WHY); return; }
       if(t.closest('[data-share]')&&CUR.onShare){ var cb=CUR.onShare, f0=CUR; close(); cb(f0); return; }   /* opened from the Share box: back to it with this fish */
       if(t.closest('[data-keep]')){ msg(keep(CUR)?'Kept in My MannaFish':'Already in My MannaFish'); return; }
@@ -100,14 +103,18 @@
     document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&EL&&!EL.hidden) close(); }); }
   function msg(t){ EL.querySelector('[data-msg]').textContent=t; }
   function draw(){ var f=CUR; EL.querySelector('[data-words]').innerHTML=f.words.map(function(w){ return '<button type="button" data-w="'+esc(w)+'" aria-pressed="'+(title(w)===f.word)+'">'+esc(w)+'</button>'; }).join('');
-    var box=EL.querySelector('[data-fish]'); render(f).then(function(svg){ if(CUR!==f) return; f._svg=svg; box.innerHTML=svg; }).catch(function(){ box.innerHTML='<p class="sub">Couldn’t draw the fish just now</p>'; }); }
+    var box=EL.querySelector('[data-fish]'); if(!f.word){ box.innerHTML='<p class="sub" style="padding:0 14px">A MannaFish is made from an action word, a word that tells us what to do. This verse has none to pick. Try another verse.</p>'; return; } render(f).then(function(svg){ if(CUR!==f) return; f._svg=svg; box.innerHTML=svg; }).catch(function(){ box.innerHTML='<p class="sub">Couldn’t draw the fish just now</p>'; }); }
   // the words of the verse worth a fish (not "the", "and", "unto" ...)
   var SMALL=/^(the|a|an|and|of|to|in|on|at|by|for|with|from|but|or|nor|so|as|is|are|was|were|be|been|am|it|its|he|him|his|she|her|they|them|their|we|us|our|you|ye|thee|thou|thy|thine|i|me|my|mine|that|which|who|whom|this|these|those|unto|upon|not|shall|will|hath|have|had|doth|did|do|all|there|then|than|when|what|also|into|out|up|el|la|los|las|de|del|y|que|en|un|una|por|para|con|se|su|sus|lo|al|ang|ng|sa|at|mga|der|die|das|und|zu|den|ist|nicht)$/i;
   function wordsOf(t){ var seen={}, out=[]; (String(t).match(/[\p{L}’']+/gu)||[]).forEach(function(w){ w=w.replace(/[’']s$/,''); var k=w.toLowerCase(); if(k.length<3||SMALL.test(k)||seen[k]) return; seen[k]=1; out.push(w); }); return out.slice(0,40); }
-  function open(o){ if(!EL) build(); var L=lines(o.verse,o.word);
+  function open(o){ if(!EL) build(); acts().then(function(A){ open2(o,A); }); }
+  /* Ken, 17 Dec: nobody may make a MannaFish from a word that is not an action word. */
+  function open2(o,A){ var L=lines(o.verse,o.word);
     CUR={word:title(o.word),verse:String(o.verse||'').trim(),top:L.top,bot:L.bot,ref:o.ref||'',refShort:o.refShort||'',tag:o.tag==null?' (KJV)':o.tag,href:o.href||'',onShare:o.onShare||null,words:wordsOf(o.verse)};
     EL.querySelector('[data-share]').textContent=o.onShare?'📤 Share this fish':'📤 Share it';
-    if(CUR.words.map(title).indexOf(CUR.word)<0) CUR.words.unshift(o.word);
+    CUR.words=CUR.words.filter(function(w){ return isAct(A,w); });
+    if(!isAct(A,o.word)){ CUR.word=CUR.words.length?title(CUR.words[0]):''; }
+    else if(CUR.words.map(title).indexOf(CUR.word)<0) CUR.words.unshift(o.word);
     EL.querySelector('[data-ref]').textContent=(o.ref||'')+' · tap another word to change it'; EL.querySelector('[data-top]').value=L.top; EL.querySelector('[data-bot]').value=L.bot; msg('');
     EL.hidden=false; document.documentElement.style.overflow='hidden'; draw(); }
   function close(){ if(!EL) return; EL.hidden=true; document.documentElement.style.overflow=''; }

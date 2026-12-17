@@ -1209,3 +1209,6 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 
 ### 17 Dec: card growth, refresh scroll, Explain language
 Ken: expand/flip glitching and refresh jumping to verse; Explain tabs should follow Spanish with an English/Spanish choice. Done: removed height-from-window sizing and width-only resize in index.html; reload keeps top in bible/index.html; Explain sheet Spanish labels + language buttons; explain.mjs voices mode translates and caches excerpts. Tested in Playwright with stubs only.
+
+### 17 Dec: purge non-action fish
+Ken: nobody may make a MannaFish from a non-action word; 'purge them... I don't want them anywhere in sight, on my site.' Done: git rm of the 318 held fish pictures (recoverable from git history), pruned fish/catch.json, dropped 144 One-word-plan days with held fish (297 to 153), added fish-lang/actionwords.json (fish in use + the 365 draft words), makefish.js lists only action words from a verse and blocks keep/share otherwise, fish-made.mjs returns 422 for non-action words. Server order file lib/catch.json left alone (past days). Open: One word plan is shorter, needs new action days.
