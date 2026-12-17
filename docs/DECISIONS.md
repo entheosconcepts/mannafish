@@ -1192,3 +1192,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: "add a note right here... click a microphone and speak into it." Done in you/index.html (textarea, Speak via browser speech recognition, Save note; stored in mf-notes2 under NOTE:My note and synced like other notes). Mic untested.
 
 - 17 Dec. Ken: "add a second parallel Bible... versions". Done in bible/index.html (button wording only; third and fourth columns still can be added).
+
+- 17 Dec. Ken: on desktop the word window (Highlight, Save, Note, Pray, Link, Card, Explain, Hebrew, Copy) opens across the whole screen; smaller window, Card can be hidden. Done in bible/index.html (.act width 540px centred at 900px and up; #aCard adm-only).
