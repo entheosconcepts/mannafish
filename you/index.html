@@ -382,5 +382,9 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   all(); window.addEventListener('pageshow',all); window.addEventListener('storage',all);
 })();
 </script>
+<script>/* Ken, 17 Dec: a Show button on every password box */
+(function(){ [].forEach.call(document.querySelectorAll('input[type=password]'),function(i){ var b=document.createElement('button'); b.type='button'; b.textContent='Reveal'; b.setAttribute('aria-label','Reveal the password'); b.style.cssText='background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer;padding:6px 8px;flex:none';
+  b.addEventListener('click',function(){ var s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'Hide':'Reveal'; b.setAttribute('aria-label',s?'Hide the password':'Reveal the password'); }); i.insertAdjacentElement('afterend',b); }); })();
+</script>
 </body>
 </html>
