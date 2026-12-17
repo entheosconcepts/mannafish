@@ -144,3 +144,12 @@
   window.addEventListener('storage',function(e){ if(e.key===TOKEN&&e.newValue&&!me) load().then(function(){ return sb.auth.getSession(); }).then(function(r){ setMe(r&&r.data&&r.data.session&&r.data.session.user||null); }).catch(function(){}); });
   window.addEventListener('focus',function(){ if(hasSession()&&!me) load().catch(function(){}); });
 })();
+
+/* Ken, 17 Dec: signing in anywhere on manna-fish.com also gets this phone its member pass (so the private apps open), not only /signin/. Quiet; once every 12 hours at most. */
+(function(){
+  try{
+    if(!/(^|\.)manna-fish\.com$/i.test(location.hostname)||!window.MFacct||!MFacct.maybe||!MFacct.maybe()) return;
+    var k='mf-pass-at', last=Number(localStorage.getItem(k)||0); if(Date.now()-last<432e5) return;
+    MFacct.load().then(function(){ return MFacct.token(); }).then(function(t){ if(!t) return; return fetch('/api/member-pass',{method:'POST',headers:{authorization:'Bearer '+t}}).then(function(r){ if(r.ok) localStorage.setItem(k,String(Date.now())); }); }).catch(function(){});
+  }catch(e){}
+})();
