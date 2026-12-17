@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>MannaFish · Sign-ups</title>
+<style>:root{--bg:#0b0e12;--card:#141a21;--line:rgba(255,255,255,.13);--text:#eaf0f0;--dim:#9fb2b6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif;padding:16px;max-width:42rem;margin:auto}h1{font-size:1.4rem}.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.d{color:var(--dim);font-size:.9rem}.bad{background:#3a1616;border-color:#a44}input,button{font:inherit;padding:8px;border-radius:8px}</style></head>
+<body><h1>Sign-ups</h1><p class="d" id="sum">Loading…</p>
+<div id="key" hidden><input id="k" type="password" placeholder="Admin key"> <button id="go">Open</button></div>
+<div id="prob"></div><div id="list"></div>
+<script>
+var K='';try{K=localStorage.getItem('mf-admin-key')||localStorage.getItem('mf-admin-k')||'';}catch(e){}
+function $(i){return document.getElementById(i);}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function ago(s){var d=Date.parse(s);return d?new Date(d).toLocaleString():'';}
+function load(){ if(!K){$('key').hidden=false;$('sum').textContent='Enter the admin key.';return;}
+  fetch('/api/signups-admin?k='+encodeURIComponent(K),{cache:'no-store'}).then(function(r){if(r.status===403){K='';throw 0;}return r.json();}).then(function(j){
+    try{localStorage.setItem('mf-admin-key',K);}catch(e){} $('key').hidden=true;
+    $('sum').textContent=j.total+' account'+(j.total==1?'':'s')+' seen since this list started. Newest first.';
+    $('prob').innerHTML=(j.problems||[]).length?'<h2>Problems</h2>'+j.problems.map(function(p){return '<div class="c bad">'+esc(ago(p.at))+': '+esc(p.what)+'</div>';}).join(''):'<p class="d">No problems logged.</p>';
+    $('list').innerHTML=j.accounts.map(function(a){return '<div class="c"><b>'+esc(a.email)+'</b><div class="d">Signed up '+esc(ago(a.made||a.first))+' · last in '+esc(ago(a.last))+' · '+(a.signins||0)+' sign-ins'+(a.mailed?' · you were emailed':'')+'</div>'+(a.mailError?'<div class="d" style="color:#f99">Email to you failed: '+esc(a.mailError)+'</div>':'')+'</div>';}).join('');
+  }).catch(function(){$('key').hidden=false;$('sum').textContent='That key did not work.';}); }
+$('go').onclick=function(){K=$('k').value.trim();load();};load();
+</script></body></html>
