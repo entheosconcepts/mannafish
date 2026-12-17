@@ -1215,3 +1215,6 @@ Ken: nobody may make a MannaFish from a non-action word; 'purge them... I don't 
 
 ### 17 Dec: email-link sign-in
 Ken: "I didn't know that was broken. Yes (fix it)." Link landed on gated pages (soft launch gate) or lost the session. Now account.js `linkBack()` sends every link to /signin/?next=...; /signin/ (open path) signs in, calls /api/member-pass, then goes to next (same-site paths only). index.html's own link and pwUp use it too. Tested: the address builder only; not a real email.
+
+### 17 Dec (night): open sign-up, vision back, new-account email
+Ken (voice): people can find the site but cannot make an account; "we probably don't even need to block people"; wants an email when someone signs up; wants the vision and Hubs back; easy sign-up (email, magic link, optional password); devotional only with an account; a Report a problem / Request a feature button; flip button hidden once a verse is open; Bible minimize opens every book. Done: lite page shows the sign-in bar (index.html); vision, About, Hubs no longer adm-only; member-pass.mjs emails MF_FEEDBACK_TO once per new account (accounts older than 3 days are only noted). Tested with stand-ins only (one mail, then none). Commit dc6dbea8 on test-site. Not done yet: devotional-needs-account, What's-a-MannaFish button (wording first), bug checks, sponsor vision.
