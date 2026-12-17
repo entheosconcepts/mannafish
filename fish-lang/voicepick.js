@@ -37,6 +37,8 @@
   function nearest(r){ var b=SPL[0]; SPL.forEach(function(x){ if(Math.abs(x-r)<Math.abs(b-r)) b=x; }); return b; }   /* a speed saved before (0.75, 1.25, 1.75) moves to the nearest one now offered */
   function speed(def){ var r=+ls('mf-speed'); return r>0?nearest(r):nearest(def||1.3); }
   function setSpeed(r){ ls('mf-speed',String(r)); if(window.MFacct&&MFacct.touch) MFacct.touch('set'); try{ window.dispatchEvent(new CustomEvent('mfspeed',{detail:{r:r}})); }catch(e){} }
+  /* Ken, 16 Dec: four narrators for visitors; the rest stay in the admin view */
+  try{ if(document.documentElement.className.indexOf('mf-admin')<0) NAT=NAT.filter(function(o){ return /^(thunder|cowboy|shimmer|grace)$/.test(o[0]); }); }catch(e){}
   function get(){ var v=ls('mf-voice')||''; return NAT.some(function(o){ return o[0]===v; })?v:'thunder'; }   /* Ken, 11 Nov: Thunder is the default narrator for the Bible app and the devotional */
   function setNat(v){ ls('mf-voice',v); if(window.MFacct&&MFacct.touch) MFacct.touch('set');
     try{ window.dispatchEvent(new CustomEvent('mfvoice',{detail:{v:v}})); }catch(e){} }

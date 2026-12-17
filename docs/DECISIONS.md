@@ -1174,3 +1174,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 16 Dec. Ken: Bible layout switch needs a "Customize your view" label; small arrow under the big chapter arrow; the flipped card should have one hairline, not two stacked cards. Done in bible/index.html and index.html (.dcard border and under-cards removed).
 
 - 16 Dec. Ken: "just do English and Spanish for now... hide the other ones, not deleting... it needs to show the MannaFish in the Spanish." Done: CMPL trimmed to en/es unless admin; stored other-language choice falls back to English (index.html).
+
+- 17 Dec. Ken (voice): "for the guy, Thunder and Cowboy... for the woman, Shimmer and Grace." Done: index.html VOICES and fish-lang/voicepick.js NAT trimmed to those four unless admin; others hidden, not deleted.

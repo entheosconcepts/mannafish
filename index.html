@@ -4706,6 +4706,8 @@ window.MF=(function(){
             reset:function(){ paint(topL,''); paint(botL,''); }}; }
   // Ken, 9 Oct: "the user can choose which voice to hear" -- the natural (AI) voices, or the device's own voice
   var VOICES=[['thunder','Thunder — very deep, grand'],['titan','Titan — colossal, the deepest bass'],['elder','Elder — wise grandfather, a little gravelly'],['narrator','Narrator — classic Bible reader'],['pastor','Pastor — warm, kind, middle-aged'],['herald','Herald — bold, ringing, joyful'],['prophet','Prophet — fervent, passionate'],['rally','Rally — energetic, encouraging man'],['jubilee','Jubilee — joyful, bold, full of praise'],['tale','Tale — expressive storyteller'],['awe','Awe — full of wonder, lively'],['cowboy','Cowboy — easygoing Texan'],['grace','Grace — deep, mature woman'],['canyon','Canyon — the lowest, velvety woman'],['deborah','Deborah — strong, commanding woman'],['magnolia','Magnolia — sweet Southern woman'],['sunrise','Sunrise — upbeat, enthusiastic host'],['sparkle','Sparkle — bright, lively, very expressive'],['shimmer','Shimmer — soft, clear woman'],['alloy','Alloy — clear, neutral']];
+  /* Ken, 16 Dec: four narrators for visitors (Thunder, Cowboy, Shimmer, Grace); the rest stay in the admin view */
+  if(!document.documentElement.classList.contains('mf-admin')) VOICES=VOICES.filter(function(o){ return /^(thunder|cowboy|shimmer|grace)$/.test(o[0]); });
   function curVoice(){ var v=''; try{ v=localStorage.getItem('mf-voice')||''; }catch(e){} return VOICES.some(function(o){ return o[0]===v; })?v:'thunder'; }   /* Ken, 11 Nov: Thunder is the default */
   function aiVoice(){ return curVoice(); }
   function voiceOptions(){ var v=curVoice();
