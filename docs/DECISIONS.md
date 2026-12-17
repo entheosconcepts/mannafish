@@ -1200,3 +1200,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: Picture verse up top where the squares are, with sharing. Done in bible/index.html (#aPicT tile opens the existing /picture/ page, which already has Share and Save buttons).
 
 - 17 Dec. Ken: Spanish selection from language should also change the MannaFish image to Spanish. Done in bible/index.html (#vlang change sets mf-lang and reloads the card iframe with lang=es/en). Card not viewed open in Spanish; only the iframe address was checked.
+
+- 17 Dec. Ken: "Language and version should be up top not down below." Done in bible/index.html (selects stay in the top row r2: Language left, Version right).
