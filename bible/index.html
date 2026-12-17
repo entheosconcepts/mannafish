@@ -627,7 +627,9 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function verOpts(){ var cl=vlang(), vs=VERS.filter(function(v){ return (v.l||'en')===cl; }), o=function(v){ return '<option value="'+v.k+'" title="'+esc(v.n)+'">'+esc(cl==='en'?v.s:v.n.replace(/\s*\(.*$/,''))+'</option>'; };
     $('ver').innerHTML=vs.map(o).join(''); $('ver').value=ver().k;
     $('vlang').innerHTML=langs().map(function(l){ return '<option value="'+l+'">'+esc(lname(l))+'</option>'; }).join(''); $('vlang').value=cl; }
-  $('vlang').addEventListener('change',function(){ var l=this.value, last=ls('mf-bible-ver-'+l), pick=VERS.filter(function(v){ return (v.l||'en')===l&&v.k===last; })[0]||VERS.filter(function(v){ return (v.l||'en')===l; })[0]; ls('mf-bible-ver-'+vlang(),ver().k); ls('mf-bible-version',pick.k); verOpts(); go(AT.b,AT.c,AT.sel,true); if(window.MFacct) MFacct.touch('set'); });
+  $('vlang').addEventListener('change',function(){ var l=this.value, last=ls('mf-bible-ver-'+l), pick=VERS.filter(function(v){ return (v.l||'en')===l&&v.k===last; })[0]||VERS.filter(function(v){ return (v.l||'en')===l; })[0]; ls('mf-bible-ver-'+vlang(),ver().k); ls('mf-bible-version',pick.k); verOpts();
+    /* Ken, 17 Dec: choosing Spanish also puts today's MannaFish in Spanish */
+    if(l==='es'||l==='en'){ ls('mf-lang',l); var tf=$('tfF'); if(tf&&tf.src){ var u=tf.src.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,''); tf.src=u+(u.indexOf('?')<0?'?':'&')+'lang='+l; } } go(AT.b,AT.c,AT.sel,true); if(window.MFacct) MFacct.touch('set'); });
   if(LANGOK&&!LANGOK[vlang()]) ls('mf-bible-version','kjv');
   verOpts();
   fetch('/api/bible?list=1').then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(!j||!(j.versions||[]).includes('esv')) return; VERS.splice(8,0,{k:'esv',n:'English Standard Version',s:'ESV',api:1}); verOpts(); }).catch(function(){});
