@@ -365,3 +365,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: the three apps no longer say or show the Bible version after a verse (reference only).
 - 17 Dec: Jehovah Java count fix: 'x of N' now counts the whole tab (276 scriptures, repeats counted once), not what is left in the deck. WAITING ON KEN: blends plan v2 (split Prophets/Scripture roasts, user prayers, share checkboxes, Community Blend needs server + Ken approval).
 - 17 Dec: home sign-in sheet now has password sign-in / create account plus Email me a link; 'no password' wording removed (index.html, basket.js).
+- 17 Dec: email sign-in links now land on /signin/?next=<where you were> (open to everyone), which signs the phone in, gets the member pass and goes on. Likely cause of the old failure: the link landed on a page the soft-launch gate turned away. NOT tested with a real email.

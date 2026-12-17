@@ -1212,3 +1212,6 @@ Ken: expand/flip glitching and refresh jumping to verse; Explain tabs should fol
 
 ### 17 Dec: purge non-action fish
 Ken: nobody may make a MannaFish from a non-action word; 'purge them... I don't want them anywhere in sight, on my site.' Done: git rm of the 318 held fish pictures (recoverable from git history), pruned fish/catch.json, dropped 144 One-word-plan days with held fish (297 to 153), added fish-lang/actionwords.json (fish in use + the 365 draft words), makefish.js lists only action words from a verse and blocks keep/share otherwise, fish-made.mjs returns 422 for non-action words. Server order file lib/catch.json left alone (past days). Open: One word plan is shorter, needs new action days.
+
+### 17 Dec: email-link sign-in
+Ken: "I didn't know that was broken. Yes (fix it)." Link landed on gated pages (soft launch gate) or lost the session. Now account.js `linkBack()` sends every link to /signin/?next=...; /signin/ (open path) signs in, calls /api/member-pass, then goes to next (same-site paths only). index.html's own link and pwUp use it too. Tested: the address builder only; not a real email.

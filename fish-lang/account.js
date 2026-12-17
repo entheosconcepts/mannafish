@@ -108,10 +108,12 @@
     load:load,
     me:function(){ return me; },
     on:function(f){ subs.push(f); },
-    send:function(email,back,noNew){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:!noNew,emailRedirectTo:back||(location.origin+'/')}}); }).then(function(r){ if(r.error) throw r.error; }); },
+    /* Ken, 17 Dec: the emailed link lands on /signin/ (the one page open to everyone), which signs this phone in, gets its member pass and then goes on to where the person was (?next=). Before, it landed on a page the soft-launch gate could turn away. */
+    linkBack:function(back){ var n=''; try{ var u=new URL(back||location.href,location.origin); if(u.origin===location.origin&&!/^\/signin\/?$/.test(u.pathname)) n=u.pathname+u.search; }catch(e){} return location.origin+'/signin/'+(n?'?next='+encodeURIComponent(n):''); },
+    send:function(email,back,noNew){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:!noNew,emailRedirectTo:MFacct.linkBack(back)}}); }).then(function(r){ if(r.error) throw r.error; }); },
     // Ken, 16 Dec: a password is another way in (sign in, make one with a new account, or add one once signed in)
     pwIn:function(email,pw){ return load().then(function(){ return sb.auth.signInWithPassword({email:email,password:pw}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
-    pwUp:function(email,pw){ return load().then(function(){ return sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:location.origin+'/'}}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
+    pwUp:function(email,pw){ return load().then(function(){ return sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:MFacct.linkBack()}}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
     pwSet:function(pw){ return load().then(function(){ return sb.auth.updateUser({password:pw}); }).then(function(r){ if(r.error) throw r.error; }); },
     verify:function(email,code){ return load().then(function(){ return sb.auth.verifyOtp({email:email,token:code,type:'email'}); }).then(function(r){ if(r.error) throw r.error; }); },
     out:function(){ return sb?sb.auth.signOut():Promise.resolve(); },
