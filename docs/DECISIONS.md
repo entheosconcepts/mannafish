@@ -1180,3 +1180,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: "get rid of the other ones... no more background music... narrator options next to Listen are redundant." Done: ambient.js inert (MFambientNoAuto, buttons hidden); dgListen/listenBtn narrator buttons removed. Open: separate Language (far left) and Version buttons on the Bible page; English at the bottom redundant.
 
 - 17 Dec. Ken: "Language on the left far side, and versions another button." Done in bible/index.html (#vlang, #ver lists versions of the chosen language; remembers the last version per language; hidden languages admin only).
+
+- 17 Dec. Ken: the wide book bubble and "Customize your view" are clutter; the word of the day should always be there with a show/hide. Done in bible/index.html: visitors get centred layout only; Language left and Version right of the chapter name; the devotional card is never hidden (folded by default unless opened by a link). Admin view keeps the old bar and layouts.
