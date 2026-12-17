@@ -360,3 +360,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: PURGED every non-action fish (318 pictures deleted, 380 files; out of /fish/, Go Fish lists, One word plan now 153 days). 'Make it a MannaFish' only offers/accepts action words (fish-lang/actionwords.json, 366 words; server fish-made rejects others). Past emails to held fish links will show no picture.
 - 17 Dec: any sign-in on manna-fish.com now also fetches the member pass (account.js), so the private apps (Jehovah Java etc.) open for a signed-in member, not only after /signin/.
 - 17 Dec: Jehovah Java opens directly on the test address (redirect.js exempts it): https://yadamannafishtest.netlify.app/jehovahjava/ . Open to anyone who has that address; remove the exemption to close it.
+- 17 Dec: Jehovah Java on the test address skips the sign-in screen (jehovahjava/index.html), so https://yadamannafishtest.netlify.app/jehovahjava/ opens straight to the app.
