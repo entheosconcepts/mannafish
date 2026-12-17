@@ -1190,3 +1190,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: after signing in it should take you to the devotional page showing you are signed in. Done in you/index.html (goHome after code or password sign-in). Not tested against real Supabase.
 
 - 17 Dec. Ken: "add a note right here... click a microphone and speak into it." Done in you/index.html (textarea, Speak via browser speech recognition, Save note; stored in mf-notes2 under NOTE:My note and synced like other notes). Mic untested.
+
+- 17 Dec. Ken: "add a second parallel Bible... versions". Done in bible/index.html (button wording only; third and fourth columns still can be added).
