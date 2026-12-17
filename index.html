@@ -5382,7 +5382,7 @@ window.MF=(function(){
   })();
   $('acctEmailF').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acctEmail').value.trim(); if(!em) return;
     $('acctMsg').textContent=T('Sending…','Enviando…');
-    loadSb().then(function(){ return sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/'}}); })
+    loadSb().then(function(){ return sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/signin/?next='+encodeURIComponent(location.pathname+location.search)}}); })
       .then(function(r){ if(r.error) throw r.error; $('acctAlt').hidden=false; $('acctAlt').textContent=T('Link didn’t work? Type the code instead.','¿No funcionó el enlace? Escribe el código.');
         $('acctMsg').textContent=T('Check your email and tap the button. That’s it.','Revisa tu correo y toca el botón. Eso es todo.'); })
       .catch(function(err){ $('acctMsg').textContent=T('Could not send the email','No se pudo enviar el correo')+(err&&err.message?': '+err.message:''); }); });

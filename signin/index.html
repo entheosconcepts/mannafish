@@ -15,7 +15,7 @@ input{background:#121821;color:#fff}button{background:#2a6cdf;color:#fff;border:
 var $=function(i){return document.getElementById(i);},m=$('m'),em='';
 function pass(){ m.textContent='Opening your account...';
   return window.MFacct.token().then(function(t){ if(!t) throw 0; return fetch('/api/member-pass',{method:'POST',headers:{authorization:'Bearer '+t}}); })
-  .then(function(r){ if(r.ok){ location.replace('/dash/'); return; } return r.json().then(function(j){ m.textContent=r.status===403||r.status===401?'This account is not on the member list yet.':'Could not open it. Try again.'; }); })
+  .then(function(r){ if(r.ok){ location.replace((function(){ try{ var n=new URLSearchParams(location.search).get('next'); return n&&n[0]==='/'&&n[1]!=='/'?n:'/dash/'; }catch(e){ return '/dash/'; } })()); return; } return r.json().then(function(j){ m.textContent=r.status===403||r.status===401?'This account is not on the member list yet.':'Could not open it. Try again.'; }); })
   .catch(function(){ m.textContent='Could not open it. Try again.'; }); }
 function when(){ if(window.MFacct&&window.MFacct.maybe()){ window.MFacct.load().then(function(){ return pass(); }).catch(function(){}); } }
 $('f').onsubmit=function(ev){ ev.preventDefault(); em=$('e').value.trim(); m.textContent='Sending...';
