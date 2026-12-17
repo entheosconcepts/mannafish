@@ -1202,3 +1202,5 @@ Ken: "hidden is really good... I could show it on the admin view, and hide it on
 - 17 Dec. Ken: Spanish selection from language should also change the MannaFish image to Spanish. Done in bible/index.html (#vlang change sets mf-lang and reloads the card iframe with lang=es/en). Card not viewed open in Spanish; only the iframe address was checked.
 
 - 17 Dec. Ken: "Language and version should be up top not down below." Done in bible/index.html (selects stay in the top row r2: Language left, Version right).
+
+- 17 Dec. Ken: remove the two arrows on the fish; basket becomes a heart at top left, no plus, tooltip "Favorite: adds this MannaFish to your basket so you can share your MannaFish with others, or you can share now below."; Spanish should change the decal; language change must not scroll to the verse. Done: index.html (#bkAdd heart left of Todays catch, #fsBtn and #shBtn adm-only), bible/index.html (go(...,true,true) on language and version change). Found: fish/es has only the original 24; other fish have no Spanish art (open question to Ken).

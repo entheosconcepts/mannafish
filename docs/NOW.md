@@ -353,3 +353,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: 'Picture verse' tile sits up top in the verse window (opens /picture/, which has Share and Save).
 - 17 Dec: Bible page: choosing Español in Language also reloads today's MannaFish card in Spanish (and back to English).
 - 17 Dec: Language (far left) and Version (far right) are in the top bar again, with the listen buttons between; not under the chapter name.
+- 17 Dec: fish card: full-screen and share arrows hidden (admin only); basket is now a heart at the top left (fills when favorited; tooltip as Ken worded). Bible page: changing Language or Version no longer jumps to the verse. Spanish fish art exists only for the original 24; the other fish stay English (page says so). Waiting on Ken: build Spanish art for the daily fish?

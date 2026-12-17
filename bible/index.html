@@ -629,11 +629,11 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     $('vlang').innerHTML=langs().map(function(l){ return '<option value="'+l+'">'+esc(lname(l))+'</option>'; }).join(''); $('vlang').value=cl; }
   $('vlang').addEventListener('change',function(){ var l=this.value, last=ls('mf-bible-ver-'+l), pick=VERS.filter(function(v){ return (v.l||'en')===l&&v.k===last; })[0]||VERS.filter(function(v){ return (v.l||'en')===l; })[0]; ls('mf-bible-ver-'+vlang(),ver().k); ls('mf-bible-version',pick.k); verOpts();
     /* Ken, 17 Dec: choosing Spanish also puts today's MannaFish in Spanish */
-    if(l==='es'||l==='en'){ ls('mf-lang',l); var tf=$('tfF'); if(tf&&tf.src){ var u=tf.src.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,''); tf.src=u+(u.indexOf('?')<0?'?':'&')+'lang='+l; } } go(AT.b,AT.c,AT.sel,true); if(window.MFacct) MFacct.touch('set'); });
+    if(l==='es'||l==='en'){ ls('mf-lang',l); var tf=$('tfF'); if(tf&&tf.src){ var u=tf.src.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,''); tf.src=u+(u.indexOf('?')<0?'?':'&')+'lang='+l; } } go(AT.b,AT.c,AT.sel,true,true); /* Ken, 17 Dec: choosing a language must not jump down to the verse */ if(window.MFacct) MFacct.touch('set'); });
   if(LANGOK&&!LANGOK[vlang()]) ls('mf-bible-version','kjv');
   verOpts();
   fetch('/api/bible?list=1').then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(!j||!(j.versions||[]).includes('esv')) return; VERS.splice(8,0,{k:'esv',n:'English Standard Version',s:'ESV',api:1}); verOpts(); }).catch(function(){});
-  $('ver').addEventListener('change',function(){ ls('mf-bible-version',this.value); go(AT.b,AT.c,AT.sel,true); if(window.MFacct) MFacct.touch('set'); });
+  $('ver').addEventListener('change',function(){ ls('mf-bible-version',this.value); go(AT.b,AT.c,AT.sel,true,true); if(window.MFacct) MFacct.touch('set'); });
   var CH={};
   function kjv(b,c){ return fetch('/fish-lang/bible/kjv/'+B[b][0].replace(/ /g,'_')+'-'+c+'.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ return {t:j.t,note:'King James Version · public domain'}; }); }
   function chapter(b,c,v){ v=v||ver(); var key=v.k+'|'+b+'|'+c; if(CH[key]) return CH[key];
