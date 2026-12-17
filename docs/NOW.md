@@ -339,3 +339,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: DONE (Ken said yes, hide not delete): visitors' menus are short; Admin view shows everything. Turn admin on with ?admin=1 on any page. 'Somewhere else' items still in the menu for now: Sign in, Tell us what you think, This chapter, Easy reading, My stuff, Settings (Ken to say where they go).
 - 16 Dec: Bible page: 'Customize your view' label before Centered / Left rail / Three panes; double chapter arrow fixed (glyph hidden). Card back: one hairline, no stacked inner card. Not tested on a real phone.
 - 16 Dec: language list is English and Español only for visitors (others hidden, kept for admin view). Spanish fish shows. Narrator double option: Ken still thinking, not changed.
+- 17 Dec: narrator voices for visitors: Thunder, Cowboy, Shimmer, Grace only (others kept for admin). Background music hide and narrator double option still waiting on Ken.
