@@ -4715,12 +4715,12 @@ window.MF=(function(){
   function setVoice(v){ try{ localStorage.setItem('mf-voice',v); }catch(e){} stopSpeak(); document.querySelectorAll('.voicesel').forEach(function(s){ s.value=v; }); }
   // Ken, 26 Oct: a ▾ on Listen and on the fish's Verse button opens the voices (fish-lang/voicepick.js); the pick is the voice everywhere
   window.MFvpHook=function(){ if(!window.MFvoice) return; var dl=document.getElementById('dgListen'), vb=document.querySelector('#spkMain .spk[data-part="verse"]');
-    MFvoice.attach(dl,{lang:function(){ return MF.lang; }});
+    /* Ken, 17 Dec: no second narrator button beside Listen; the one at the top picks the voice */
     // the devotional's own bar: the voice it reads in, by name, beside Listen and Read (Ken, 27 Oct)
     var pm=document.querySelector('#pt .ptmode'); if(pm) MFvoice.attach(pm,{label:true,lang:function(){ return MF.lang; },onPick:function(){ setTimeout(function(){ if(window.MFptRevoice) MFptRevoice(); },60); return true; }});
     if(vb) MFvoice.attach(vb,{wrap:true,lang:function(){ var s=document.querySelector('#spkLang select'); return (s&&s.value)||MF.lang; }});
     // the Listen button of the reader and the bottom player: the narrator button beside them too (Ken, 6 Nov)
-    var lb=document.getElementById('listenBtn'); if(lb) MFvoice.attach(lb,{wrap:true,lang:function(){ return MF.lang; }});
+    
     var mp=document.getElementById('mpPlay'); if(mp) MFvoice.attach(mp,{wrap:true,cls:'vpsm',lang:function(){ return MF.lang; }});
     window.addEventListener('mfvoice',function(e){ setVoice(e.detail.v); });
     window.MFstopAudio=function(){ stopSpeak(); };
