@@ -141,7 +141,7 @@
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }); })
     .then(function(j){ MINE={}; (j.mine||[]).forEach(function(id){ MINE[id]=1; }); PR.forEach(function(p){ if(j.votes&&j.votes[p.id]!=null){ p.votes=j.votes[p.id]; p.qualified=p.votes>=GOAL; } }); return j; }); }
   // sign in with a code by email, in place: el gets the form; done() runs once signed in
-  function signin(el,done,why){ el.innerHTML='<p class="pr" style="margin:8px 0 0">'+esc(why||'Sign in to MannaFish to ask (free, no password: we email you a code).')+'</p><div class="si"><input type="email" data-si="em" autocomplete="email" placeholder="Your email" value="'+esc(get(SHIP,{}).email||'')+'"><button type="button" data-si="send">Email me a code</button></div><p class="pr" data-si="msg" aria-live="polite"></p>';
+  function signin(el,done,why){ el.innerHTML='<p class="pr" style="margin:8px 0 0">'+esc(why||'Sign in to MannaFish to ask (free: we email you a code).')+'</p><div class="si"><input type="email" data-si="em" autocomplete="email" placeholder="Your email" value="'+esc(get(SHIP,{}).email||'')+'"><button type="button" data-si="send">Email me a code</button></div><p class="pr" data-si="msg" aria-live="polite"></p>';
     var m=el.querySelector('[data-si=msg]'), email='';
     el.onclick=function(e){ var b=e.target.closest('[data-si]'); if(!b) return;
       if(b.dataset.si==='send'){ email=el.querySelector('[data-si=em]').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ m.textContent='Please check your email address.'; return; }
@@ -247,7 +247,7 @@
     var a=items(), r=b.closest('.row'), act=b.dataset.a;
     if(act==='close'){ close(); return; }
     if(act==='vt'){ var id=b.dataset.id, row=b.closest('.hubrow'), box=row&&row.querySelector('.vsi'), go=function(){ vote([id],!MINE[id]).then(function(){ draw(); }).catch(function(){ if(box) box.innerHTML='<p class="pr">That could not be saved just now. Please try again.</p>'; }); };
-      signedIn().then(function(ok){ if(ok) go(); else if(box) signin(box,go,'Sign in to nominate this place (free, no password: we email you a code).'); }); return; }
+      signedIn().then(function(ok){ if(ok) go(); else if(box) signin(box,go,'Sign in to nominate this place (free: we email you a code).'); }); return; }
     if(act==='zoom'&&r){ var x=r.dataset.i!=null?a[+r.dataset.i]:prayed()[+r.dataset.p]; if(x) zoom(x); return; }
     if(act==='share'&&r){ var sx=r.dataset.i!=null?a[+r.dataset.i]:prayed()[+r.dataset.p]; if(sx) shareFish(sx); return; }
     if(act==='rm'&&r&&r.dataset.i!=null){ keepForm(); a.splice(+r.dataset.i,1); save(a); draw(); return; }

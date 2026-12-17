@@ -1973,7 +1973,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
     <div class="smsep" role="separator"></div>
     <button type="button" class="hbtn smi" id="smProf" role="menuitem"><span class="hbi" aria-hidden="true">&#128100;&#xFE0E;</span><span class="hbt"><b id="smProfLab">My stuff</b><small id="smProfSub">Prayers, notes, highlights, orders, history</small></span></button>
     <button type="button" class="hbtn smi" id="smSet" role="menuitem"><span class="hbi" aria-hidden="true">&#9881;&#xFE0E;</span><span class="hbt"><b id="smSetLab">Settings</b><small id="smSetSub">Plan, language, light or dark, listening</small></span></button>
-    <button type="button" class="hbtn smi" id="smAcct" role="menuitem"><span class="hbi" aria-hidden="true" id="smAcctIco">&#128273;&#xFE0E;</span><span class="hbt"><b id="smAcctLab">Sign in or make a free account</b><small id="smAcctSub">Same step for both: your email, a link, no password</small></span></button>
+    <button type="button" class="hbtn smi" id="smAcct" role="menuitem"><span class="hbi" aria-hidden="true" id="smAcctIco">&#128273;&#xFE0E;</span><span class="hbt"><b id="smAcctLab">Sign in or make a free account</b><small id="smAcctSub">Same step for both: your email, then a link or a password</small></span></button>
     <button type="button" class="hbtn smi" id="smNotes" role="menuitem" hidden><span class="hbi" aria-hidden="true">&#9998;&#xFE0E;</span><span class="hbt"><b id="smNotesLab">My notes</b><small id="smNotesSub">Notes and highlights</small></span></button>
     <button type="button" class="hbtn smi" id="smFb" role="menuitem"><span class="hbi" aria-hidden="true">&#128172;&#xFE0E;</span><span class="hbt"><b id="smFbLab">Tell us what you think</b><small id="smFbSub">What you like, what confused you</small></span></button>
     <button type="button" class="hbtn smi adm-only" id="smAdmin" role="menuitem"><span class="hbi" aria-hidden="true">&#128736;&#xFE0E;</span><span class="hbt"><b id="smAdmLab">Admin view</b><small id="smAdmSub">For testing: edit tools and admin pages</small></span></button>
@@ -1981,7 +1981,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   </div>
 </div></header>
 <!-- Ken, 5 Dec: "Sign in or sign up should always be at the very top, not hidden behind the 3 dots." Shown only when nobody is signed in. -->
-<button type="button" class="signbar" id="signBar" hidden>&#128100;&#xFE0E; Sign in or sign up: free, no password</button>
+<button type="button" class="signbar" id="signBar" hidden>&#128100;&#xFE0E; Sign in or sign up, free</button>
 
 <section class="hero" id="today"><div class="wrap today">
   <!-- Ken, 2 Oct: "There's a lot of padding up top that we could fill in with the purpose of MannaFish."
@@ -2046,10 +2046,13 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   <div class="notesbox acctbox" id="acctBox" hidden>
     <div class="mshd"><button type="button" class="ptc pthome mshome"><span aria-hidden="true">&#8962;&#xFE0E;</span><span class="msHomeLab">Home</span></button><b class="msttl"><span id="acctSheetT">Sign in</span></b><span class="msgap"></span></div>
     <div id="acctJoin" hidden></div>
-    <div id="acctOut"><b id="acctHd">New here, or coming back? It is the same step.</b><p class="rnote" id="acctWhy">Enter your email and we send you a link. Tap it and you are in. A new email makes your free account, and a known one signs you in. One email, one account. No password.</p>
+    <div id="acctOut"><b id="acctHd">Sign in or sign up, free</b><p class="rnote" id="acctWhy">Type your email, then either tap Email me a link (it signs you in, and you can set a password afterward) or use a password below. A new email makes your free account. Forgot your password? Use the link.</p>
       <form id="acctEmailF" class="acctrow"><input id="acctEmail" type="email" required autocomplete="email" placeholder="you@email.com"><button class="toolbtn" type="submit" id="acctSend">Email me a link</button></form>
       <button type="button" id="acctAlt" hidden style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer;padding:6px 0">Link didn’t work? Type the code instead.</button>
       <form id="acctCodeF" class="acctrow" hidden><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email"><button class="toolbtn" type="submit" id="acctGo">Confirm code</button></form>
+      <div id="acctPwBox"><p class="rnote" id="acctPwT" style="margin:10px 0 4px">Or sign in with your password:</p>
+        <div class="acctrow"><input id="acctPw" type="password" autocomplete="current-password" placeholder="Password (8 or more)" aria-label="Password"><button class="toolbtn" type="button" id="acctPwShow">Reveal</button></div>
+        <div class="acctrow"><button class="toolbtn" type="button" id="acctPin">Sign in</button><button class="toolbtn" type="button" id="acctPup">Create account</button></div></div>
       <p class="rnote" id="acctMsg"></p></div>
     <div id="acctIn" hidden><div class="nhd"><b id="acctMe"></b><button class="toolbtn" type="button" id="acctOutBtn">Sign out</button></div>
       <div id="acctResume" class="acctresume" hidden></div><h4 id="acctNotesH">My notes</h4><div id="acctNotes" class="acctlist"></div><h4 id="acctHlH">My highlights</h4><div id="acctHl" class="acctlist"></div>
@@ -4408,8 +4411,8 @@ window.MF=(function(){
   $('fsShare').addEventListener('click',fsOpen);
   $('fsX').addEventListener('click',fsClose);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('fs').hidden) fsClose(); });
-  var SML={en:[['Talk with anyone'],['Write, save and hear them'],['Same step for both: your email, a link, no password'],['Notes, highlights, history'],['My stuff','Prayers, notes, highlights, orders, history'],['Settings','Plan, language, light or dark, listening'],['Sign out','Sign in or make a free account'],['Bible in a Year','Day and night readings, 2 Fish a day','My pace: any order, a fish every 2 chapters','One Word: one word, four chapters a day']],
-    es:[['Habla con cualquiera'],['Escribe, guarda y escucha'],['El mismo paso para ambos: tu correo, un código, sin contraseña'],['Notas, resaltados, historial'],['Mis cosas','Oraciones, notas, resaltados, pedidos, historial'],['Ajustes','Plan, idioma, claro u oscuro, audio'],['Cerrar sesión','Inicia sesión o crea una cuenta gratis'],['La Biblia en un año','Lectura de día y de noche, 2 peces al día','A mi ritmo: en cualquier orden','Una palabra: una palabra, cuatro capítulos al día']]};
+  var SML={en:[['Talk with anyone'],['Write, save and hear them'],['Same step for both: your email, then a link or a password'],['Notes, highlights, history'],['My stuff','Prayers, notes, highlights, orders, history'],['Settings','Plan, language, light or dark, listening'],['Sign out','Sign in or make a free account'],['Bible in a Year','Day and night readings, 2 Fish a day','My pace: any order, a fish every 2 chapters','One Word: one word, four chapters a day']],
+    es:[['Habla con cualquiera'],['Escribe, guarda y escucha'],['El mismo paso para ambos: tu correo, y un enlace o una contraseña'],['Notas, resaltados, historial'],['Mis cosas','Oraciones, notas, resaltados, pedidos, historial'],['Ajustes','Plan, idioma, claro u oscuro, audio'],['Cerrar sesión','Inicia sesión o crea una cuenta gratis'],['La Biblia en un año','Lectura de día y de noche, 2 peces al día','A mi ritmo: en cualquier orden','Una palabra: una palabra, cuatro capítulos al día']]};
   // Ken, 21 Oct: Profile, Settings, and Sign in / Sign out in the menu
   function smSigned(){ return $('acctLab').dataset.in==='1'; }
   function smLabels(){ var L=SML[MF.lang]||SML.en, inn=smSigned(); $('smNotesLab').textContent=$('notesLab').textContent;
@@ -5287,11 +5290,11 @@ window.MF=(function(){
   function setMe(u){ var was=me; me=u; acctUi(); if(window.MFmeChanged) setTimeout(function(){ MFmeChanged(u); },0); if(u && (!was || was.id!==u.id)){ if(window.MFresumeCloud) MFresumeCloud(u.user_metadata&&u.user_metadata.mf_resume); if(window.MFplanCloud) MFplanCloud(u.user_metadata&&u.user_metadata.mf_plan); moveDeviceNotes().then(function(){ if(!$('acctBox').hidden) fillAcct(); if(!$('notesBox').hidden) showNotes(); }); logView(cur); } }
   /* Ken, 16 Dec: say who is signed in: the username from Settings (mf-set.name), or the email when there is none, with the picture or icon if one is set */
   function whoTxt(em){ var n='',av=''; try{ var o=JSON.parse(localStorage.getItem('mf-set')||'{}')||{}; n=(o.name||'').trim(); av=o.avatar||''; }catch(e){} var w=n||em||localStorage.getItem('mf-who')||T('Signed in','Sesión iniciada'); if(w.length>22) w=w.slice(0,21)+'\u2026'; var ic=av.indexOf('ico:')===0?av.slice(4):''; return (ic?ic+' ':'')+w; }
-  function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me||window.self!==window.top; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up: free, no password','Inicia sesión o regístrate: gratis, sin contraseña'); } var tok=false; try{ tok=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);}); }catch(e){} $('acctLab').textContent=me?whoTxt(me.email):tok?whoTxt(''):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctLab').dataset.in=(me||tok)?'1':''; $('acctSheetT').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis');
+  function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me||window.self!==window.top; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up, free','Inicia sesión o regístrate, gratis'); } var tok=false; try{ tok=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);}); }catch(e){} $('acctLab').textContent=me?whoTxt(me.email):tok?whoTxt(''):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctLab').dataset.in=(me||tok)?'1':''; $('acctSheetT').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis');
     $('acctOut').hidden=!!me; $('acctIn').hidden=!me; if(me) $('acctMe').textContent=me.email||'';
-    $('acctHd').textContent=T('New here, or coming back? It is the same step.','¿Eres nuevo o vuelves? Es el mismo paso.');
-    $('acctWhy').textContent=T('Enter your email and we send you a link. Tap it and you are in. A new email makes your free account, and a known one signs you in. One email, one account. No password.','Escribe tu correo y te enviamos un enlace. Tócalo y entras. Un correo nuevo crea tu cuenta gratis y uno conocido inicia tu sesión. Un correo, una cuenta. Sin contraseña.');
-    $('acctSend').textContent=T('Email me a link','Envíame un enlace'); $('acctGo').textContent=T('Confirm code','Confirmar código'); $('acctOutBtn').textContent=T('Sign out','Salir');
+    $('acctHd').textContent=T('Sign in or sign up, free','Inicia sesión o regístrate, gratis');
+    $('acctWhy').textContent=T('Type your email, then either tap Email me a link (it signs you in, and you can set a password afterward) or use a password below. A new email makes your free account. Forgot your password? Use the link.','Escribe tu correo y toca Envíame un enlace (te inicia sesión y luego puedes crear una contraseña), o usa una contraseña abajo. Un correo nuevo crea tu cuenta gratis. ¿Olvidaste tu contraseña? Usa el enlace.');
+    $('acctSend').textContent=T('Email me a link','Envíame un enlace'); if($('acctPwT')){ $('acctPwT').textContent=T('Or sign in with your password:','O inicia sesión con tu contraseña:'); $('acctPin').textContent=T('Sign in','Entrar'); $('acctPup').textContent=T('Create account','Crear cuenta'); $('acctPw').placeholder=T('Password (8 or more)','Contraseña (8 o más)'); } $('acctGo').textContent=T('Confirm code','Confirmar código'); $('acctOutBtn').textContent=T('Sign out','Salir');
     $('acctCode').placeholder=T('Code from the email','Código del correo');
     $('acctNotesH').textContent=T('My notes','Mis notas'); $('acctHlH').textContent=T('My highlights','Mis resaltados'); $('acctOrdersH').textContent=T('My decal orders','Mis pedidos de calcomanías'); $('acctActH').textContent=T('Recently viewed','Visto recientemente');
     $('notesWhere').textContent=me?T('Saved to your account','Guardado en tu cuenta'):T('Saved on this device','Guardado en este dispositivo'); }
@@ -5367,6 +5370,16 @@ window.MF=(function(){
   window.MFnoteLoad=function(k,cb){ if(!(me&&sb)) return; cloudGet(k).then(function(row){ if(row&&k===cur) cb(row.body); }); };
   $('acctBtn').addEventListener('click',function(){ var open=$('acctBox').hidden; $('acctBox').hidden=!open; $('acctBtn').setAttribute('aria-expanded',String(open));
     if(open){ loadSb().then(fillAcct).catch(function(){ $('acctMsg').textContent=T('Could not reach sign-in. Try again shortly.','No se pudo conectar. Inténtalo en un momento.'); }); } });
+  /* Ken, 17 Dec: sign in with a password here too (or the emailed link, which also covers a forgotten password) */
+  (function(){ var pw=$('acctPw'), m=$('acctMsg'); if(!pw) return;
+    $('acctPwShow').addEventListener('click',function(){ var s=pw.type==='password'; pw.type=s?'text':'password'; this.textContent=s?'Hide':'Reveal'; });
+    function ok(){ pw.value=''; m.textContent=T('Signed in','Sesión iniciada'); try{ acctUi(); }catch(e){} setTimeout(function(){ location.reload(); },900); }
+    function need(){ var em=$('acctEmail').value.trim(); if(!em||pw.value.length<8){ m.textContent=T('Type your email above and a password of 8 or more characters.','Escribe tu correo arriba y una contraseña de 8 o más caracteres.'); return null; } return em; }
+    $('acctPin').addEventListener('click',function(){ var em=need(); if(!em) return; m.textContent=T('Signing in…','Iniciando sesión…');
+      MFacct.pwIn(em,pw.value).then(ok).catch(function(){ m.textContent=T('That email and password did not match. Forgot it, or no password yet? Tap Email me a link.','Ese correo y contraseña no coinciden. ¿La olvidaste o aún no tienes? Toca Envíame un enlace.'); }); });
+    $('acctPup').addEventListener('click',function(){ var em=need(); if(!em) return; m.textContent=T('Making your account…','Creando tu cuenta…');
+      MFacct.pwUp(em,pw.value).then(function(d){ if(d&&d.session) ok(); else m.textContent=T('Almost done. We sent a confirm link to your email. Tap it, then sign in with your password.','Casi listo. Enviamos un enlace de confirmación a tu correo. Tócalo y luego inicia sesión con tu contraseña.'); }).catch(function(er){ m.textContent=T('Could not make it','No se pudo crear')+(er&&er.message?': '+er.message:'')+'.'; }); });
+  })();
   $('acctEmailF').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acctEmail').value.trim(); if(!em) return;
     $('acctMsg').textContent=T('Sending…','Enviando…');
     loadSb().then(function(){ return sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/'}}); })
