@@ -362,3 +362,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 17 Dec: Jehovah Java opens directly on the test address (redirect.js exempts it): https://yadamannafishtest.netlify.app/jehovahjava/ . Open to anyone who has that address; remove the exemption to close it.
 - 17 Dec: Jehovah Java on the test address skips the sign-in screen (jehovahjava/index.html), so https://yadamannafishtest.netlify.app/jehovahjava/ opens straight to the app.
 - 17 Dec: Jehovah Java: while a verse/quote is being spoken the cup now always carries that same one (put back within 0.6 s if anything replaces it). Could not reproduce the mismatch in a desktop test, so the cause is not proven. WAITING ON KEN: blends plan (Intercessor's add-your-own prayers; Signature = own mix; Overcomer's Blend = Ken's quotes, Community = shared).
+- 17 Dec: the three apps no longer say or show the Bible version after a verse (reference only).
