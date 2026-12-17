@@ -327,9 +327,11 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
       .catch(function(err){ $('acM').textContent='Could not send the email'+(err&&err.message?': '+err.message:'')+'.'; }); });
   $('acAlt').addEventListener('click',function(){ $('acAlt').hidden=true; $('acC').hidden=false; $('acK').focus(); });
   $('acC').addEventListener('submit',function(e){ e.preventDefault(); var k=$('acK').value.replace(/\s/g,''); if(!k) return; $('acM').textContent='Signing in…';
-    var em0=$('acE').value.trim(); MFacct.verify(em0,k).then(function(){ if(window.MFjoin&&!raw('mf-sub','')) MFjoin.show($('acJoin'),em0,{}); $('acM').textContent=''; $('acC').hidden=true; $('acK').value=''; toast('Signed in · your things are coming across'); })
+    var em0=$('acE').value.trim(); MFacct.verify(em0,k).then(function(){ if(window.MFjoin&&!raw('mf-sub','')) MFjoin.show($('acJoin'),em0,{}); $('acM').textContent=''; $('acC').hidden=true; $('acK').value=''; toast('Signed in · your things are coming across'); goHome(); })
       .catch(function(){ $('acM').textContent='That code did not work. Check it, or send a new one.'; }); });
-  function pwDone(){ $('acM').textContent=''; $('acW').value=''; toast('Signed in · your things are coming across'); try{ acctUI(); }catch(er){} }
+  /* Ken, 17 Dec: after signing in, go to the devotional page, which shows you are signed in */
+  function goHome(){ setTimeout(function(){ location.href='/'; },1400); }
+  function pwDone(){ $('acM').textContent=''; $('acW').value=''; toast('Signed in · your things are coming across'); try{ acctUI(); }catch(er){} goHome(); }
   $('acP').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acE').value.trim(),pw=$('acW').value; if(!em||pw.length<8){ $('acM').textContent='Type your email above and a password of 8 or more characters.'; return; } $('acM').textContent='Signing in…';
     MFacct.pwIn(em,pw).then(pwDone).catch(function(){ $('acM').textContent='That email and password did not match. If you have no password yet, use the email link, or make an account with this password.'; }); });
   $('acPup').addEventListener('click',function(){ var em=$('acE').value.trim(),pw=$('acW').value; if(!em||pw.length<8){ $('acM').textContent='Type your email above and a password of 8 or more characters.'; return; } $('acM').textContent='Making your account…';
