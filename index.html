@@ -8,7 +8,8 @@
 .acctTop.in{background:#1d6b3a;border-color:#3fbf6a}
 .acctTop .ini{font-weight:800;font-size:1rem}
 html.lite .acctTop{right:16px}
-@media(max-width:560px){.acctTop{right:58px;width:34px;height:34px;min-width:0;padding:0}.acctTop .lab{display:none}}
+.acctTop .lab br{display:none}
+@media(max-width:560px){.acctTop{right:58px;height:38px;min-width:0;padding:0 9px;font-size:.66rem;line-height:1.1;text-align:center;white-space:normal}.acctTop .ico{display:none}.acctTop .lab br{display:inline}.acctTop.in .ico{display:inline}.acctTop.in .lab{display:none}.acctTop .lab{display:block}}
 </style>
 <script src="/fish-lang/hlundo.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1965,7 +1966,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   <button class="modebtn mlight" type="button" id="modeBtn" aria-label="Light mode">&#9728;&#xFE0E;</button>
   <!-- Ken, 12 Oct: Devotional at the top right, where the Translator was, the same size and colour; Translator, My notes and Sign in under ••• -->
   <button class="trnbtn" type="button" id="ptBtn" translate="no" aria-label="Devotional"><span aria-hidden="true">&#9654;&#xFE0E;</span><span class="trnlab" id="ptLab">Devotional</span><small id="ptSub" hidden></small></button>
-  <button class="acctTop" type="button" id="acctTop" translate="no" aria-label="Sign in or sign up, free"><span class="ico" aria-hidden="true">&#128100;&#xFE0E;</span><span class="lab">Sign in</span></button>
+  <button class="acctTop" type="button" id="acctTop" translate="no" aria-label="Sign in or sign up, free"><span class="ico" aria-hidden="true">&#128100;&#xFE0E;</span><span class="lab">Sign in<br> or sign up</span></button>
   <button class="modebtn mdark smore" type="button" id="siteMore" aria-label="More" aria-haspopup="true" aria-expanded="false">&bull;&bull;&bull;<span class="smdot" id="smDot" hidden></span></button>
   <div class="sitemenu" id="siteMenu" role="menu" hidden translate="no">
     <button type="button" class="hbtn smi" id="smAcct" role="menuitem"><span class="hbi" aria-hidden="true" id="smAcctIco">&#128273;&#xFE0E;</span><span class="hbt"><b id="smAcctLab">Sign in or make a free account</b><small id="smAcctSub">Same step for both: your email, then a link or a password</small></span></button>
@@ -3634,8 +3635,10 @@ window.MF=(function(){
   function fitBrand(){ var b=document.querySelector('.nav .brand'); if(!b||!b.offsetParent) return; var bar=b.parentElement.getBoundingClientRect();
     var L=['modeBtn','cmpBtn','langBtn'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().right); },bar.left);
     var R=['ptBtn','acctTop','siteMore'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.min(m,e.getBoundingClientRect().left); },bar.right);
-    var mid=bar.left+bar.width/2, room=2*Math.min(mid-L,R-mid)-20, fs=innerWidth>=1000?78:innerWidth>=760?60:40;
-    b.style.setProperty('font-size',fs+'px','important'); while(fs>18&&b.getBoundingClientRect().width>room){ fs-=1; b.style.setProperty('font-size',fs+'px','important'); } }
+    var mid=bar.left+bar.width/2, ph=innerWidth<=560, room=ph?R-L-12:2*Math.min(mid-L,R-mid)-20, fs=innerWidth>=1000?78:innerWidth>=760?60:40;
+    b.style.setProperty('font-size',fs+'px','important'); while(fs>18&&b.getBoundingClientRect().width>room){ fs-=1; b.style.setProperty('font-size',fs+'px','important'); }
+    /* phones: sit the name in the gap between the buttons instead of the exact middle, so nothing overlaps */
+    b.style.position=ph?'relative':''; b.style.left=ph?(((L+R)/2-mid)+'px'):''; }
   /* Ken, 18 Dec: tapping the MannaFish banner takes you back to the top of the home page; it never hides the banner */
   (function(){ var a=$('brandHome'); if(a) a.addEventListener('click',function(e){ e.preventDefault(); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(er){ window.scrollTo(0,0); } }); })();
   window.addEventListener('resize',function(){ clearTimeout(window.__fbT); window.__fbT=setTimeout(fitBrand,120); });
@@ -5309,7 +5312,7 @@ window.MF=(function(){
   function topAcct(tok){ var b=$('acctTop'); if(!b) return; var inn=!!(me||tok), w=inn?whoTxt(me?me.email:''):''; b.classList.toggle('in',inn);
     var raw=w.replace(/^[^\w@]+\s*/,''), ini=(raw[0]||'\u2713').toUpperCase();
     b.querySelector('.ico').innerHTML=inn?'<span class="ini">'+ini.replace(/[&<>]/g,'')+'</span>':'&#128100;&#xFE0E;';
-    b.querySelector('.lab').textContent=inn?T('Signed in','Sesión iniciada'):T('Sign in','Entrar'); b.setAttribute('aria-label',inn?T('Signed in as ','Sesión iniciada como ')+(w||''):T('Sign in or sign up, free','Inicia sesión o regístrate, gratis')); b.title=b.getAttribute('aria-label');
+    b.querySelector('.lab').innerHTML=inn?T('Signed in','Sesión iniciada'):T('Sign in<br> or sign up','Entrar<br> o registrarse'); b.setAttribute('aria-label',inn?T('Signed in as ','Sesión iniciada como ')+(w||''):T('Sign in or sign up, free','Inicia sesión o regístrate, gratis')); b.title=b.getAttribute('aria-label');
     var pt=$('ptBtn'); if(pt){ var base=innerWidth<=560?58:62; pt.style.right=(base+b.offsetWidth+8)+'px'; } try{ fitBrand(); }catch(e){} }
   function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me||window.self!==window.top; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up, free','Inicia sesión o regístrate, gratis'); } var tok=false; try{ tok=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);}); }catch(e){} $('acctLab').textContent=me?whoTxt(me.email):tok?whoTxt(''):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctLab').dataset.in=(me||tok)?'1':''; $('acctSheetT').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis');
     topAcct(tok);
