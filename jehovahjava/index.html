@@ -268,6 +268,10 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 #blend input[type=search]{width:100%;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px system-ui;background:#fff;color:#3a1d00;margin:6px 0}
 #blend .btn{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;background:#6b4226;color:#fff;margin:0 6px 0 0}#blend .btn.o{background:#fff;color:#3a1d00;border:1.5px solid #c9a24a}
 #blend .it{border-top:1px solid rgba(0,0,0,.15);padding:10px 0}#blend .it .t{font:17px/1.4 Georgia,serif;margin:0 0 6px;white-space:pre-wrap}#blend .row2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+
+/* Ken, 18 Dec: a very faint play/pause in the middle of the cup. It fades out while a verse is on the cup (still tappable), and shows faintly when the cup is empty. */
+#ppMid{position:fixed;z-index:5;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.22);font-size:40px;line-height:76px;padding:0;transition:opacity .4s;-webkit-tap-highlight-color:transparent}
+#ppMid.has{opacity:0}
 </style>
 </head>
 <body>
@@ -516,7 +520,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     // testimony with anonymous and make anonymous italicized."
     var shown = it.kind === "t" ? "\u201C" + it.text + "\u201D" : it.text;
     var b = ker.box, words = '<div class="t">' + esc(shown) + "</div>";
-    if (it.kind === "s" || it.kind === "p") words += '<div class="r">' + esc(String(it.ref || "").replace(/\s*\b(NKJV|KJV|ESV|NIV|NLT|NASB|AMP|WEB|ASV|RV1909)\b/g, "")) + "</div>";
+    if (it.kind === "s" || it.kind === "p") words += '<div class="r">' + esc(it.ref || "") + "</div>";
     // Ken, 7 Dec (later): "Take anonymous off of the popcorn. Just leave it in quotes. If it's a testimony, people will
     // know it's not a scripture. Because if it's a scripture, I'll have the scripture reference there." No label at all.
     if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
@@ -1247,6 +1251,17 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       field.parentNode.insertBefore(idle, field.nextSibling);
       var pbn = document.createElement("div"); pbn.id = "ppPaused"; pbn.textContent = "\u23F8  Paused. Tap the " + BRAND.one + " to resume"; field.parentNode.insertBefore(pbn, field.nextSibling);
       idle.addEventListener("click", function () { setPower(true); });
+    })();
+
+    (function () {   /* Ken, 18 Dec: "a very, very faint pause play button in the middle of the coffee cup ... hidden when a scripture verse is over it, still functional" */
+      var b = document.createElement("button"); b.id = "ppMid"; b.type = "button"; b.setAttribute("aria-label", "Play or pause"); b.textContent = "\u25B6"; document.body.appendChild(b);
+      b.addEventListener("click", function () { window.__playTap(); });
+      function tick() {
+        var k = field.querySelector(".k:not(.out)"), has = !!field.querySelector(".k:not(.out) .t"), r = k ? k.getBoundingClientRect() : null;
+        b.style.left = (r && r.width ? r.left + r.width / 2 : innerWidth / 2) + "px"; b.style.top = (r && r.height ? r.top + r.height / 2 : innerHeight * 0.44) + "px";
+        var paused = document.getElementById("ppPaused").classList.contains("on"), playing = reader.busy() && !paused;
+        b.textContent = playing ? "\u23F8" : "\u25B6"; b.classList.toggle("has", has); }
+      setInterval(tick, 300); tick();
     })();
     (function () { var box = document.getElementById("setAuto");
       function d() { var a = store.get("jj_auto", "") === "on"; box.innerHTML = '<button data-a="on"' + (a ? ' class="on"' : "") + ">On</button>" + '<button data-a="off"' + (a ? "" : ' class="on"') + ">Off</button>"; }
