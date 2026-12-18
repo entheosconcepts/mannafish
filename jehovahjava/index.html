@@ -336,6 +336,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 </div></div>
 <div id="blend" role="dialog" aria-label="Blend list"><div class="card"><h2 id="blendH"></h2><p id="blendP"></p>
   <div class="row2"><button class="btn" id="blendOwn" type="button">Write your own</button><button class="btn o" id="blendClose" type="button">Close</button></div>
+  <div id="blendAdd" hidden><textarea id="blendAddT" maxlength="600" placeholder="Add a quote to the Overcomer's Blend" style="width:100%;min-height:70px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00"></textarea><div class="row2"><button class="btn" id="blendAddB" type="button">Add quote</button><span id="blendMsg" class="rnote" style="font-size:13px"></span></div></div>
   <input type="search" id="blendQ" placeholder="Search this blend" aria-label="Search this blend"><div id="blendL"></div></div></div>
 <script>
 /* Ken, 18 Dec: "I want an x at top right to close windows like this in the app" */
@@ -1125,12 +1126,12 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function itemsOf(k) {
       if (k === "r") return (D.prayers || []).map(function (q) { return { kind: "r", text: q.text }; });
       if (k === "s") { var seen = {}; return scripts().filter(function (v) { var q = sameKey(v.text); if (seen[q]) return false; seen[q] = 1; return true; }).map(function (v) { return { kind: "s", text: v.text, ref: v.ref }; }); }
-      return (D.testimonies || []).map(function (t) { return { kind: "t", text: t.text }; });
+      return (D.testimonies || []).map(function (t) { return { kind: "t", text: t.text, id: t.id }; });
     }
     function draw() {
       var q = sameKey(Q.value), a = cur.items.filter(function (it) { return !q || sameKey(it.text + " " + (it.ref || "")).indexOf(q) >= 0; });
       L.innerHTML = a.length ? a.slice(0, 120).map(function (it, i) { var h = window.__heartIs ? window.__heartIs(it) : 0;
-        return '<div class="it"><div class="t">' + esc(it.text) + (it.ref ? " <i>" + esc(it.ref) + "</i>" : "") + '</div><button class="btn" data-r="' + cur.items.indexOf(it) + '" type="button">Read to me</button><button class="btn o" data-h="' + cur.items.indexOf(it) + '" type="button">' + (h ? "\u2665 Kept" : "\u2661 Keep") + "</button></div>"; }).join("") + (a.length > 120 ? '<p>Showing 120 of ' + a.length + ". Type in the search box to find more.</p>" : "") : "<p>Nothing matches.</p>";
+        return '<div class="it"><div class="t">' + esc(it.text) + (it.ref ? " <i>" + esc(it.ref) + "</i>" : "") + '</div><button class="btn" data-r="' + cur.items.indexOf(it) + '" type="button">Read to me</button><button class="btn o" data-h="' + cur.items.indexOf(it) + '" type="button">' + (h ? "\u2665 Kept" : "\u2661 Keep") + "</button>" + (cur.admin && it.id ? '<button class="btn o" data-e="' + cur.items.indexOf(it) + '" type="button">Edit</button><button class="btn o" data-d="' + cur.items.indexOf(it) + '" type="button">Delete</button>' : "") + "</div>"; }).join("") + (a.length > 120 ? '<p>Showing 120 of ' + a.length + ". Type in the search box to find more.</p>" : "") : "<p>Nothing matches.</p>";
     }
     function openBlend(k) {
       if (k === "c") { if (window.__mineOpen) window.__mineOpen(); return; }
@@ -1138,8 +1139,23 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       if (k === "r" && !(D.prayers || []).length) { tabNote("Prayers are being added. Check back soon."); return; }
       cur = { k: k, items: itemsOf(k) }; document.getElementById("blendH").textContent = BRAND[k][0] + " (" + cur.items.length + ")";
       document.getElementById("blendP").textContent = "Tap Keep to put one in your Signature Blend. Your own words live there too, and you can change them.";
-      Q.value = ""; draw(); sheet.classList.add("on");
+      Q.value = ""; cur.admin = false; document.getElementById("blendAdd").hidden = true; draw(); sheet.classList.add("on");
+      if (k === "t") ocAdmin();
     }
+    /* Ken only: the Overcomer's Blend can be added to and edited by the owner (the server checks the admin key; nobody else sees the buttons) */
+    var ocKey = "", ocMsg = document.getElementById("blendMsg");
+    function ocFetch(opt) { return fetch("/api/overcomer", { method: opt ? "POST" : "GET", headers: { "content-type": "application/json", "x-mf-key": ocKey }, body: opt ? JSON.stringify(opt) : undefined }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || "failed"); return j; }); }); }
+    function ocApply(list) { D.testimonies = list.map(function (q) { return { text: q.text, id: q.id }; }); var em = document.querySelector("#popT .cnt"); if (em) em.textContent = D.testimonies.length + " quotes";
+      if (cur && cur.k === "t") { cur.items = itemsOf("t"); document.getElementById("blendH").textContent = BRAND.t[0] + " (" + cur.items.length + ")"; draw(); } }
+    function ocAdmin() {
+      try { ocKey = localStorage.getItem("mf-admin-key") || localStorage.getItem("mf-admin-k") || ""; } catch (e) { ocKey = ""; } if (!ocKey) return;
+      fetch("/api/overcomer?admin=1", { headers: { "x-mf-key": ocKey } }).then(function (r) { if (!r.ok) throw 0; return fetch("/api/overcomer").then(function (x) { return x.json(); }); })
+        .then(function (j) { if (j && j.quotes) return j.quotes; return ocFetch({ action: "seed", texts: (D.testimonies || []).map(function (t) { return t.text; }) }).then(function (z) { return z.quotes; }); })
+        .then(function (list) { if (!cur || cur.k !== "t") return; cur.admin = true; document.getElementById("blendAdd").hidden = false; ocApply(list); }).catch(function () {});
+    }
+    document.getElementById("blendAddB").addEventListener("click", function () { var t = document.getElementById("blendAddT"); if (!t.value.trim()) return; ocMsg.textContent = "Saving…";
+      ocFetch({ action: "add", text: t.value }).then(function (z) { t.value = ""; ocMsg.textContent = "Added."; ocApply(z.quotes); }).catch(function (e) { ocMsg.textContent = e.message; }); });
+    fetch("/api/overcomer").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.quotes) && j.quotes.length) ocApply(j.quotes); }).catch(function () {});
     window.__openBlend = openBlend;
     Q.addEventListener("input", draw);
     document.getElementById("blendClose").addEventListener("click", function () { sheet.classList.remove("on"); });
@@ -1149,6 +1165,11 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       var r = e.target.getAttribute && e.target.getAttribute("data-r"), h = e.target.getAttribute && e.target.getAttribute("data-h");
       if (r != null && cur.items[r]) { var it = cur.items[r]; sheet.classList.remove("on"); reader.run([{ label: label(it), text: speech(it), show: show(it) }]); }
       if (h != null && cur.items[h] && window.__heartTog) { window.__heartTog(cur.items[h]); draw(); }
+      var ed = e.target.getAttribute && e.target.getAttribute("data-e"), dl = e.target.getAttribute && e.target.getAttribute("data-d"), sv = e.target.getAttribute && e.target.getAttribute("data-sv");
+      if (ed != null && cur.items[ed]) { var row = e.target.closest(".it"), q = cur.items[ed]; row.innerHTML = '<textarea style="width:100%;min-height:90px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:17px Georgia,serif;background:#fff;color:#3a1d00" maxlength="600">' + esc(q.text) + '</textarea><div class="row2"><button class="btn" data-sv="' + ed + '" type="button">Save</button><button class="btn o" data-cx="1" type="button">Cancel</button></div>'; }
+      if (e.target.getAttribute && e.target.getAttribute("data-cx")) draw();
+      if (sv != null && cur.items[sv]) { var ta = e.target.closest(".it").querySelector("textarea"); ocFetch({ action: "edit", id: cur.items[sv].id, text: ta.value }).then(function (z) { ocApply(z.quotes); }).catch(function (er) { ocMsg.textContent = er.message; }); }
+      if (dl != null && cur.items[dl] && confirm("Delete this quote?")) ocFetch({ action: "delete", id: cur.items[dl].id }).then(function (z) { ocApply(z.quotes); }).catch(function (er) { ocMsg.textContent = er.message; });
     });
   })();
   function wholeList() {
