@@ -256,6 +256,18 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 .k.pouring .w{opacity:0}
 .k.pouring::before,.k.pouring::after{animation-play-state:paused;opacity:0}
 @media (prefers-reduced-motion:reduce){.k{transition:opacity .3s,left .35s,top .35s;transform:translate(-50%,-50%) scale(var(--sc,1))}}
+
+/* Ken, 18 Dec: the blends can be dragged into any order (hold, then drag), and a double tap opens one to see its list */
+.sidecol.dragover .side{outline:3px solid #fff;outline-offset:3px}
+.side.brew{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.dragghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;transform:scale(1.08);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+#blend{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#blend.on{display:flex}
+#blend .card{background:#fff8e6;color:#3a1d00;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
+#blend h2{margin:0 0 4px;font-size:19px}#blend p{margin:0 0 8px;font-size:14px;line-height:1.4;opacity:.85}
+#blend input[type=search]{width:100%;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px system-ui;background:#fff;color:#3a1d00;margin:6px 0}
+#blend .btn{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;background:#6b4226;color:#fff;margin:0 6px 0 0}#blend .btn.o{background:#fff;color:#3a1d00;border:1.5px solid #c9a24a}
+#blend .it{border-top:1px solid rgba(0,0,0,.15);padding:10px 0}#blend .it .t{font:17px/1.4 Georgia,serif;margin:0 0 6px;white-space:pre-wrap}#blend .row2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style>
 </head>
 <body>
@@ -315,6 +327,9 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <div class="row2" id="mineAllRow" style="display:none"><button class="btn" id="mineAll" type="button">Read all to me</button></div>
   <div class="priv">Saved on this phone only. To read it aloud, the words go to our voice service. We never share it with anyone.</div>
 </div></div>
+<div id="blend" role="dialog" aria-label="Blend list"><div class="card"><h2 id="blendH"></h2><p id="blendP"></p>
+  <div class="row2"><button class="btn" id="blendOwn" type="button">Write your own</button><button class="btn o" id="blendClose" type="button">Close</button></div>
+  <input type="search" id="blendQ" placeholder="Search this blend" aria-label="Search this blend"><div id="blendL"></div></div></div>
 <div id="install"><button title="Close this tip" aria-label="Close">✕</button>To keep Jehovah Java on your home screen, tap the Share button <b>⬆︎</b> at the bottom of Safari, then <b>Add to Home Screen</b>.</div>
 <div id="scene" aria-hidden="true"></div>
 <button id="ppHelp" title="How to use this app: a short spoken tour" aria-label="How to use it">?</button>
@@ -1043,6 +1058,84 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   var tnT = null;
   function tabNote(t) { var e = document.getElementById("rderr"); e.textContent = t; e.style.display = "block"; clearTimeout(tnT); tnT = setTimeout(function () { e.style.display = "none"; }, 4000); }
   showRead();
+  /* Ken, 18 Dec: "move the Overcomer's Blend to the far left ... draggable and droppable ... double click on any one of those blends, it will open it up". Order is kept on this phone (jj_order). */
+  (function () {
+    var DEF = ["t", "r", "s", "c", "m"], row1 = document.querySelector("footer .row"), row2 = document.getElementById("row2"), pour = document.getElementById("pop");
+    function colOf(k) { return document.getElementById(TABS[k]).parentNode; }
+    function getOrder() { var o = loadJ("jj_order"); if (!Array.isArray(o) || o.length !== 5 || DEF.some(function (k) { return o.indexOf(k) < 0; })) return DEF.slice(); return o; }
+    function apply(o) { row1.insertBefore(colOf(o[0]), pour); row1.insertBefore(colOf(o[1]), pour); row1.appendChild(colOf(o[2])); row2.appendChild(colOf(o[3])); row2.appendChild(colOf(o[4])); }
+    apply(getOrder());
+    var drag = null, hold = null, noClick = 0, lastTap = { k: "", t: 0 };
+    function keyOfEl(el) { var b = el && el.closest && el.closest(".side.brew"); if (!b) return null; for (var k in TABS) if (TABS[k] === b.id) return k; return null; }
+    function cancelHold() { clearTimeout(hold); hold = null; }
+    function overCol(x, y) { var els = document.elementsFromPoint(x, y); for (var i = 0; i < els.length; i++) { var c = els[i].closest && els[i].closest(".sidecol"); if (c && !(drag && c === drag.col)) return c; } return null; }
+    function end(x, y, ok) {
+      cancelHold(); if (!drag) return; var d = drag; drag = null;
+      d.ghost.remove(); d.col.style.visibility = ""; document.querySelectorAll(".dragover").forEach(function (e) { e.classList.remove("dragover"); });
+      noClick = Date.now() + 400;
+      if (!ok) return; var tc = overCol(x, y); if (!tc) return;
+      var tk = keyOfEl(tc.querySelector(".side")); if (!tk || tk === d.k) return;
+      var o = getOrder(), a = o.indexOf(d.k), b = o.indexOf(tk); o[a] = tk; o[b] = d.k; saveJ("jj_order", o); apply(o);
+    }
+    function begin(k, col, x, y) {
+      var r = col.getBoundingClientRect(), g = col.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });
+      g.className = "sidecol dragghost"; g.style.width = r.width + "px"; g.style.left = r.left + "px"; g.style.top = r.top + "px"; document.body.appendChild(g);
+      col.style.visibility = "hidden"; drag = { k: k, col: col, ghost: g, dx: x - r.left, dy: y - r.top }; if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+    }
+    document.addEventListener("pointerdown", function (e) {
+      var k = keyOfEl(e.target); if (!k || e.button > 0) return; var col = colOf(k), sx = e.clientX, sy = e.clientY, mouse = e.pointerType === "mouse";
+      cancelHold(); if (mouse) hold = { k: k, col: col, sx: sx, sy: sy, mouse: 1 };
+      else hold = setTimeout(function () { hold = null; begin(k, col, sx, sy); }, 380);
+      pend = { sx: sx, sy: sy, mouse: mouse, k: k, col: col };
+    }, true);
+    var pend = null;
+    document.addEventListener("pointermove", function (e) {
+      if (drag) { drag.ghost.style.left = e.clientX - drag.dx + "px"; drag.ghost.style.top = e.clientY - drag.dy + "px";
+        document.querySelectorAll(".dragover").forEach(function (x) { x.classList.remove("dragover"); }); var c = overCol(e.clientX, e.clientY); if (c) c.classList.add("dragover"); e.preventDefault(); return; }
+      if (pend && (hold != null)) { var mv = Math.abs(e.clientX - pend.sx) + Math.abs(e.clientY - pend.sy);
+        if (pend.mouse) { if (mv > 8) { cancelHold(); begin(pend.k, pend.col, pend.sx, pend.sy); } } else if (mv > 12) cancelHold(); }
+    }, true);
+    document.addEventListener("pointerup", function (e) { if (drag) end(e.clientX, e.clientY, true); else cancelHold(); pend = null; }, true);
+    document.addEventListener("pointercancel", function (e) { end(e.clientX, e.clientY, false); pend = null; }, true);
+    document.addEventListener("touchmove", function (e) { if (drag) e.preventDefault(); }, { passive: false });
+    document.addEventListener("contextmenu", function (e) { if (keyOfEl(e.target)) e.preventDefault(); });
+    /* a double tap on a blend opens it; the tap that finishes a drag does nothing else */
+    document.addEventListener("click", function (e) {
+      var k = keyOfEl(e.target); if (!k) return;
+      if (Date.now() < noClick) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+      var now = Date.now(); if (lastTap.k === k && now - lastTap.t < 420) { lastTap = { k: "", t: 0 }; e.stopImmediatePropagation(); e.preventDefault(); openBlend(k); return; }
+      lastTap = { k: k, t: now };
+    }, true);
+    var sheet = document.getElementById("blend"), L = document.getElementById("blendL"), Q = document.getElementById("blendQ"), cur = null;
+    function itemsOf(k) {
+      if (k === "r") return (D.prayers || []).map(function (q) { return { kind: "r", text: q.text }; });
+      if (k === "s") { var seen = {}; return scripts().filter(function (v) { var q = sameKey(v.text); if (seen[q]) return false; seen[q] = 1; return true; }).map(function (v) { return { kind: "s", text: v.text, ref: v.ref }; }); }
+      return (D.testimonies || []).map(function (t) { return { kind: "t", text: t.text }; });
+    }
+    function draw() {
+      var q = sameKey(Q.value), a = cur.items.filter(function (it) { return !q || sameKey(it.text + " " + (it.ref || "")).indexOf(q) >= 0; });
+      L.innerHTML = a.length ? a.slice(0, 120).map(function (it, i) { var h = window.__heartIs ? window.__heartIs(it) : 0;
+        return '<div class="it"><div class="t">' + esc(it.text) + (it.ref ? " <i>" + esc(it.ref) + "</i>" : "") + '</div><button class="btn" data-r="' + cur.items.indexOf(it) + '" type="button">Read to me</button><button class="btn o" data-h="' + cur.items.indexOf(it) + '" type="button">' + (h ? "\u2665 Kept" : "\u2661 Keep") + "</button></div>"; }).join("") + (a.length > 120 ? '<p>Showing 120 of ' + a.length + ". Type in the search box to find more.</p>" : "") : "<p>Nothing matches.</p>";
+    }
+    function openBlend(k) {
+      if (k === "c") { if (window.__mineOpen) window.__mineOpen(); return; }
+      if (k === "m") { tabNote("Community Blend is coming. It will hold what friends and others choose to share."); return; }
+      if (k === "r" && !(D.prayers || []).length) { tabNote("Prayers are being added. Check back soon."); return; }
+      cur = { k: k, items: itemsOf(k) }; document.getElementById("blendH").textContent = BRAND[k][0] + " (" + cur.items.length + ")";
+      document.getElementById("blendP").textContent = "Tap Keep to put one in your Signature Blend. Your own words live there too, and you can change them.";
+      Q.value = ""; draw(); sheet.classList.add("on");
+    }
+    window.__openBlend = openBlend;
+    Q.addEventListener("input", draw);
+    document.getElementById("blendClose").addEventListener("click", function () { sheet.classList.remove("on"); });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.classList.remove("on"); });
+    document.getElementById("blendOwn").addEventListener("click", function () { sheet.classList.remove("on"); if (window.__mineOpen) window.__mineOpen(); });
+    L.addEventListener("click", function (e) {
+      var r = e.target.getAttribute && e.target.getAttribute("data-r"), h = e.target.getAttribute && e.target.getAttribute("data-h");
+      if (r != null && cur.items[r]) { var it = cur.items[r]; sheet.classList.remove("on"); reader.run([{ label: label(it), text: speech(it), show: show(it) }]); }
+      if (h != null && cur.items[h] && window.__heartTog) { window.__heartTog(cur.items[h]); draw(); }
+    });
+  })();
   function wholeList() {
     var k = readKind, out = [];
     if (k === "s") scripts().forEach(function (v) { out.push({ kind: "s", text: v.text, ref: v.ref }); });
