@@ -501,7 +501,7 @@ html[data-day] #ppHelp{background:rgba(11,26,46,.5)}
     // testimony with anonymous and make anonymous italicized."
     var shown = it.kind === "t" ? "\u201C" + it.text + "\u201D" : it.text;
     var b = ker.box, words = '<div class="t">' + esc(shown) + "</div>";
-    if (it.kind === "s" || it.kind === "p") words += '<div class="r">' + esc(String(it.ref || "").replace(/\s*\b(NKJV|KJV|ESV|NIV|NLT|NASB|AMP|WEB|ASV|RV1909)\b/g, "")) + "</div>";
+    if (it.kind === "s" || it.kind === "p") words += '<div class="r">' + esc(it.ref || "") + "</div>";
     // Ken, 7 Dec (later): "Take anonymous off of the popcorn. Just leave it in quotes. If it's a testimony, people will
     // know it's not a scripture. Because if it's a scripture, I'll have the scripture reference there." No label at all.
     if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
