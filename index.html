@@ -107,6 +107,7 @@ a{color:inherit}
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
 .nav .brand{line-height:1;white-space:nowrap}
+@media(min-width:1000px){.nav .wrap{height:92px}}   /* Ken, 18 Dec: MannaFish is tiny on the desktop */
 .brand{font-family:'MFHobo',cursive;font-size:1.7rem;color:var(--brass-soft);
   letter-spacing:.01em;line-height:1;white-space:nowrap}
 .nav-links{display:flex;gap:22px;margin-left:auto;font-family:'Archivo',sans-serif;
@@ -3622,7 +3623,7 @@ window.MF=(function(){
   function fitBrand(){ var b=document.querySelector('.nav .brand'); if(!b||!b.offsetParent) return; var bar=b.parentElement.getBoundingClientRect();
     var L=['modeBtn','cmpBtn','langBtn'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().right); },bar.left);
     var R=['ptBtn','siteMore'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.min(m,e.getBoundingClientRect().left); },bar.right);
-    var mid=bar.left+bar.width/2, room=2*Math.min(mid-L,R-mid)-20, fs=innerWidth>=760?52:40;
+    var mid=bar.left+bar.width/2, room=2*Math.min(mid-L,R-mid)-20, fs=innerWidth>=1000?78:innerWidth>=760?60:40;
     b.style.setProperty('font-size',fs+'px','important'); while(fs>18&&b.getBoundingClientRect().width>room){ fs-=1; b.style.setProperty('font-size',fs+'px','important'); } }
   window.addEventListener('resize',function(){ clearTimeout(window.__fbT); window.__fbT=setTimeout(fitBrand,120); });
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitBrand); MF.onChange(function(){ setTimeout(fitBrand,60); }); setTimeout(fitBrand,50);
