@@ -2,7 +2,14 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <script>try{if(localStorage.getItem("mf-admin-on")==="1"&&localStorage.getItem("mf-admin-key"))document.documentElement.classList.add("mf-admin")}catch(e){}</script>
-<style>html:not(.mf-admin) .adm-only{display:none!important}</style>
+<style>html:not(.mf-admin) .adm-only{display:none!important}
+/* Ken, 18 Dec: Sign in (or who is signed in) at the top right, not only down below */
+.acctTop{position:absolute;top:50%;transform:translateY(-50%);right:62px;height:38px;min-width:38px;padding:0 13px;border-radius:999px;border:1px solid #448ff1;background:#2a5fb0;color:#fff;font:700 .82rem 'Archivo',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.acctTop.in{background:#1d6b3a;border-color:#3fbf6a}
+.acctTop .ini{font-weight:800;font-size:1rem}
+html.lite .acctTop{right:16px}
+@media(max-width:560px){.acctTop{right:58px;width:34px;height:34px;min-width:0;padding:0}.acctTop .lab{display:none}}
+</style>
 <script src="/fish-lang/hlundo.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MannaFish: a free daily Scripture word study devotional</title>
@@ -92,7 +99,7 @@ html.lite .nav .navc{justify-content:center}
 *{box-sizing:border-box}
 .mf{margin:0;background:var(--ink);color:var(--foam);
   font-family:'Spectral',Georgia,'Times New Roman',serif;line-height:1.65;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}   /* clip, not hidden: hidden made this a scroll box and the header scrolled away (Ken, 18 Dec: do not hide the banner) */
 .mf img{max-width:100%}
 .wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:24px}
 .eyebrow{font-family:'Archivo',system-ui,sans-serif;text-transform:uppercase;
@@ -1950,7 +1957,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
 
 <header class="nav"><div class="wrap navc">
   <!-- Ken, 4 Oct: "MannaFish logo centered at top without Free Gift button." -->
-  <a class="brand" href="#today" style="text-decoration:none"><span class="wm-m">Manna</span><span class="wm-f">Fish</span></a>
+  <a class="brand" href="/" id="brandHome" style="text-decoration:none"><span class="wm-m">Manna</span><span class="wm-f">Fish</span></a>
   <button class="langbtn" type="button" id="langBtn" hidden aria-label="English / Español">Español</button>
   <span class="cmpcap" id="cmpCap" hidden>Select<br>language</span><button class="cmpbtn" type="button" id="cmpBtn" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M4 16 C16 2 36 2 48 16 L60 4 M4 16 C16 30 36 30 48 16 L60 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="cmpLab">English</span><span id="cmpLabS">EN</span><span class="caret" aria-hidden="true">&#9662;</span></button><div class="cmpmenu" id="cmpMenu" role="menu" hidden></div>
   <!-- Ken, 12 Oct: "too busy" -- the sun and moon are one button on the left; the ••• menu (the vision, the tour,
@@ -1958,6 +1965,7 @@ section.sec-shut{padding-block:0!important}section.sec-shut .wrap{padding-block:
   <button class="modebtn mlight" type="button" id="modeBtn" aria-label="Light mode">&#9728;&#xFE0E;</button>
   <!-- Ken, 12 Oct: Devotional at the top right, where the Translator was, the same size and colour; Translator, My notes and Sign in under ••• -->
   <button class="trnbtn" type="button" id="ptBtn" translate="no" aria-label="Devotional"><span aria-hidden="true">&#9654;&#xFE0E;</span><span class="trnlab" id="ptLab">Devotional</span><small id="ptSub" hidden></small></button>
+  <button class="acctTop" type="button" id="acctTop" translate="no" aria-label="Sign in or sign up, free"><span class="ico" aria-hidden="true">&#128100;&#xFE0E;</span><span class="lab">Sign in</span></button>
   <button class="modebtn mdark smore" type="button" id="siteMore" aria-label="More" aria-haspopup="true" aria-expanded="false">&bull;&bull;&bull;<span class="smdot" id="smDot" hidden></span></button>
   <div class="sitemenu" id="siteMenu" role="menu" hidden translate="no">
     <button type="button" class="hbtn smi" id="smAcct" role="menuitem"><span class="hbi" aria-hidden="true" id="smAcctIco">&#128273;&#xFE0E;</span><span class="hbt"><b id="smAcctLab">Sign in or make a free account</b><small id="smAcctSub">Same step for both: your email, then a link or a password</small></span></button>
@@ -3625,9 +3633,11 @@ window.MF=(function(){
   // Ken, 12 Oct: "the word MannaFish bigger up top, it's very tiny" -- as large as fits between the buttons on each side
   function fitBrand(){ var b=document.querySelector('.nav .brand'); if(!b||!b.offsetParent) return; var bar=b.parentElement.getBoundingClientRect();
     var L=['modeBtn','cmpBtn','langBtn'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.max(m,e.getBoundingClientRect().right); },bar.left);
-    var R=['ptBtn','siteMore'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.min(m,e.getBoundingClientRect().left); },bar.right);
+    var R=['ptBtn','acctTop','siteMore'].map($).filter(function(e){ return e&&e.offsetParent; }).reduce(function(m,e){ return Math.min(m,e.getBoundingClientRect().left); },bar.right);
     var mid=bar.left+bar.width/2, room=2*Math.min(mid-L,R-mid)-20, fs=innerWidth>=1000?78:innerWidth>=760?60:40;
     b.style.setProperty('font-size',fs+'px','important'); while(fs>18&&b.getBoundingClientRect().width>room){ fs-=1; b.style.setProperty('font-size',fs+'px','important'); } }
+  /* Ken, 18 Dec: tapping the MannaFish banner takes you back to the top of the home page; it never hides the banner */
+  (function(){ var a=$('brandHome'); if(a) a.addEventListener('click',function(e){ e.preventDefault(); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(er){ window.scrollTo(0,0); } }); })();
   window.addEventListener('resize',function(){ clearTimeout(window.__fbT); window.__fbT=setTimeout(fitBrand,120); });
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitBrand); MF.onChange(function(){ setTimeout(fitBrand,60); }); setTimeout(fitBrand,50);
   function smOpen(on){ $('siteMenu').hidden=!on; $('siteMore').setAttribute('aria-expanded',on?'true':'false'); if(on&&window.MFresumeMenu) MFresumeMenu(); }
@@ -4440,6 +4450,7 @@ window.MF=(function(){
   $('acctBtn').addEventListener('click',function(){ setTimeout(function(){ if(!$('acctBox').hidden&&!$('notesBox').hidden){ $('notesBox').hidden=true; $('notesBtn').setAttribute('aria-expanded','false'); } },0); });
   $('notesBtn').addEventListener('click',function(){ setTimeout(function(){ if(!$('notesBox').hidden&&!$('acctBox').hidden){ $('acctBox').hidden=true; $('acctBtn').setAttribute('aria-expanded','false'); } },0); });
   $('signBar').addEventListener('click',function(){ $('smAcct').click(); });
+  $('acctTop').addEventListener('click',function(){ $('smAcct').click(); });
   $('smAcct').addEventListener('click',function(){ if(!smSigned()){ smPanel('acctBtn','acctBox'); return; }
     if(confirm(MF.lang==='es'?'¿Cerrar sesión? Lo que está en este dispositivo se queda aquí.':'Sign out? What is on this device stays here.')) $('acctOutBtn').click(); });
   $('smProf').addEventListener('click',function(){ location.href='/you/'; });
@@ -5294,7 +5305,14 @@ window.MF=(function(){
   function setMe(u){ var was=me; me=u; acctUi(); if(window.MFmeChanged) setTimeout(function(){ MFmeChanged(u); },0); if(u && (!was || was.id!==u.id)){ if(window.MFresumeCloud) MFresumeCloud(u.user_metadata&&u.user_metadata.mf_resume); if(window.MFplanCloud) MFplanCloud(u.user_metadata&&u.user_metadata.mf_plan); moveDeviceNotes().then(function(){ if(!$('acctBox').hidden) fillAcct(); if(!$('notesBox').hidden) showNotes(); }); logView(cur); } }
   /* Ken, 16 Dec: say who is signed in: the username from Settings (mf-set.name), or the email when there is none, with the picture or icon if one is set */
   function whoTxt(em){ var n='',av=''; try{ var o=JSON.parse(localStorage.getItem('mf-set')||'{}')||{}; n=(o.name||'').trim(); av=o.avatar||''; }catch(e){} var w=n||em||localStorage.getItem('mf-who')||T('Signed in','Sesión iniciada'); if(w.length>22) w=w.slice(0,21)+'\u2026'; var ic=av.indexOf('ico:')===0?av.slice(4):''; return (ic?ic+' ':'')+w; }
+  /* the top-right Sign in / who-is-signed-in button; the Devotional button makes room for it */
+  function topAcct(tok){ var b=$('acctTop'); if(!b) return; var inn=!!(me||tok), w=inn?whoTxt(me?me.email:''):''; b.classList.toggle('in',inn);
+    var raw=w.replace(/^[^\w@]+\s*/,''), ini=(raw[0]||'\u2713').toUpperCase();
+    b.querySelector('.ico').innerHTML=inn?'<span class="ini">'+ini.replace(/[&<>]/g,'')+'</span>':'&#128100;&#xFE0E;';
+    b.querySelector('.lab').textContent=inn?T('Signed in','Sesión iniciada'):T('Sign in','Entrar'); b.setAttribute('aria-label',inn?T('Signed in as ','Sesión iniciada como ')+(w||''):T('Sign in or sign up, free','Inicia sesión o regístrate, gratis')); b.title=b.getAttribute('aria-label');
+    var pt=$('ptBtn'); if(pt){ var base=innerWidth<=560?58:62; pt.style.right=(base+b.offsetWidth+8)+'px'; } try{ fitBrand(); }catch(e){} }
   function acctUi(){ var sgb=$('signBar'); if(sgb){ sgb.hidden=!!me||window.self!==window.top; sgb.innerHTML='&#128100;&#xFE0E; '+T('Sign in or sign up, free','Inicia sesión o regístrate, gratis'); } var tok=false; try{ tok=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k);}); }catch(e){} $('acctLab').textContent=me?whoTxt(me.email):tok?whoTxt(''):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis'); $('acctLab').dataset.in=(me||tok)?'1':''; $('acctSheetT').textContent=me?T('My stuff','Mis cosas'):T('Sign in or make a free account','Inicia sesión o crea una cuenta gratis');
+    topAcct(tok);
     $('acctOut').hidden=!!me; $('acctIn').hidden=!me; if(me) $('acctMe').textContent=me.email||'';
     $('acctHd').textContent=T('Sign in or sign up, free','Inicia sesión o regístrate, gratis');
     $('acctWhy').textContent=T('Type your email and a password, then tap Sign in. New here? Tap Create account. It is free.','Escribe tu correo y una contraseña y toca Entrar. ¿Eres nuevo? Toca Crear cuenta. Es gratis.');
