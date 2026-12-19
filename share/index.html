@@ -19,4 +19,4 @@ function nm(){ var v=document.getElementById('me').value.replace(/[^\p{L} '-]/gu
 try{ document.getElementById('me').value=localStorage.getItem('mf-sharename')||''; }catch(e){}
 document.getElementById('f').onsubmit=function(e){ e.preventDefault(); var m=document.getElementById('msg'), b=document.getElementById('go'); b.disabled=true; m.textContent='';
   fetch('/api/fish-share',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({w:w,w2:w2,to:document.getElementById('to').value,name:document.getElementById('nm').value||nm(),website:document.getElementById('web').value})}).then(function(r){ m.textContent=r.ok?T.ok:T.bad; if(r.ok) document.getElementById('to').value=''; b.disabled=false; }).catch(function(){ m.textContent=T.bad; b.disabled=false; }); };
-</script></main></body></html>
+</script></main><script src="/fish-lang/sitemenu.js"></script></body></html>
