@@ -380,3 +380,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 19 Dec: home-screen icon replaced (MannaFish above, fish below; icon-180/192/512). Phones keep the old icon until re-added.
 - 19 Dec: Bible reader's Add to Home Screen name is always "MannaFish" (not the chapter).
 - 19 Dec: Bible opened from the home-screen icon starts at its main page (John 1 + book list), keeps 'Continue reading'.
+- 19 Dec: Saturday's Today's Catch on the site (Bible page + home) is now the Sabbath fish from Friday's double portion (Forgive), not Sunday's (Rejoice). Welcome emails and the daily email are unchanged.
