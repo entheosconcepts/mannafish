@@ -381,3 +381,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 19 Dec: Bible reader's Add to Home Screen name is always "MannaFish" (not the chapter).
 - 19 Dec: Bible opened from the home-screen icon starts at its main page (John 1 + book list), keeps 'Continue reading'.
 - 19 Dec: Saturday's Today's Catch on the site (Bible page + home) is now the Sabbath fish from Friday's double portion (Forgive), not Sunday's (Rejoice). Welcome emails and the daily email are unchanged.
+- 19 Dec: Bible page on phones: signed-in name hidden from the header (the ••• stays on screen; 'Signed in as ...' is the first item in the ••• menu). The ••• menu's Bible on the home page opens /bible/?books=1, straight onto the OT/NT book list. Bible opened from the home-screen icon uses the same book list.
