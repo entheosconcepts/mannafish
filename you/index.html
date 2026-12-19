@@ -25,7 +25,7 @@ html,body{margin:0;background:var(--bg);color:var(--text)}
 body{font:16px/1.5 'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 0 4px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 0 4px}.top>#exp{margin-left:auto}@media(max-width:560px){#exp{font-size:0;width:36px;height:36px;padding:0}#exp::before{content:"\2B07\FE0E";font-size:1rem}}
 .brand{font:400 1.6rem/1 'MFHobo',cursive;text-decoration:none;color:#fff;-webkit-text-stroke:.07em #14181d;paint-order:stroke fill}.brand b{font-weight:400;color:#448ff1;-webkit-text-stroke:0}
 .ib{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--text);text-decoration:none}
 h1{font:600 2rem/1.1 'Fraunces',Georgia,serif;margin:16px 0 4px}
@@ -400,5 +400,5 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
 (function(){ [].forEach.call(document.querySelectorAll('input[type=password]'),function(i){ var b=document.createElement('button'); b.type='button'; b.textContent='Reveal'; b.setAttribute('aria-label','Reveal the password'); b.style.cssText='background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer;padding:6px 8px;flex:none';
   b.addEventListener('click',function(){ var s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'Hide':'Reveal'; b.setAttribute('aria-label',s?'Hide the password':'Reveal the password'); }); i.insertAdjacentElement('afterend',b); }); })();
 </script>
-</body>
+<script src="/fish-lang/sitemenu.js"></script></body>
 </html>

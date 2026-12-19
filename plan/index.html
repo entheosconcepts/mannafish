@@ -26,7 +26,7 @@ button{font:inherit;color:inherit}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 4px}
 .brand{font:400 1.7rem/1 'MFHobo',cursive;text-decoration:none;color:#fff;-webkit-text-stroke:.07em #14181d;paint-order:stroke fill}.brand b{font-weight:400;color:#448ff1;-webkit-text-stroke:0}
-.top .r{display:flex;gap:6px}
+.top .r{display:flex;gap:6px;margin-left:auto}@media(max-width:560px){.top .r a[href="/"]{display:none}}
 .ib{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--text);text-decoration:none}
 h1{font:600 clamp(1.7rem,6vw,2.4rem)/1.1 'Fraunces',Georgia,serif;margin:18px 0 4px;text-align:center}
 .sub{color:var(--dim);text-align:center;margin:0 auto 14px;max-width:560px;font-size:.98rem}
@@ -545,5 +545,5 @@ details.wk[open]>summary{border-bottom:1px solid var(--line)}
     .catch(function(){ $('weeks').innerHTML='<p>The plan could not be loaded. Please reload the page.</p>'; });
 })();
 </script>
-</body>
+<script src="/fish-lang/sitemenu.js"></script></body>
 </html>
