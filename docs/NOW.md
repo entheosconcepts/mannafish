@@ -388,3 +388,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 19 Dec: /manifest.webmanifest is now open through the gate (it was showing the coming-soon page to the public, so the app name/icon file could not be read).
 - 19 Dec: link-preview picture (og-logo.png) fish made bigger, same as the home-screen icon; tag line kept under it.
 - 19 Dec: link-preview picture now bigger fish with the line "The Gift Giver Bible App" (Ken's words); "Give a MannaFish" removed.
+- 19 Dec: mock-up PDFs of the Create fish with a small Easy Peel tab (front, back with QR "Free Devotional") saved in print/assets/easy-peel-tab/. Mock only, not sent to StickerApp, QR not scan-tested.
