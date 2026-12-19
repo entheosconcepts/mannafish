@@ -1955,7 +1955,10 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   /* Ken, 17 Dec: a refresh stays at the top with the fish; it must not jump down to the verse (a link to a verse still does) */
   var RELOAD=false; try{ RELOAD=((performance.getEntriesByType('navigation')[0]||{}).type==='reload'); }catch(e){}
   if(RELOAD){ try{ history.scrollRestoration='manual'; }catch(e){} setTimeout(function(){ window.scrollTo(0,0); },50); setTimeout(function(){ window.scrollTo(0,0); },600); }
-  if(r) go(r.b,r.c,r.v,false,RELOAD);
+  /* Ken, 19 Dec: opened from the home-screen icon, the Bible starts at its main page (John 1 with the book list), not at the chapter the icon was saved on */
+  var APP=false; try{ APP=!EMBED&&!RELOAD&&!Q.get('do')&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)); }catch(e){}
+  if(APP){ go(42,1); try{ if(last) ls('mf-bible-last',JSON.stringify(last)); }catch(e){} try{ history.replaceState(null,'',location.pathname); }catch(e){} setTimeout(function(){ try{ openPick(); }catch(e){} },400); }
+  else if(r) go(r.b,r.c,r.v,false,RELOAD);
   else startDefault();
   /* Ken, 16 Dec: the dashboard's icons for the tools in this menu open the Bible and do the same thing (?do=pen, tools, study, fb) */
   (function(){ var d=Q.get('do'); if(d&&/^(pen|tools|study|fb)$/.test(d)) setTimeout(function(){ try{ siteAct(d); }catch(e){} },1000); })();
