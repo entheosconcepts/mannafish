@@ -386,3 +386,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 19 Dec: Bible in the ••• menu (on the Bible page and from the home page) now folds the Today's MannaFish devotional away (like its minimize) and shows the OT/NT book list.
 - 19 Dec: the ••• menu (fish-lang/sitemenu.js) added to My dashboard, My stuff, Bible in a Year, Vision, Hubs, Translator, Ride, My MannaFish and Share: sign in/My stuff, Home, Today's devotional, Bible (book list), My dashboard. Fixed the Hubs header overlap and tightened the You/Plan/Ride phone headers.
 - 19 Dec: /manifest.webmanifest is now open through the gate (it was showing the coming-soon page to the public, so the app name/icon file could not be read).
+- 19 Dec: link-preview picture (og-logo.png) fish made bigger, same as the home-screen icon; tag line kept under it.
