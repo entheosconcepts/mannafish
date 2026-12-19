@@ -378,4 +378,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 18 Dec: header stays on screen when scrolling (the page wrapper used overflow hidden, which made it scroll away); tapping the MannaFish banner scrolls to the top instead of hiding it; Sign in / signed-in button (green circle with the person's initial) at the top right, next to the Devotional button. NOT yet built (wording first, shown to Ken): pop-ups asking signed-out people to sign up when they save a note, a highlight or a favorite heart; a heart on the devotional card. Desktop-browser tested only.
 - 18 Dec: top-right button now says 'Sign in or sign up' (two lines on phones); name no longer overlaps buttons on phones. Live on manna-fish.com.
 - 19 Dec: home-screen icon replaced (MannaFish above, fish below; icon-180/192/512). Phones keep the old icon until re-added.
-- 19 Dec: Bible reader's Add to Home Screen name is always "MannaFish Bible App" (not the chapter).
+- 19 Dec: Bible reader's Add to Home Screen name is always "MannaFish" (not the chapter).
