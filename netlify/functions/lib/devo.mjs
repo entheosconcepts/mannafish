@@ -9,6 +9,7 @@ import { localNow, todaysManna, welcomeManna, todaysCatch, welcomeCatch, sabbath
 import WORDS from './words.json';
 import { sendMail } from './mail.mjs';
 import { e164 } from './sms.mjs';
+import { historyOf, seenSet, addHistory } from './history.mjs';
 import FISH from './fishlines.json';
 import ES from './es.json';
 import IMG from './email-img.json';
@@ -230,7 +231,7 @@ export async function subscribe(f, now = new Date(), site = null) {
 
 // Ken, 19 Oct: a Daily sign-up gets the catch of the day (a different fish each day, two on Friday); Weekly and Monthly the week's fish
 // Ken, 8 Nov: every sign-up (Daily, Weekly, Monthly) draws from the same pot of action fish, the original 24 mixed in (not just the 24)
-export function welcomeFor(rec, now, tz) { return welcomeCatch(now, tz, rec.lang); }
+export function welcomeFor(rec, now, tz, skip = null) { return welcomeCatch(now, tz, rec.lang, skip); }
 
 // is today one of this person's days?
 export function dueToday(freq, here) {
@@ -265,13 +266,15 @@ export async function sendDue(now = new Date()) {
     const b = { key };
     const tz = rec.tz || DEFAULT_TZ, here = localNow(now, tz);
     if (rec.welcomeDue && !sabbathRest(now, tz)) {
-      try { await deliver(rec, welcomeFor(rec, now, tz), { welcome: true }); rec.welcomeDue = false; await s.setJSON(b.key, rec); sent++; }
+      try { const w = welcomeFor(rec, now, tz, seenSet(await historyOf(rec.email))); await deliver(rec, w, { welcome: true }); rec.welcomeDue = false; await s.setJSON(b.key, rec); sent++;
+        await addHistory(rec.email, [{ k: w.key, d: here.date, w: 'welcome' }, w.second && { k: w.second.key, d: here.date, w: 'sabbath' }]).catch((e) => console.log('history not saved', String(e).slice(0, 120))); }
       catch (e) { failed++; console.log('held welcome failed', b.key, String(e).slice(0, 200)); }
     }
     if (here.hour < SEND_HOUR || rec.lastSent === here.date || !dueToday(rec.freq, here)) { skipped++; continue; }
-    const m = todaysCatch(now, tz, rec.lang);
+    const m = todaysCatch(now, tz, rec.lang, seenSet(await historyOf(rec.email)));   // never the same fish twice to one person
     if (!m) { skipped++; continue; }
-    try { await deliver(rec, m, { weekly: rec.freq === 'Weekly' }); sent++; await s.setJSON(b.key, { ...rec, lastSent: here.date }); }
+    try { await deliver(rec, m, { weekly: rec.freq === 'Weekly' }); sent++; await s.setJSON(b.key, { ...rec, lastSent: here.date });
+      await addHistory(rec.email, [{ k: m.key, d: here.date }, m.second && { k: m.second.key, d: here.date, w: 'sabbath' }]).catch((e) => console.log('history not saved', String(e).slice(0, 120))); }
     catch (e) { failed++; console.log('devo email failed', b.key, String(e).slice(0, 200)); }
   }
   return { sent, failed, skipped, merged, total: blobs.length };

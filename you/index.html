@@ -60,6 +60,7 @@ details>summary{cursor:pointer;color:var(--dim);font-weight:700;margin:14px 0 8p
 .acct form{display:flex;gap:8px;flex-wrap:wrap}.acct input{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;color:var(--text)}
 .acct .msg{margin:8px 0 0;font-size:.88rem;color:var(--dim)}.acct .me{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.acct .me b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ok{color:var(--ok)}
+.mine{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:.92rem;white-space:pre-wrap}
 .chk{width:22px;height:22px;flex:none;accent-color:#e8735c;margin:0 8px 0 0}
 .selrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.selrow .sp{flex:1}
 .b.red{border-color:#e8735c;color:#e8735c}.b.redf{background:#e8735c;border-color:#e8735c;color:#fff}
@@ -113,6 +114,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     <button type="button" data-t="li" aria-pressed="false">Links<small id="nLi"></small></button>
     <button type="button" data-t="or" aria-pressed="false">&#129530; Loved<small id="nOr"></small></button>
     <a class="tlink" href="/my-fish/">&#128031; My MannaFish &rsaquo;</a>
+    <button type="button" data-t="dv" aria-pressed="false">&#128031; Devotionals<small id="nDv"></small></button>
     <button type="button" data-t="hi" aria-pressed="false">History</button>
     <button type="button" data-t="st" aria-pressed="false">&#9881;&#xFE0E; Settings</button>
   </div>
@@ -130,6 +132,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   <section id="sv"><div id="svList"></div></section>
   <section id="li"><div id="liList"></div></section>
   <section id="or"><div id="orList"></div></section>
+  <section id="dv"><p class="lead" style="margin:0 0 10px">The devotionals sent to you, and the day each one came. Your notes, highlights and prayers on a fish show under it. Tap Share to send one to a friend.</p><div id="dvList"></div></section>
   <section id="hi"><div id="hiList"></div></section>
   <section id="st" class="set"><div id="stBox"></div></section>
 
@@ -161,6 +164,35 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     try{ sessionStorage.setItem('mf-you-tab',b.dataset.t); }catch(er){} });
   try{ var t0=(location.hash&&location.hash!=='#acct'?location.hash.slice(1):'')||sessionStorage.getItem('mf-you-tab'); var tb=t0&&document.querySelector('.tabs [data-t="'+t0+'"]'); if(tb) tb.click(); }catch(e){}
 
+
+  /* Ken, 20 Dec: "the history of my devotionals, and the day they were received... including a highlight, a note or a prayer" (and never a duplicate).
+     The list comes from /api/my-devotionals (the server writes one line each time a devotional email goes out); the notes, highlights and prayers are matched from this device. */
+  (function(){ var loaded=false, items=[];
+    function ymd(d){ try{ var p=String(d).split('-'); return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }catch(e){ return d; } }
+    function base(r){ return String(r||'').replace(/#.*$/,'').replace(/[\u2013-]\d+$/,'').trim(); }
+    function mine(it){ var out=[], N=get('mf-notes2',{}), H=get('mf-hl',{}), P=get('mf-hl-pr',{}), PR=get('mf-prayers',[]), ref=base(it.ref);
+      (N[it.k]||[]).forEach(function(n){ if(n&&n.text) out.push('<div class="mine">\u270F\uFE0F <b>Note</b> \u00B7 '+esc(day(n.at))+'<br>'+esc(n.text)+'</div>'); });
+      Object.keys(H).forEach(function(k){ var x=H[k]; if(x&&(x.kind==='verse'||x.kind==='phrase')&&base(x.ref)===ref) out.push('<div class="mine">\uD83D\uDD8D\uFE0F <b>Highlight</b> \u00B7 '+esc(day(x.at))+(x.text?'<br>\u201C'+esc(x.text)+'\u201D':'')+'</div>'); });
+      Object.keys(P).forEach(function(k){ var x=P[k]; if(x&&(String(x.k||k).indexOf(it.k)===0||base(x.ref)===ref)) out.push('<div class="mine">\uD83D\uDD8D\uFE0F <b>Highlight</b>'+(x.text?' \u00B7 \u201C'+esc(x.text)+'\u201D':'')+'</div>'); });
+      PR.forEach(function(x){ if(x&&(x.fish===it.k||(x.ref&&base(x.ref)===ref))) out.push('<div class="mine">\uD83D\uDE4F <b>Prayer</b> \u00B7 '+esc(day(x.at))+'<br>'+esc(x.title||'')+(x.body?' \u2014 '+esc(x.body):'')+'</div>'); });
+      return out.join(''); }
+    function draw(msg){ var box=$('dvList'); $('nDv').textContent=items.length||'';
+      if(msg){ box.innerHTML='<p class="empty">'+esc(msg)+'</p>'; return; }
+      box.innerHTML=items.length?items.map(function(it,i){ return '<div class="card"><div class="h"><b class="t">\uD83D\uDC1F '+esc(it.title)+'</b><span class="d">'+esc(ymd(it.d))+'</span></div>'
+        +'<p class="q">'+esc(it.ref)+' \u2014 \u201C'+esc(((it.top||'')+' '+(it.bottom||'')).trim())+'\u201D</p>'+mine(it)
+        +'<div class="row"><a class="b" href="'+esc(it.url)+'">Open</a><button type="button" class="b p" data-dvs="'+i+'">Share</button></div></div>'; }).join(''):'<p class="empty">Nothing here yet. Each devotional that is emailed to you is added to this list, with the day it came.</p>'; }
+    function load(){ if(loaded) return; if(!window.MFacct){ draw('Sign in (at the top) to see your devotionals.'); return; }
+      MFacct.token().then(function(t){ if(!t){ draw('Sign in (at the top) to see your devotionals.'); return; }
+        draw('Loading\u2026'); return fetch('/api/my-devotionals',{headers:{authorization:'Bearer '+t}}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); }).then(function(o){
+          if(!o.ok){ draw('Could not load your devotionals. Try again in a minute.'); return; } loaded=true; items=o.j.items||[]; draw(); });
+      }).catch(function(){ draw('Could not load your devotionals. Try again in a minute.'); }); }
+    document.querySelector('.tabs').addEventListener('click',function(e){ var b=e.target.closest('[data-t="dv"]'); if(b) load(); });
+    $('dvList').addEventListener('click',function(e){ var b=e.target.closest('[data-dvs]'); if(!b) return; var it=items[+b.dataset.dvs]; if(!it) return;
+      var url=location.origin+it.url, text=it.title+' \u2014 '+it.ref+': \u201C'+((it.top||'')+' '+(it.bottom||'')).trim()+'\u201D';
+      if(navigator.share){ navigator.share({title:'MannaFish: '+it.title,text:text,url:url}).catch(function(){}); }
+      else { try{ navigator.clipboard.writeText(text+' '+url).then(function(){ toast('Link copied'); }); }catch(er){ toast(url); } } });
+    try{ if(window.addEventListener) ['mf-acct','mf-link','mf-signin','mf-auth'].forEach(function(n){ window.addEventListener(n,function(){ loaded=false; if(document.getElementById('dv').classList.contains('on')) load(); }); }); }catch(e){}
+  })();
   // ── prayers (the same list as the devotional's) ──
   var EDIT=null;
   function prayers(){ return get('mf-prayers',[]); }
