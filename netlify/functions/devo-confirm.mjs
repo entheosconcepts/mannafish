@@ -1,6 +1,8 @@
 // The link in the confirmation email: this inbox really asked for the devotional (Ken, 1 Dec, security check).
 // A new sign-up becomes active and gets its welcome email; a change waiting in `pend` is applied.
 import { store, idFor, legacyIdFor, tokenFor, deliver, welcomeFor } from './lib/devo.mjs';
+import { historyOf, seenSet, addHistory } from './lib/history.mjs';
+import { localNow } from './lib/manna.mjs';
 import { sabbathRest } from './lib/manna.mjs';
 import { beforeStart, startLabel } from './lib/startdate.mjs';
 import { sendMail } from './lib/mail.mjs';
@@ -25,7 +27,7 @@ export default async (req) => {
       headers: { 'List-Unsubscribe': '<' + un + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }); } catch (e) { console.log('start-day thank-you failed', String(e).slice(0, 200)); }
   } else if (fresh) {
     if (sabbathRest(now, rec.tz)) rec.welcomeDue = true;
-    else { try { await deliver(rec, welcomeFor(rec, now, rec.tz), { welcome: true }); } catch (e) { rec.welcomeDue = true; console.log('welcome failed', String(e).slice(0, 200)); } }
+    else { try { const w = welcomeFor(rec, now, rec.tz, seenSet(await historyOf(rec.email))); await deliver(rec, w, { welcome: true }); await addHistory(rec.email, [{ k: w.key, d: localNow(now, rec.tz).date, w: 'welcome' }, w.second && { k: w.second.key, d: localNow(now, rec.tz).date, w: 'sabbath' }]).catch(() => {}); } catch (e) { rec.welcomeDue = true; console.log('welcome failed', String(e).slice(0, 200)); } }
   }
   await s.setJSON(key, rec);
   return page(fresh ? 'You are signed up' : 'Your change is saved', fresh ? (beforeStart(now) ? 'Thank you. Your email is confirmed. Your free MannaFish devotional starts ' + startLabel(rec.lang) + '.' : 'Thank you. Your email is confirmed, and your first MannaFish devotional is on its way.') : 'Thank you. Your new choice is saved.');

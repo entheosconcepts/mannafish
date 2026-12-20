@@ -73,13 +73,21 @@ function fishOf(k, lang = 'en') {
   const i = w.refs.findIndex((r) => r[0] === f.ref);
   return { key, title: w.title, i, ref: f.ref, snippet: i >= 0 ? w.refs[i][1] : f.top, url: '/?w=' + key.toLowerCase() + (i >= 0 ? '&r=' + i : '') + '&e=1' };   // e=1: the link came from our email, text or phone notification, so a subscriber lands on the Bible app (index.html)
 }
-export function catchOn(t, lang = 'en') {
-  const dow = new Date(t).getUTCDay(); if (dow === 6) return null;
-  const s = Math.floor(Math.floor((t - START) / 86400000) / 7) * 7 + dow, a = fishOf(s, lang);
-  return { ...a, catch: true, t, friday: dow === 5, refs: [{ i: a.i, ref: a.ref, snippet: a.snippet, url: a.url }], second: dow === 5 ? fishOf(s + 1, lang) : null };
+// Ken, 20 Dec: "never send the user a duplicate". skip = a Set of fish keys this person has already been sent; the day's fish moves on to the next one they have not had.
+// (Everyone else still gets the same fish for the same date. If a person has had every fish, the day's normal fish is used.)
+function unseen(s, lang, skip, not) {
+  const n = (lang === 'es' ? WORDS.order : CATCH.order).length;
+  if (skip && skip.size) for (let off = 0; off < n; off++) { const f = fishOf(s + off, lang); if (!skip.has(f.key) && f.key !== not) return { f, off }; }
+  return { f: fishOf(s, lang), off: 0 };
 }
-export function todaysCatch(now = new Date(), tz = DEFAULT_TZ, lang = 'en') { return catchOn(localNow(now, tz).t, lang); }
-export function welcomeCatch(now = new Date(), tz = DEFAULT_TZ, lang = 'en') { return todaysCatch(now, tz, lang) || todaysCatch(new Date(now.getTime() + 86400000), tz, lang); }
+export function catchOn(t, lang = 'en', skip = null) {
+  const dow = new Date(t).getUTCDay(); if (dow === 6) return null;
+  const s = Math.floor(Math.floor((t - START) / 86400000) / 7) * 7 + dow, { f: a, off } = unseen(s, lang, skip, null);
+  const sec = dow === 5 ? unseen(s + 1 + off, lang, skip, a.key).f : null;
+  return { ...a, catch: true, t, friday: dow === 5, refs: [{ i: a.i, ref: a.ref, snippet: a.snippet, url: a.url }], second: sec };
+}
+export function todaysCatch(now = new Date(), tz = DEFAULT_TZ, lang = 'en', skip = null) { return catchOn(localNow(now, tz).t, lang, skip); }
+export function welcomeCatch(now = new Date(), tz = DEFAULT_TZ, lang = 'en', skip = null) { return todaysCatch(now, tz, lang, skip) || todaysCatch(new Date(now.getTime() + 86400000), tz, lang, skip); }
 
 // Ken, 16 Oct: "if it's a monthly I would like to see a list of every day of the month" -- each day of the month of t
 // (a UTC midnight): its fish and verses; Friday is the double portion, Saturday the Sabbath (no verses)
