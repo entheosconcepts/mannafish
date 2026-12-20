@@ -11,6 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); H =
 def forms(w):
     w = w.lower(); s = {w}; b = w[:-1] if w.endswith('e') else w
     s |= {'build': {'built', 'builded'}}.get(w, set())   # irregular: Build / built (Matthew 7:24, 19 Nov)
+    s |= {'hide': {'hid', 'hidden'}}.get(w, set())   # irregular: Hide / hid (Psalm 119:11, 20 Dec)
     for suf in ['s', 'es', 'ed', 'd', 'n', 'r', 'eth', 'th', 'est', 'st', 'ing', 'er', 'ers', 'ness', 'ly', 'ful', 'ment', 'ous', 'lous', 'ion', 'ation', 'k', 'hood', 'en']:
         s.add(w + suf); s.add(b + suf)
     if re.search(r'[^aeiou][aeiou][bdglmnprt]$', w):
