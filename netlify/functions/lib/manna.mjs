@@ -77,7 +77,8 @@ function fishOf(k, lang = 'en') {
 // (Everyone else still gets the same fish for the same date. If a person has had every fish, the day's normal fish is used.)
 function unseen(s, lang, skip, not) {
   const n = (lang === 'es' ? WORDS.order : CATCH.order).length;
-  if (skip && skip.size) for (let off = 0; off < n; off++) { const f = fishOf(s + off, lang); if (!skip.has(f.key) && f.key !== not) return { f, off }; }
+  if (skip) for (let off = 0; off < n; off++) { const f = fishOf(s + off, lang); if (!skip.has(f.key) && f.key !== not && USE.has(f.key)) return { f, off }; }   // a send never goes to a held (non-action) fish, even when the round wraps round to the first weeks
+  if (skip) for (let off = 0; off < n; off++) { const f = fishOf(s + off, lang); if (USE.has(f.key) && f.key !== not) return { f, off }; }   // everything has been sent once: a repeat, but still an action fish
   return { f: fishOf(s, lang), off: 0 };
 }
 export function catchOn(t, lang = 'en', skip = null) {
