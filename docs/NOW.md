@@ -395,3 +395,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 22 Dec: Bible Share button now shares your highlight too (link opens with it shown; 'Save to my highlights' keeps it).
 - 22 Dec: Share is next to Save; shared Bible links open instead of 'coming soon'.
 - 22 Dec: ••• menu added to the card, flip, match, nominate and picture pages.
+- 22 Dec: tagline is now 'Gift Giver Bible App' (no 'The') in the link preview picture and text.
