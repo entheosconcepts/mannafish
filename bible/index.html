@@ -205,6 +205,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .find{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font:inherit;color:var(--text)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;font-size:.9rem;z-index:60;display:none;max-width:calc(100% - 32px);text-align:center}
 .toast.on{display:block}
+.shbar{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-weight:700;font-size:.9rem;z-index:59;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px)}.shbar[hidden]{display:none}.shbar span,.shbar button{white-space:nowrap}.shbar{font-size:.82rem}.shbar button{font:inherit;font-weight:800;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 12px;cursor:pointer}
 .act.open~.toast,.wc.open~.toast{bottom:auto;top:calc(var(--barh,100px) + 8px)}
 /* the Greek or Hebrew behind the words (Ken, 20 Oct) */
 .tile .ogi{font:600 1.3rem/22px 'Spectral',Georgia,serif;height:22px}
@@ -530,6 +531,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   <div class="body" id="pBody"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="shbar" id="shbar" hidden><span>Shared highlight</span><button type="button" id="shSave">Save to my highlights</button><button type="button" id="shX" aria-label="Close">&#10005;</button></div>
 
 <script>
 (function(){
@@ -668,9 +670,19 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   var VT={};   // this chapter's verses, as shown
   function phrases(v,h){ var pre=plain(AT.b,AT.c,v)+'#', out=[]; Object.keys(h).forEach(function(k){ var x=h[k]; if(x.kind==='phrase'&&x.ver===vcode()&&String(x.ref).indexOf(pre)===0) out.push({k:k,s:+x.s,e:+x.e,c:HLC[x.c]?x.c:'gold'}); });
     return out.sort(function(a,b){ return a.s-b.s; }); }
+  /* Ken, 22 Dec: a highlight someone shared (?hl=): shown here without saving it; "Save to my highlights" keeps it */
+  var SHARED=null;
+  function sharedItems(str){ var out=[]; String(str||'').split(',').slice(0,30).forEach(function(x){ var m=/^(\d{1,3})\.(all|\d{1,4}-\d{1,4})\.([a-z]+|c-[0-9a-f]{6})$/.exec(x); if(!m) return; var c=addC(m[3]); if(!HLC[c]) return; var o={v:+m[1],c:c}; if(m[2]!=='all'){ var r=m[2].split('-'); o.s=+r[0]; o.e=+r[1]; if(!(o.e>o.s)) return; } out.push(o); }); return out; }
+  function sharedEntry(o){ var t=VT[o.v]||'', e=o.s===undefined?{kind:'verse',ref:plain(AT.b,AT.c,o.v),ver:vcode(),k:'',i:0,l:vlang(),v:o.v,c:o.c,text:t.slice(0,220),at:Date.now(),bible:1}
+      :{kind:'phrase',ref:plain(AT.b,AT.c,o.v)+'#'+o.s+'-'+o.e,ver:vcode(),k:'',i:0,l:vlang(),v:o.v,s:o.s,e:Math.min(o.e,t.length),c:o.c,text:t.slice(o.s,o.e).slice(0,220),at:Date.now(),bible:1};
+    return [o.s===undefined?hkey(AT.b,AT.c,o.v):pkey(AT.b,AT.c,o.v,o.s,e.e),e]; }
+  function sharedInto(h){ var bar=$('shbar'); if(!SHARED||SHARED.b!==AT.b||SHARED.c!==AT.c||!Object.keys(VT).length){ if(bar) bar.hidden=true; return; }
+    SHARED.items.forEach(function(o){ if(!VT[o.v]) return; var kv=sharedEntry(o); if(!h[kv[0]]) h[kv[0]]=kv[1]; }); if(bar) bar.hidden=false; }
+  $('shSave').addEventListener('click',function(){ if(!SHARED) return; var h=hls(); SHARED.items.forEach(function(o){ if(!VT[o.v]) return; var kv=sharedEntry(o); if(!h[kv[0]]) h[kv[0]]=kv[1]; }); SHARED=null; saveHls(h); hlTouched(); paint(); toast('Saved to My highlights'); });
+  $('shX').addEventListener('click',function(){ SHARED=null; paint(); $('shbar').hidden=true; });
   var HLM=null;   // choosing highlights to take off: {key:1}
   window.addEventListener('mf-hl-undo',function(){ try{ paint(); }catch(e){} });
-  function paint(){ var h=hls(), n=0; [].forEach.call($('txt').querySelectorAll('.v'),function(sp){ var v=+sp.dataset.v, hk=hkey(AT.b,AT.c,v), x=h[hk], c=x&&(HLC[x.c]?x.c:'gold'), t=VT[v]||'';
+  function paint(){ var h=hls(), n=0; sharedInto(h); [].forEach.call($('txt').querySelectorAll('.v'),function(sp){ var v=+sp.dataset.v, hk=hkey(AT.b,AT.c,v), x=h[hk], c=x&&(HLC[x.c]?x.c:'gold'), t=VT[v]||'';
     sp.classList.toggle('hl',!!x); sp.style.background=x?HLC[c]:''; sp.style.color=x?ink(c):''; sp.classList.toggle('gone',!!(x&&HLM&&HLM[hk])); if(x) n++;
     var ph=x?[]:phrases(v,h), at=0, P=[]; ph.forEach(function(p){ var a=Math.max(p.s,at), z=Math.min(p.e,t.length); if(z<=a) return; n++; P.push({k:p.k,c:p.c,s:a,e:z}); at=z; });
     var out=vtHtml(v,t,P,!!x), vt=sp.querySelector('.vt'); if(vt.innerHTML!==out) vt.innerHTML=out; }); if(WC) markWord();
@@ -1122,7 +1134,12 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
     var g=e.target.closest('[data-go]'); if(!g) return; var t=g.dataset.go.split(',').map(Number); HIST.push({b:AT.b,c:AT.c,v:SEL[0]}); go(t[0],t[1],t[2]); backUI(); });
   $('aCopy').addEventListener('click',function(){ var t='“'+selText()+'” '+selLabel()+' ('+ver().s+')';
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast('Copied'); },function(){ toast('Could not copy on this device'); }); closeAct(); });
-  $('aShare').addEventListener('click',function(){ var r=selLabel(), url=location.origin+'/bible/?r='+encodeURIComponent(B[AT.b][0]+' '+AT.c+':'+SEL[0]), t='“'+selText()+'” '+r+' ('+ver().s+')';
+  /* Ken, 22 Dec: share what is highlighted, with the highlight: the link carries &hl=verse.start-end.colour (or verse.all.colour) and &v=version; the other person sees it highlighted and can save it or explore */
+  function shareHl(){ var h=hls(), L=[], hc=function(v,s,e){ var x=h[hkey(AT.b,AT.c,v)]; if(x) return HLC[x.c]?x.c:'gold'; var c=''; phrases(v,h).forEach(function(p){ if(!c&&p.s<e&&p.e>s) c=p.c; }); return c||colour(); };
+    if(PHS) PHS.forEach(function(q){ L.push(q.v+'.'+q.s+'-'+q.e+'.'+hc(q.v,q.s,q.e)); });
+    else SEL.forEach(function(v){ var x=h[hkey(AT.b,AT.c,v)]; if(x) L.push(v+'.all.'+(HLC[x.c]?x.c:'gold')); else phrases(v,h).forEach(function(p){ L.push(v+'.'+p.s+'-'+p.e+'.'+p.c); }); });
+    return L.slice(0,30).join(','); }
+  $('aShare').addEventListener('click',function(){ var r=selLabel(), hl=shareHl(), url=location.origin+'/bible/?r='+encodeURIComponent(B[AT.b][0]+' '+AT.c+':'+SEL[0])+'&v='+ver().k+(hl?'&hl='+hl:''), t='“'+selText()+'” '+r+' ('+ver().s+')';
     if(navigator.share) navigator.share({title:'MannaFish · '+r,text:t,url:url}).catch(function(){});
     else (navigator.clipboard?navigator.clipboard.writeText(t+' '+url):Promise.reject()).then(function(){ toast('Link copied'); },function(){}); });
   // Ken, 30 Oct: put the verse on a picture -- a photo of one's own or one made for it -- to save or share (/picture/)
@@ -1951,7 +1968,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.classList.remove('on'); },2200); }
 
   // start: a reference in the link, else where this person last read, else John 1
-  var r=parseRef(Q.get('r')||''), last=null; try{ last=JSON.parse(ls('mf-bible-last')||'null'); }catch(e){}
+  var r=parseRef(Q.get('r')||''), last=null; if(r&&Q.get('hl')){ var SI=sharedItems(Q.get('hl')); if(SI.length) SHARED={b:r.b,c:r.c,items:SI}; } try{ last=JSON.parse(ls('mf-bible-last')||'null'); }catch(e){}
   /* Ken, 8 Nov: from the email or a text (?fish=ID or ?fish=today) the Bible opens at the chapter of that fish's verse */
   function startDefault(){ if(last&&B[last.b]) go(last.b,Math.min(last.c,B[last.b][1])); else go(42,1); }
   /* Ken, 8 Nov: an email, text or notification link opens the Bible app where the person last read (the whole Bible is under the fish); only ?r= opens a verse */
