@@ -394,3 +394,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 20 Dec: 14 new action fish (X011-X024: Forget, Hide, Hunger, Magnify, Present, Pursue, Reap, Renew, Sleep, Submit, Think, Triumph, Inherit, Withstand) are in the rotation; 364 action fish, no repeat for a year.
 - 22 Dec: Bible Share button now shares your highlight too (link opens with it shown; 'Save to my highlights' keeps it).
 - 22 Dec: Share is next to Save; shared Bible links open instead of 'coming soon'.
+- 22 Dec: ••• menu added to the card, flip, match, nominate and picture pages.
