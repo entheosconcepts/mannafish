@@ -61,5 +61,5 @@ button.o{background:none;border:1px solid var(--line);color:var(--dim)}
   $('no').onclick=function(){if(!confirm('Decline this nomination? We will not write again.'))return;post({action:'decline'}).then(function(){show('No problem. We will not write again. Thank you for your time.')}).catch(function(e){$('err').textContent=e.message})};
 })();
 </script>
-</body>
+<script src="/fish-lang/sitemenu.js"></script></body>
 </html>
