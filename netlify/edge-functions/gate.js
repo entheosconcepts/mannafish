@@ -32,7 +32,7 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 async function sign(key, exp, tag) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode((tag || 'invite') + '|' + exp))); }
 async function passOk(key, v, tag) { const m = /^(\d{10,13})\.([0-9a-f]{64})$/.exec(v || ''); if (!key || !m || Number(m[1]) < Date.now()) return false; return same(m[2], await sign(key, m[1], tag)); }
 async function passCookie(key) { const exp = Date.now() + 30 * 864e5; return `mf-invite=${exp}.${await sign(key, exp)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`; }
-const isShare = (url, get) => get && ((url.pathname === '/' && /^[\w-]{1,60}$/.test(url.searchParams.get('fish') || url.searchParams.get('w') || '')) || /^\/q\/[\w-]{1,60}$/.test(url.pathname) || url.pathname === '/today');   // the links the Share button and gift codes make: /?w=word, /?fish=ID, /today, /q/code
+const isShare = (url, get) => get && ((url.pathname === '/' && /^[\w-]{1,60}$/.test(url.searchParams.get('fish') || url.searchParams.get('w') || '')) || /^\/q\/[\w-]{1,60}$/.test(url.pathname) || url.pathname === '/today' || (/^\/bible\/?$/.test(url.pathname) && /^[\w .:,+\u2013-]{1,60}$/.test(url.searchParams.get('r') || '')));   // the links the Share button and gift codes make: /?w=word, /?fish=ID, /today, /q/code
 
 export default async (request, context) => {
   const url = new URL(request.url);

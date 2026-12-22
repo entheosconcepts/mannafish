@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MannaFish · Bible</title>
 <meta name="apple-mobile-web-app-title" content="MannaFish">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MannaFish"><meta property="og:title" content="MannaFish · Bible"><meta property="og:description" content="The Gift Giver Bible App."><meta property="og:image" content="https://manna-fish.com/og-logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://manna-fish.com/og-logo.png">
 <meta name="description" content="The whole Bible in MannaFish: every book and chapter, highlights, cross references and read-aloud.">
 <meta name="theme-color" content="#000000">
 <script src="/fish-lang/spell/spell.js" defer onload="MFspell.watch('#aNoteT,#aLinkNote')"></script>
@@ -488,6 +489,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   <button type="button" class="grab" id="aGrab" aria-label="More"><span class="gl"></span><svg class="ga" viewBox="0 0 24 12" aria-hidden="true"><path d="M5 9.5l7-6 7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="top"><div class="pill" id="aDots" role="group" aria-label="Highlight"></div><div class="pill colmore" id="aMore" role="group" aria-label="More colours" hidden></div>
     <button type="button" class="tile" id="aSave" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button>
+    <button type="button" class="tile" id="aShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button>
     <button type="button" class="tile" id="aNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Note</span></button>
     <button type="button" class="tile adm-only" id="aPray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-1.5 2-2 5-2 8v6l-3 3M12 3c1.5 2 2 5 2 8v6l3 3"/><path d="M10 11l-3 2M14 11l3 2"/></svg><span>Pray</span></button>
     <button type="button" class="tile adm-only" id="aLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Link</span></button>
@@ -501,7 +503,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   <p class="tip" id="aTip" hidden>Tip: hold a word, then slide your finger to pick just those words</p>
   <button type="button" class="moreh" id="aMoreH">&#8963; Swipe up for more</button>
   <div class="more">
-    <div class="row"><button type="button" class="chip" id="aShare">Share</button><button type="button" class="chip" id="aPic" hidden>&#128444;&#xFE0E; Picture</button><button type="button" class="chip" id="aSay">&#9654;&#xFE0E; Listen from here</button><button type="button" class="chip" id="aX">Done</button></div>
+    <div class="row"><button type="button" class="chip" id="aPic" hidden>&#128444;&#xFE0E; Picture</button><button type="button" class="chip" id="aSay">&#9654;&#xFE0E; Listen from here</button><button type="button" class="chip" id="aX">Done</button></div>
     <div class="nbox" id="aNoteBox" hidden><textarea id="aNoteT" placeholder="What is God showing you here?"></textarea><div class="row"><button type="button" class="chip" id="aNoteDel" hidden>Delete note</button><button type="button" class="chip" id="aNoteSave" style="background:var(--blue);border-color:var(--blue);color:#fff">Save note</button></div></div>
     <div class="nbox" id="aLinkBox" hidden><label class="lk">Link to <input id="aLinkTo" type="text" placeholder="a verse, like Romans 5:8" autocomplete="off"></label>
       <textarea id="aLinkNote" placeholder="Why these go together (optional)"></textarea><p class="sub" id="aLinkMsg" aria-live="polite"></p>
