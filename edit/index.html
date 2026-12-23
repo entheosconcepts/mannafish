@@ -149,6 +149,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div>
 
 <div class="bar"><div class="in">
+  <a class="btn" id="normal" href="/" style="text-decoration:none;background:#f5d76e;color:#111">🏠 Back to normal</a>
   <span class="n" id="count">No changes</span>
   <button class="btn ghost" type="button" id="saveAll">💾 Save</button>
   <button class="btn send" type="button" id="sendReady" disabled>Send ready</button>
@@ -637,5 +638,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     .catch(function(){ $('list').innerHTML='<p class="empty">The fish could not be loaded. Please reload the page.</p>'; });
 })();
 </script>
-<script src="/fish-lang/showpw.js"></script></body>
+<script src="/fish-lang/showpw.js"></script><script>/* Ken, 23 Dec: after editing a fish, one button back to the normal site: it turns Admin view off on this device (changes are already saved) and opens the home page */
+document.getElementById('normal').addEventListener('click',function(){ try{ localStorage.setItem('mf-admin-on',''); }catch(e){} });</script>
+</body>
 </html>
