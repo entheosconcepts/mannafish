@@ -5,7 +5,7 @@
 // puts everything back exactly as a visitor sees it. Loaded on every page by basket.js.
 //   MFadmin.on()  MFadmin.toggle()  window.MFadminFish = function(){ return {word, key} }   (the fish on screen, for Edit this fish)
 (function(){
-  if(window.MFadmin) return;
+  if(window.MFadmin||window.self!==window.top) return;   /* not inside frames (the fish card on the Bible page showed a second button) */
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return ''; } }
   function on(){ return ls('mf-admin-on')==='1'&&!!ls('mf-admin-key'); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -14,20 +14,28 @@
     s.textContent='.mfadm{position:fixed;left:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:95;font:700 .85rem Archivo,system-ui,sans-serif}'
       +'.mfadm>button{border:0;border-radius:999px;background:#c0392b;color:#fff;padding:8px 13px;font:800 .82rem Archivo,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px -8px #000}'
       +'.mfadm .p{position:absolute;left:0;bottom:44px;width:min(290px,86vw);max-height:70vh;overflow:auto;background:#15191f;color:#eaf0f0;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px;box-shadow:0 20px 50px -10px #000}'
-      +'.mfadm .p[hidden]{display:none}.mfadm .p a,.mfadm .p button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;text-decoration:none;padding:9px 10px;border-radius:10px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer}'
+      +'.mfadm.hd>button{display:none}.mfadm.hd .p{position:fixed;left:auto;right:12px;bottom:auto}.mfadm .p[hidden]{display:none}.mfadm .p a,.mfadm .p button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;text-decoration:none;padding:9px 10px;border-radius:10px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer}'
       +'.mfadm .p a:hover,.mfadm .p button:hover{background:rgba(255,255,255,.08)}.mfadm .p small{display:block;color:#9fb2b6;font-weight:400;font-size:.76rem}.mfadm .p hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:6px 0}'
       +'.mfadm .p .u{color:#f5d76e}';
     document.head.appendChild(s); }
   var EL=null;
+  function dots(){ return document.getElementById('dots')||document.getElementById('mfDots'); }
+  /* Ken, 23 Dec: "move the admin button to go underneath the 3 dots": on pages that have the ••• button, Admin is a line in its menu and opens the list right under the dots */
+  function panel(){ if(!ls('mf-admin-key')) return toggle(); if(!on()){ ls('mf-admin-on','1'); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }
+    if(!EL) return; var p=EL.querySelector('.p'), d=dots(); fill(p); p.hidden=false; EL.classList.toggle('hd',!!d);
+    if(d){ var r=d.getBoundingClientRect(); p.style.top=Math.max(8,Math.round(r.bottom+6))+'px'; p.style.maxHeight='calc(100vh - '+(Math.round(r.bottom)+20)+'px)'; }
+    setTimeout(function(){ document.addEventListener('click',function c(e){ if(!e.target.closest('.mfadm')){ p.hidden=true; document.removeEventListener('click',c); } }); },0); }
+  function owner(){ return on()||ls('mf-admin-auto')==='1'; }
   /* Ken, 23 Dec: signed in as the owner's account, the admin password comes by itself (/api/admin-auto). In user view a small chip brings Admin view back. */
   var CHIP=null;
-  function chip(){ var want=!on()&&ls('mf-admin-auto')==='1'&&!!ls('mf-admin-key');
+  function chip(){ var want=!on()&&ls('mf-admin-auto')==='1'&&!!ls('mf-admin-key')&&!dots();
     if(!want){ if(CHIP){ CHIP.remove(); CHIP=null; } return; } css(); if(CHIP) return;
     CHIP=document.createElement('div'); CHIP.className='mfadm'; CHIP.setAttribute('translate','no'); CHIP.innerHTML='<button type="button" style="background:#444">🛠 Admin view</button>'; document.body.appendChild(CHIP);
     CHIP.firstChild.addEventListener('click',function(){ ls('mf-admin-on','1'); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }); }
   function bar(){ chip(); if(!on()){ if(EL){ EL.remove(); EL=null; } document.documentElement.classList.remove('mf-admin'); return; }
-    document.documentElement.classList.add('mf-admin'); css(); if(EL) return;
+    document.documentElement.classList.add('mf-admin'); css(); if(EL){ EL.classList.toggle('hd',!!dots()); return; }
     EL=document.createElement('div'); EL.className='mfadm'; EL.setAttribute('translate','no');
+    EL.classList.toggle('hd',!!dots());
     EL.innerHTML='<button type="button" data-a="tog" aria-expanded="false">🛠 Admin</button><div class="p" hidden></div>'; document.body.appendChild(EL);
     EL.addEventListener('click',function(e){ var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, p=EL.querySelector('.p');
       if(a==='tog'){ var open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',String(open)); if(open) fill(p); }
@@ -63,6 +71,7 @@
   // an admin switch changed in another tab or window: follow it here too
   window.addEventListener('storage',function(e){ if(e.key==='mf-admin-on'||e.key==='mf-admin-key'||e.key===null){ bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(x){} } });
   window.addEventListener('pageshow',function(){ bar(); });
+  window.addEventListener('load',function(){ bar(); });
   function autoAdmin(){ var TK='sb-oblttpxqjvaglwfdszdg-auth-token', raw=ls(TK);
     if(!raw){ if(ls('mf-admin-auto')==='1'||ls('mf-admin-auto')==='0'){ ls('mf-admin-auto',null); ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} } return; }   // signed out: the automatic admin goes too
     if(ls('mf-admin-auto')==='0') return;                                                      // logged out of admin on purpose: stays out until sign-out and sign-in
@@ -74,7 +83,7 @@
       if(!j||!j.key){ ls('mf-admin-no',String(Date.now())); return; }
       ls('mf-admin-key',j.key); ls('mf-admin-auto','1'); if(!ls('mf-admin-seen')){ ls('mf-admin-seen','1'); ls('mf-admin-on','1'); }
       bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }); }).catch(function(){}); }
-  window.MFadmin={on:on,toggle:toggle,logout:logout,refresh:bar};
+  window.MFadmin={on:on,toggle:toggle,logout:logout,refresh:bar,panel:panel,owner:owner};
   // Ken, 17 Dec: Admin view is no longer in the menus (visitors do not see it). Open any page with ?admin=1 to turn it on (the password is asked once).
   try{ var q=new URLSearchParams(location.search); if(q.get('admin')==='1'){ q.delete('admin'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); if(!on()) setTimeout(function(){ toggle(); },600); } }catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ bar(); autoAdmin(); }); else { bar(); autoAdmin(); }
