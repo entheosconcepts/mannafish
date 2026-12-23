@@ -674,6 +674,7 @@ docs/LAUNCH.md. Ken's full words are in the transcript at `/root/.claude/project
 ---
 
 ## F. ENVIRONMENT
+- `MF_ADMIN_EMAILS` (optional, a comma list of the owner account addresses that get admin automatically; unset = the business address in netlify/functions/admin-auto.mjs).
 
 Names only. Never write the values. All are Netlify environment variables. A key missing means that part is off.
 
@@ -1229,3 +1230,4 @@ Ken (same night): "just when they sign up ... not every time somebody signs in .
 - 2026-12-22: Ken (after talking it through): the tagline is 'Gift Giver Bible App', singular, no 'The'. Changed og:description in index.html and bible/index.html, redrew og-logo.png (same picture, new line), image address now og-logo.png?v=2 so phones fetch the new one. Phones keep an old preview per link, so an already-sent link may show the old one. Not checked in a real iMessage.
 - 2026-12-22 (later): Ken decided on a final tagline: 'The Gift Giver Bible App' (with 'The', singular, with 'App'). Put back in og:description (index.html, bible/index.html) and og-logo.png; image address now og-logo.png?v=3.
 - 2026-12-22 (later): Ken: the fish was too close to the MannaFish word in the link preview. og-logo.png redrawn with the same 44 px gap above and below the fish (was 11 above); image address now ?v=4.
+- 2026-12-23: Ken: 'When I'm signed in as Ken at entheosconcepts.com, give me admin automatically (edit the fish and anything editable) without logging into admin again, with one button.' New /api/admin-auto (netlify/functions/admin-auto.mjs): with the sign-in token it asks Supabase who it is and, only for the owner's confirmed address (setting MF_ADMIN_EMAILS, a comma list; default the business address), returns the admin password, which the page keeps on that device as if typed. fish-lang/adminbar.js does this on every page: the first time it turns Admin view on; the 🛠 Admin button (Edit this fish, edit sheet, admin pages) shows; 'Switch to user view' leaves a small '🛠 Admin view' chip to come back; 'Log out of admin' stays out until sign-out and sign-in; signing out removes the automatic admin; a password typed by hand is never touched. Anyone else signed in gets a 403 and is not asked again for a day. Tested: the function with a stand-in (Ken, unconfirmed, other account, bad token) and Playwright (signed in, other account, signed out, manual key). Not tested: a real sign-in on the live site.

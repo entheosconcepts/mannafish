@@ -19,7 +19,13 @@
       +'.mfadm .p .u{color:#f5d76e}';
     document.head.appendChild(s); }
   var EL=null;
-  function bar(){ if(!on()){ if(EL){ EL.remove(); EL=null; } document.documentElement.classList.remove('mf-admin'); return; }
+  /* Ken, 23 Dec: signed in as the owner's account, the admin password comes by itself (/api/admin-auto). In user view a small chip brings Admin view back. */
+  var CHIP=null;
+  function chip(){ var want=!on()&&ls('mf-admin-auto')==='1'&&!!ls('mf-admin-key');
+    if(!want){ if(CHIP){ CHIP.remove(); CHIP=null; } return; } css(); if(CHIP) return;
+    CHIP=document.createElement('div'); CHIP.className='mfadm'; CHIP.setAttribute('translate','no'); CHIP.innerHTML='<button type="button" style="background:#444">🛠 Admin view</button>'; document.body.appendChild(CHIP);
+    CHIP.firstChild.addEventListener('click',function(){ ls('mf-admin-on','1'); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }); }
+  function bar(){ chip(); if(!on()){ if(EL){ EL.remove(); EL=null; } document.documentElement.classList.remove('mf-admin'); return; }
     document.documentElement.classList.add('mf-admin'); css(); if(EL) return;
     EL=document.createElement('div'); EL.className='mfadm'; EL.setAttribute('translate','no');
     EL.innerHTML='<button type="button" data-a="tog" aria-expanded="false">🛠 Admin</button><div class="p" hidden></div>'; document.body.appendChild(EL);
@@ -53,12 +59,23 @@
         .catch(function(){ window.alert('Can’t reach the server just now.'); return false; }); };
     return go(k||ask()); }
   // Ken, 17 Dec: a real log out. It forgets the admin password and the admin switch on this device, so no admin button or admin tool stays anywhere.
-  function logout(){ ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} return Promise.resolve(false); }
+  function logout(){ if(ls('mf-admin-auto')==='1') ls('mf-admin-auto','0'); ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} return Promise.resolve(false); }
   // an admin switch changed in another tab or window: follow it here too
   window.addEventListener('storage',function(e){ if(e.key==='mf-admin-on'||e.key==='mf-admin-key'||e.key===null){ bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(x){} } });
   window.addEventListener('pageshow',function(){ bar(); });
+  function autoAdmin(){ var TK='sb-oblttpxqjvaglwfdszdg-auth-token', raw=ls(TK);
+    if(!raw){ if(ls('mf-admin-auto')==='1'||ls('mf-admin-auto')==='0'){ ls('mf-admin-auto',null); ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} } return; }   // signed out: the automatic admin goes too
+    if(ls('mf-admin-auto')==='0') return;                                                      // logged out of admin on purpose: stays out until sign-out and sign-in
+    if(ls('mf-admin-auto')==='1'&&ls('mf-admin-key')) return;                                  // already done on this device
+    var no=+ls('mf-admin-no')||0; if(Date.now()-no<864e5) return;                                // not the owner's account: ask again only after a day
+    var tok=function(){ try{ var o=JSON.parse(raw); if(o&&o.access_token&&(!o.expires_at||o.expires_at*1000>Date.now()+30000)) return Promise.resolve(o.access_token); }catch(e){}
+      if(window.MFacct&&MFacct.load) return MFacct.load().then(function(){ return MFacct.token(); }).catch(function(){ return ''; }); return Promise.resolve(''); };
+    tok().then(function(t){ if(!t) return; return fetch('/api/admin-auto',{headers:{authorization:'Bearer '+t},cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      if(!j||!j.key){ ls('mf-admin-no',String(Date.now())); return; }
+      ls('mf-admin-key',j.key); ls('mf-admin-auto','1'); if(!ls('mf-admin-seen')){ ls('mf-admin-seen','1'); ls('mf-admin-on','1'); }
+      bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }); }).catch(function(){}); }
   window.MFadmin={on:on,toggle:toggle,logout:logout,refresh:bar};
   // Ken, 17 Dec: Admin view is no longer in the menus (visitors do not see it). Open any page with ?admin=1 to turn it on (the password is asked once).
   try{ var q=new URLSearchParams(location.search); if(q.get('admin')==='1'){ q.delete('admin'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); if(!on()) setTimeout(function(){ toggle(); },600); } }catch(e){}
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bar); else bar();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ bar(); autoAdmin(); }); else { bar(); autoAdmin(); }
 })();
