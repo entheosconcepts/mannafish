@@ -402,3 +402,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 23 Dec: signed in as Ken, admin comes by itself (🛠 Admin button on every page, /api/admin-auto). Setting name MF_ADMIN_EMAILS (optional).
 - 23 Dec: Admin now lives in the ••• menu (owner account only), not as a floating button.
 - 23 Dec: Easy Peel front/back print files made (print/assets/easy-peel-tab/print/), QR = manna-fish.com, waiting on Ken for Ninja Print's size and cut-line rules.
+- 23 Dec: Easy Peel Create files redone like the first StickerApp order (print/out/R0021: decal + black background + cut lines). Back of card not made.

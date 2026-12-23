@@ -263,6 +263,7 @@ async function make(id, browser) {
   const name = (s) => path.join(out, `${id}-${s}`);
   const page = await browser.newPage(); await page.setContent('<html><body></body></html>'); await page.addScriptTag({ content: BROWSER });
   const src = fs.readFileSync(fishFile(run.fish), 'utf8');
+  const srcUnder = run.fish.under ? fs.readFileSync(path.join(PRINT, run.fish.under), 'utf8') : src;   // the card's printed fish when it differs from the decal (a peel tab with a QR code under it)
 
   // where the fish goes: as big as fits with the kiss cut 3 mm inside the card edge (or the width the run asks for)
   const box = await page.evaluate((s) => MFbox(s), src);
@@ -288,7 +289,7 @@ async function make(id, browser) {
   fs.writeFileSync(name('1-decal-white-ink.png'), Buffer.from(ink.split(',')[1], 'base64'));
   await pdf(svgPage(`<image href="${ink}" x="0" y="0" width="${f2(PW)}" height="${f2(PH)}"/>`), PW, PH, name('1-decal-white-ink.pdf'));
   // 2 the front of the card: black to the bleed, the same fish in white, in the same place
-  const backing = svgPage(`<rect width="${f2(PW)}" height="${f2(PH)}" fill="#000"/>${fishSvg(src, place.x, place.y, place.w)}`);
+  const backing = svgPage(`<rect width="${f2(PW)}" height="${f2(PH)}" fill="#000"/>${fishSvg(srcUnder, place.x, place.y, place.w)}`);
   await pdf(backing, PW, PH, name('2-background.pdf'));
   await shot(backing, PW, PH, name('2-background.png'));
   // 3 the cut lines: the kiss cut (vinyl only) and the card edge (through everything)
@@ -322,7 +323,7 @@ async function make(id, browser) {
   const P = (w, h, inner) => `<svg viewBox="0 0 ${f2(w)} ${f2(h)}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
   const chk = `<defs><pattern id="ck" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#d6d6d6"/><rect width="2" height="2" fill="#f3f3f3"/><rect x="2" y="2" width="2" height="2" fill="#f3f3f3"/></pattern></defs>`;
   const cutsG = `<rect x="${f2(BLEED)}" y="${f2(BLEED)}" width="${f2(CARD.w)}" height="${f2(CARD.h)}" fill="none" stroke="#00b7ff" stroke-width=".35"/><path d="${cutD}" fill="none" stroke="#ff00ff" stroke-width=".35"/>`;
-  const inkImg = `<image href="${ink}" width="${f2(PW)}" height="${f2(PH)}"/>`, under = `<rect width="${f2(PW)}" height="${f2(PH)}" fill="#000"/>${fishSvg(src, place.x, place.y, place.w)}`;
+  const inkImg = `<image href="${ink}" width="${f2(PW)}" height="${f2(PH)}"/>`, under = `<rect width="${f2(PW)}" height="${f2(PH)}" fill="#000"/>${fishSvg(srcUnder, place.x, place.y, place.w)}`;
   const backPng = dataUrl(name('4-back.png'));
   const panel = (n, t, sub, svg) => `<div class="p"><h3><b>${n}</b>${t}</h3><p>${sub}</p>${svg}</div>`;
   const S = run.sponsor || {};
