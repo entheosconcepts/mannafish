@@ -14,7 +14,8 @@ function qr(x0,y0,mod){ let o='';const n=qrm.length;for(let r=0;r<n;r++){let c=0
 const k=0.86,tx=390,ty=110;
 const wrap=(g)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 2000"><g transform="translate(${tx},${ty}) scale(${k})">${g}</g></svg>`;
 const arrow=`<path d="M965 70 C1005 60 1015 20 1002 -10" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round"/><path d="M1030 -8 L1004 -42 L980 0 Z" fill="#000"/>`;
-const decalTab=`<g transform="${TR}"><rect x="510" y="0" width="520" height="690" rx="100" fill="#fff"/>`+txt(serifI,'Easy Peel',770,110,112,'#000')+txt(sansB,'MADE IN USA',770,210,58,'#000',0.04)+txt(sansB,'JUST ADD PRAYER',770,300,43,'#000',0.04)+`</g>`;
+const arrow2=`<path d="M958 52 C1000 40 1018 78 1000 112" fill="none" stroke="#000" stroke-width="15" stroke-linecap="round"/><path d="M1028 108 L1000 140 L976 100 Z" fill="#000"/>`;
+const decalTab=`<g transform="${TR}"><rect x="510" y="0" width="520" height="690" rx="100" fill="#fff"/>`+txt(serifI,'Easy Peel',735,120,98,'#000')+arrow2+txt(sansB,'MADE IN USA',770,200,50,'#000',0.04)+txt(sansB,'JUST ADD',770,318,74,'#000',0.04)+txt(sansB,'PRAYER',770,420,74,'#000',0.04)+`</g>`;
 const underTab=`<g transform="${TR}"><rect x="510" y="0" width="520" height="810" rx="100" fill="#fff"/>`+txt(sansB,'manna-fish.com',770,68,48,'#000',0.02)+qr(560,95,16.8)+`</g>`;
 fs.writeFileSync(R+'print/assets/easy-peel-create-decal.svg',wrap(decalTab+inner));
 fs.writeFileSync(R+'print/assets/easy-peel-create-under.svg',wrap(underTab+inner));
