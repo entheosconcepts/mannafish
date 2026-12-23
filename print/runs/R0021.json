@@ -1,0 +1,35 @@
+{
+ "id": "R0021",
+ "title": "Create (Gen 1:1) \u00b7 Easy Peel tab with a QR code under it",
+ "status": "draft",
+ "qty": 100,
+ "fish": {
+  "id": "D001",
+  "word": "CREATE",
+  "lang": "en",
+  "svg": "assets/easy-peel-create-decal.svg",
+  "under": "assets/easy-peel-create-under.svg"
+ },
+ "sponsor": {
+  "name": "",
+  "anonymous": true
+ },
+ "for": {
+  "name": "Shattered into Beautiful Podcast",
+  "logo": "assets/shattered-into-beautiful-DRAFT.png"
+ },
+ "ship_to": "",
+ "back": {
+  "template": "study",
+  "text": "Still hungry? Do this word study & look up the following Scriptures",
+  "left": {
+   "label": "Shattered into Beautiful Podcast",
+   "to": ""
+  },
+  "right": {
+   "label": "Today's free MannaFish devotional",
+   "to": "https://manna-fish.com/?devo=1"
+  }
+ },
+ "notes": "Ken, 23 Dec: the same files as the first StickerApp order (decal in white ink, black background with the white fish) but with the Easy Peel tab on the front. The tab is on the decal (letters clear); under it, printed on the card, is a QR code to manna-fish.com. Only black ink and clear: no grey, no cream. The back is a placeholder (invitation) until Ken says what it should be."
+}
