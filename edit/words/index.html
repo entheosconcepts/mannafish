@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>364 daily words</title>
+<style>body{margin:0;background:#0b0b0f;color:#f3efe6;font:16px/1.4 system-ui,sans-serif}header{position:sticky;top:0;background:#14141b;border-bottom:1px solid #333;padding:10px 12px;z-index:2}
+h1{margin:0 0 6px;font-size:1.05rem}input[type=search]{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #444;background:#0b0b0f;color:#fff;font-size:1rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;align-items:center}.bar button{background:#c9a24a;color:#111;border:0;border-radius:8px;padding:7px 11px;font-weight:700}
+label.r{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #222;align-items:flex-start}label.r.on{background:#3a1717}input[type=checkbox]{width:24px;height:24px;flex:none;margin-top:2px}
+.w{font-weight:800}.n{color:#8a8a99;font-size:.8rem;margin-right:6px}.t{font-size:.92rem;color:#d6d2c6}.ref{color:#c9a24a;font-size:.85rem}.new{color:#6fcf97;font-size:.7rem;margin-left:6px}#msg{color:#f5d76e}</style></head><body>
+<header><h1>364 daily words, one each. Check any you want swapped.</h1><input type="search" id="q" placeholder="Search a word or verse"><div class="bar"><span id="cnt"></span><button id="only" type="button">Show checked only</button><button id="cp" type="button">Copy my swap list</button><span id="msg"></span></div></header>
+<main id="list"></main>
+<script>
+(function(){var D=[],M={},only=false,K='';try{K=localStorage.getItem('mf-admin-key')||'';}catch(e){}
+var L=document.getElementById('list'),Q=document.getElementById('q'),C=document.getElementById('cnt'),G=document.getElementById('msg');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function srv(opt){return fetch('/api/word-swaps',{method:opt?'POST':'GET',headers:{'content-type':'application/json','x-mf-key':K},body:opt?JSON.stringify(opt):undefined}).then(function(r){if(!r.ok)throw new Error('Open an admin page once, signed in as Ken, so this one can save.');return r.json();});}
+function draw(){var q=Q.value.trim().toLowerCase(),n=0,h='';D.forEach(function(x,i){var on=!!M[x.word];if(on)n++;if(only&&!on)return;if(q&&(x.word+' '+x.ref+' '+x.text).toLowerCase().indexOf(q)<0)return;
+ h+='<label class="r'+(on?' on':'')+'"><input type="checkbox" data-w="'+esc(x.word)+'"'+(on?' checked':'')+'><span><span class="n">'+(i+1)+'</span><span class="w">'+esc(x.word)+'</span>'+(x.src==='new'?'<span class="new">NEW</span>':'')+' <span class="ref">'+esc(x.ref)+'</span><br><span class="t">'+esc(x.text.length>150?x.text.slice(0,147)+'…':x.text)+'</span></span></label>';});
+ L.innerHTML=h||'<p style="padding:14px">Nothing here.</p>';C.textContent=D.length+' words · '+n+' checked';}
+L.addEventListener('change',function(e){var b=e.target;if(!b.dataset||!b.dataset.w)return;var w=b.dataset.w,on=b.checked;if(on)M[w]=1;else delete M[w];draw();G.textContent='Saving…';
+ srv({word:w,on:on}).then(function(j){M=j.marks||M;G.textContent='Saved.';draw();}).catch(function(er){G.textContent=er.message;});});
+Q.addEventListener('input',draw);document.getElementById('only').addEventListener('click',function(){only=!only;this.textContent=only?'Show all':'Show checked only';draw();});
+document.getElementById('cp').addEventListener('click',function(){var t=D.filter(function(x){return M[x.word];}).map(function(x){return x.word+' ('+x.ref+')';}).join('\n');
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){G.textContent='Copied.';}).catch(function(){prompt('Copy this:',t);});});
+function getKey(){if(K)return Promise.resolve();var t='';try{var o=JSON.parse(localStorage.getItem('sb-oblttpxqjvaglwfdszdg-auth-token')||'null');t=o&&o.access_token||'';}catch(e){}
+ if(!t)return Promise.resolve();return fetch('/api/admin-auto',{headers:{authorization:'Bearer '+t},cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.key){K=j.key;try{localStorage.setItem('mf-admin-key',K);}catch(e){}}}).catch(function(){});}
+getKey().then(function(){return Promise.all([fetch('data.json').then(function(r){return r.json();}),K?srv().catch(function(er){G.textContent=er.message;return {marks:{}};}):Promise.resolve({marks:{}})]).then(function(a){D=a[0];M=(a[1]&&a[1].marks)||{};if(!K)G.textContent='Open an admin page once, signed in as Ken, so marks can save.';draw();});});
+})();
+</script></body></html>
