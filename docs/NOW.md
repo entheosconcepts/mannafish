@@ -405,3 +405,4 @@ Nominations that get no answer: reminder email at 2 days, then a daily 'call / m
 - 23 Dec: Easy Peel Create files redone like the first StickerApp order (print/out/R0021: decal + black background + cut lines). Back of card not made.
 - 24 Dec: red Admin pill beside ••• (owner only); Go Fish one card per word (237); Easy Peel files emailed to Ken. Open: ~140 new action words for a 364-day year with no repeated word; letter-gap rule not built; edits to drawn fish are not live until redraw.
 - 24 Dec: Jehovah Java: the 119 quotes unlock for editing when Ken is signed in (no password). Not yet in Popcorn/Rain.
+- 24 Dec: /edit/words/ page: 364 unique words with check boxes for swaps. Waiting on Ken's checks, then I draw the 141 new fish.
