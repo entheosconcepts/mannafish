@@ -8,7 +8,8 @@
   "word": "CREATE",
   "lang": "en",
   "svg": "assets/easy-peel-create-decal.svg",
-  "under": "assets/easy-peel-create-under.svg"
+  "under": "assets/easy-peel-create-under.svg",
+  "text": "assets/easy-peel-create-tabtext.svg"
  },
  "sponsor": {
   "name": "",
