@@ -5673,7 +5673,8 @@ window.MF=(function(){
         if(e.target.closest('[data-gf=mine]')&&extra){ var id2=extra.id.slice(2); loadExtra(id2).then(function(k){ d.hidden=true; try{ localStorage.setItem('mf-today-fish',JSON.stringify({d:new Date().toDateString(),k:k})); }catch(er){}
             if(cmpShown()) $('cmpClear').click(); pick(k,false); ftUI(); var tb=$('mfToast'); if(tb){ tb.textContent='⭐ '+extra.word+' is your fish today'; tb.hidden=false; clearTimeout(tb._t); tb._t=setTimeout(function(){ tb.hidden=true; },2400); }
             $('stage').scrollIntoView({block:'center',behavior:'smooth'}); }).catch(function(){}); return; }
-        if(e.target.closest('[data-gf=bk]')&&d._x){ if(window.MFbasket) MFbasket.add({id:d._x.dev||d._x.id,word:d._x.word,ref:d._x.ref,src:'Go Fish'}); return; }
+        if(e.target.closest('[data-gf=adm]')){ if(window.MFadmin){ MFadmin.panel(); var ma=document.querySelector('.mfadm'); if(ma) ma.style.zIndex=140; } return; }
+      if(e.target.closest('[data-gf=bk]')&&d._x){ if(window.MFbasket) MFbasket.add({id:d._x.dev||d._x.id,word:d._x.word,ref:d._x.ref,src:'Go Fish'}); return; }
         if(e.target.closest('[data-gf=pray]')&&d._x){ var X2=d._x, PL=[]; try{ PL=JSON.parse(localStorage.getItem('mf-prayers')||'[]')||[]; }catch(er){}
           PL.unshift({id:'p'+Date.now(),title:X2.word+' · '+X2.ref,body:'“'+X2.verse+'”',status:'open',at:Date.now()}); try{ localStorage.setItem('mf-prayers',JSON.stringify(PL)); }catch(er){} if(window.MFacct) MFacct.touch();
           toast((GFT[MF.lang]||GFT.en).prayed||GFT.en.prayed); return; }
@@ -5699,7 +5700,7 @@ window.MF=(function(){
         d.hidden=true; planSet(nk); if(cmpShown()) $('cmpClear').click(); if(nk!==cur) pick(nk,false); ftUI();
         if(r){ var tb=$('mfToast'); if(tb){ tb.textContent='🎣 '+(GFT[MF.lang]||GFT.en).got.replace('{w}',titleIn(MF.lang,nk)); tb.hidden=false; clearTimeout(tb._t); tb._t=setTimeout(function(){ tb.hidden=true; },2200); } }
         $('stage').scrollIntoView({block:'center',behavior:'smooth'}); }); }
-    d.innerHTML='<div class="in"><button type="button" class="gfx" data-gf="x" aria-label="'+esc(T.x)+'">&#10005;</button><h3>🎣 '+esc((GFL[l]||GFL.en)[1])+'</h3><p class="gfn"><b>'+esc(T.net)+'</b><br>'+esc(T.jn)+'</p>'+(gfReview()?'<p class="gfn"><a href="/fish/review/" style="color:#8fb6ff;font-weight:800">🛠 Review all fish: mark Edit or Remove</a></p>':'')
+    d.innerHTML='<div class="in"><button type="button" class="gfx" data-gf="x" aria-label="'+esc(T.x)+'">&#10005;</button><h3>🎣 '+esc((GFL[l]||GFL.en)[1])+'</h3><p class="gfn"><b>'+esc(T.net)+'</b><br>'+esc(T.jn)+'</p>'+(window.MFadmin&&MFadmin.owner()?'<p class="gfn" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-gf="adm" style="background:#c0392b;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:.95rem">🛠 Admin</button><a href="/edit/words/" style="background:#c0392b;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;font-size:.95rem;text-decoration:none">📋 List view: all 364, check to swap</a></p>':'')+(gfReview()?'<p class="gfn"><a href="/fish/review/" style="color:#8fb6ff;font-weight:800">🛠 Review all fish: mark Edit or Remove</a></p>':'')
       +'<button type="button" class="gfcast" data-gf="cast"><b>🎣 '+esc(T.cast)+'</b><small>'+esc(T.sub)+'</small></button>'
       +'<div class="gfsr"><input id="gfQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="'+esc(T.srch||GFT.en.srch)+'"></div><p style="text-align:center;margin:6px 0 0"><button type="button" class="gfmore" data-gf="all">📚 '+(MF.lang==='es'?'Elegir entre todos los peces':'Choose from all fish')+'</button></p><div id="gfRes"></div>'
       +'<div class="gfcatch" hidden></div>'

@@ -59,7 +59,7 @@
       +'<a href="/admin/">🏠 MannaFish dashboard<small>Everything in one place</small></a><hr>'
       +'<a href="/edit/">✏️ Edit sheet<small>Every fish; templates for word size and place</small></a><a href="/infra/">📊 Infrastructure<small>Sign-ups, running costs, sponsors</small></a><a href="/edit/rule/">⚙️ Fish rule tool<small>Word size by letters, live samples, save</small></a>'
       +'<a href="/fish/review/">✅ Review all fish<small>Tick Edit or Remove on every fish</small></a>'
-      +'<a href="/fish/">🐟 The 153<small>Print, edit or ask for a change</small></a><a href="/fish/?year=1">📅 The 365</a>'
+      +'<a href="/fish/">🐟 The 153<small>Print, edit or ask for a change</small></a><a href="/fish/?year=1">📅 The 365</a><a href="/edit/words/">📋 364 daily words<small>List view: check any to swap</small></a>'
       +'<a href="/voices/">🎙 Voices<small>Hear the 20 voices, pick favorites</small></a>'
       +'<a href="/hubs/admin/">📍 Hubs admin</a><a href="/pond/admin/">🎣 Pond admin</a><a href="/stories/admin/">💬 Fish stories to approve</a>'
       +'<a href="/print/orders/">🛒 Card orders<small>Requests from Make the back yours</small></a>'+'<a href="/admin/status/">⚙ Settings status<small>Which settings are set</small></a><a href="/print/admin/">🖨 Print runs</a><a href="/prayers/admin/">🙏 Prayers<small>Approve prayers, add your own</small></a><a href="/flip/">🔄 Show a customer: card flip<small>Front and back, English or Spanish</small></a><a href="/proof/">🔍 Proofreading</a>'
