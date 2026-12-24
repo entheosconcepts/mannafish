@@ -285,7 +285,10 @@ async function make(id, browser) {
     await p2.evaluate(async () => { await document.fonts.ready; document.querySelectorAll('.fit,.fitw').forEach((e) => { e.style.fontSize = ''; }); }); await p2.evaluate(FIT); await p2.pdf({ path: file2, width: `${f2(w)}mm`, height: `${f2(h)}mm`, printBackground: true, pageRanges: '1' }); await p2.close(); };
 
   // 1 the decal, white ink only (letters clear)
-  const ink = await page.evaluate(([s2, p, pg, d]) => MFink(s2, p, pg, d), [src, place, { w: PW, h: PH }, DPI]);
+  let ink = await page.evaluate(([s2, p, pg, d]) => MFink(s2, p, pg, d), [src, place, { w: PW, h: PH }, DPI]);
+  if (run.fish.text) {   // black print on the decal (a peel tab's words) over its white ink
+    const blk = await page.evaluate(([s2, p, pg, d]) => MFtext(s2, p, pg, d), [fs.readFileSync(path.join(PRINT, run.fish.text), 'utf8'), place, { w: PW, h: PH }, DPI]);
+    ink = await page.evaluate(([x, y]) => MFover(x, y), [ink, blk]); }
   fs.writeFileSync(name('1-decal-white-ink.png'), Buffer.from(ink.split(',')[1], 'base64'));
   await pdf(svgPage(`<image href="${ink}" x="0" y="0" width="${f2(PW)}" height="${f2(PH)}"/>`), PW, PH, name('1-decal-white-ink.pdf'));
   // 2 the front of the card: black to the bleed, the same fish in white, in the same place

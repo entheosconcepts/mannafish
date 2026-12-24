@@ -49,3 +49,13 @@ window.MFink = async (src, place, page, dpi) => { const im = await MFload(src), 
   for (let i = 0; i < a.length; i += 4) { const l = (a[i] + a[i + 1] + a[i + 2]) / 765; a[i + 3] = Math.round(a[i + 3] * l); a[i] = a[i + 1] = a[i + 2] = 255; }
   x.putImageData(d, 0, 0); const b = await c.convertToBlob({ type: 'image/png' }); const r = new FileReader();
   return await new Promise((ok) => { r.onload = () => ok(r.result); r.readAsDataURL(b); }); };
+
+// black print on the decal (a peel tab's words): the art's shapes in solid black, same place as the ink
+window.MFtext = async (src, place, page, dpi) => { const im = await MFload(src), k = dpi / 25.4, W = Math.round(page.w * k), H = Math.round(page.h * k), c = new OffscreenCanvas(W, H), x = c.getContext('2d');
+  x.drawImage(im, place.x * k, place.y * k, place.w * k, place.w / 2 * k); const d = x.getImageData(0, 0, W, H), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { a[i] = a[i + 1] = a[i + 2] = 0; a[i + 3] = a[i + 3] > 127 ? 255 : Math.round(a[i + 3] * 2); }
+  x.putImageData(d, 0, 0); const b = await c.convertToBlob({ type: 'image/png' }); const r = new FileReader();
+  return await new Promise((ok) => { r.onload = () => ok(r.result); r.readAsDataURL(b); }); };
+window.MFover = async (a, b) => { const L = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = u; }); const A = await L(a), B = await L(b);
+  const c = new OffscreenCanvas(A.width, A.height), x = c.getContext('2d'); x.drawImage(A, 0, 0); x.drawImage(B, 0, 0);
+  const bl = await c.convertToBlob({ type: 'image/png' }); const r = new FileReader(); return await new Promise((ok) => { r.onload = () => ok(r.result); r.readAsDataURL(bl); }); };
