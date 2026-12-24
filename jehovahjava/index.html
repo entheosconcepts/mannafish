@@ -1148,7 +1148,11 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     function ocApply(list) { D.testimonies = list.map(function (q) { return { text: q.text, id: q.id }; }); var em = document.querySelector("#popT .cnt"); if (em) em.textContent = D.testimonies.length + " quotes";
       if (cur && cur.k === "t") { cur.items = itemsOf("t"); document.getElementById("blendH").textContent = BRAND.t[0] + " (" + cur.items.length + ")"; draw(); } }
     function ocAdmin() {
-      try { ocKey = localStorage.getItem("mf-admin-key") || localStorage.getItem("mf-admin-k") || ""; } catch (e) { ocKey = ""; } if (!ocKey) return;
+      try { ocKey = localStorage.getItem("mf-admin-key") || localStorage.getItem("mf-admin-k") || ""; } catch (e) { ocKey = ""; }
+      /* Ken, 24 Dec: signed in as Ken, no admin password to type: ask the server (it only says yes to his account) */
+      if (!ocKey) { var tk = ""; try { var o = JSON.parse(localStorage.getItem("sb-oblttpxqjvaglwfdszdg-auth-token") || "null"); tk = o && o.access_token || ""; } catch (e) {}
+        if (!tk) return; fetch("/api/admin-auto", { headers: { authorization: "Bearer " + tk }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (!j || !j.key) return; ocKey = j.key; try { localStorage.setItem("mf-admin-key", j.key); localStorage.setItem("mf-admin-auto", "1"); } catch (e) {} ocAdmin(); }).catch(function () {}); return; }
       fetch("/api/overcomer?admin=1", { headers: { "x-mf-key": ocKey } }).then(function (r) { if (!r.ok) throw 0; return fetch("/api/overcomer").then(function (x) { return x.json(); }); })
         .then(function (j) { if (j && j.quotes) return j.quotes; return ocFetch({ action: "seed", texts: (D.testimonies || []).map(function (t) { return t.text; }) }).then(function (z) { return z.quotes; }); })
         .then(function (list) { if (!cur || cur.k !== "t") return; cur.admin = true; document.getElementById("blendAdd").hidden = false; ocApply(list); }).catch(function () {});
