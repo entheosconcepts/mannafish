@@ -26,13 +26,23 @@
     if(d){ var r=d.getBoundingClientRect(); p.style.top=Math.max(8,Math.round(r.bottom+6))+'px'; p.style.maxHeight='calc(100vh - '+(Math.round(r.bottom)+20)+'px)'; }
     setTimeout(function(){ document.addEventListener('click',function c(e){ if(!e.target.closest('.mfadm')){ p.hidden=true; document.removeEventListener('click',c); } }); },0); }
   function owner(){ return on()||ls('mf-admin-auto')==='1'; }
+  /* Ken, 24 Dec: "a red admin button up top of my 3 dots, only for my account": a small red Admin pill sits right beside the ••• button (owner account only) */
+  var PILL=null;
+  function pill(){ var d=dots(), want=!!d&&owner()&&!!ls('mf-admin-key');
+    if(!want){ if(PILL){ PILL.remove(); PILL=null; } return; }
+    css(); if(!PILL){ PILL=document.createElement('button'); PILL.type='button'; PILL.className='mfpill'; PILL.setAttribute('translate','no'); PILL.textContent='🛠 Admin';
+      PILL.style.cssText='position:fixed;z-index:96;border:0;border-radius:999px;background:#c0392b;color:#fff;padding:0 12px;height:30px;font:800 .8rem Archivo,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px -6px #000';
+      PILL.addEventListener('click',function(e){ e.stopPropagation(); panel(); }); document.body.appendChild(PILL); }
+    var r=d.getBoundingClientRect(); PILL.style.top=Math.round(r.top+(r.height-30)/2)+'px'; PILL.style.right=Math.round(innerWidth-r.left+8)+'px'; PILL.style.display=(r.bottom<0||r.top>innerHeight||d.getClientRects().length===0)?'none':''; }
+  var pt=0; function pillSoon(){ if(pt) return; pt=requestAnimationFrame(function(){ pt=0; pill(); }); }
+  window.addEventListener('scroll',pillSoon,true); window.addEventListener('resize',pillSoon); setInterval(pill,1500);
   /* Ken, 23 Dec: signed in as the owner's account, the admin password comes by itself (/api/admin-auto). In user view a small chip brings Admin view back. */
   var CHIP=null;
   function chip(){ var want=!on()&&ls('mf-admin-auto')==='1'&&!!ls('mf-admin-key')&&!dots();
     if(!want){ if(CHIP){ CHIP.remove(); CHIP=null; } return; } css(); if(CHIP) return;
     CHIP=document.createElement('div'); CHIP.className='mfadm'; CHIP.setAttribute('translate','no'); CHIP.innerHTML='<button type="button" style="background:#444">🛠 Admin view</button>'; document.body.appendChild(CHIP);
     CHIP.firstChild.addEventListener('click',function(){ ls('mf-admin-on','1'); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }); }
-  function bar(){ chip(); if(!on()){ if(EL){ EL.remove(); EL=null; } document.documentElement.classList.remove('mf-admin'); return; }
+  function bar(){ chip(); pill(); if(!on()){ if(EL){ EL.remove(); EL=null; } document.documentElement.classList.remove('mf-admin'); return; }
     document.documentElement.classList.add('mf-admin'); css(); if(EL){ EL.classList.toggle('hd',!!dots()); return; }
     EL=document.createElement('div'); EL.className='mfadm'; EL.setAttribute('translate','no');
     EL.classList.toggle('hd',!!dots());
