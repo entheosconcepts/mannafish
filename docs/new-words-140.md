@@ -19,7 +19,7 @@
 18 Break | Hosea 10:12 | break up your fallow ground: for it is time to seek the LORD
 19 Breathe | Genesis 2:7 | breathed into his nostrils the breath of life
 20 Bridle | James 3:2 | able also to bridle the whole body
-21 Buy | Proverbs 23:23 | Buy the truth, and sell it not
+21 Rebuild | Acts 15:16 | I will return, and will build again the tabernacle of David, which is fallen down
 22 Catch | Luke 5:10 | Fear not; from henceforth thou shalt catch men
 23 Chase | Leviticus 26:8 | five of you shall chase an hundred
 24 Cherish | Ephesians 5:29 | nourisheth and cherisheth it, even as the Lord the church
