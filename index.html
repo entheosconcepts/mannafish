@@ -5706,6 +5706,10 @@ window.MF=(function(){
       +'<div class="gfcatch" hidden></div>'
       +'<h4><span id="gfN">…</span> '+(MF.lang==='es'?'peces boca abajo':'fish, face down')+'</h4><div class="gfrow" style="margin:0 0 8px;gap:8px"><button type="button" data-gf="flipall">'+(MF.lang==='es'?'Voltear todos':'Flip them all over')+'</button><button type="button" data-gf="hideall">'+(MF.lang==='es'?'Ocultar todos':'Hide them all')+'</button><button type="button" data-gf="shuffle">'+(MF.lang==='es'?'Mezclar':'Shuffle')+'</button></div><p class="gfmsg" id="gfMsg" aria-live="polite" style="text-align:center;min-height:1.2em;margin:0 0 6px;color:var(--gold,#f5d76e);font-weight:700"></p><div class="gfcards" id="gfCards"></div>'
       +'<div id="gfRead">'+gfReadHTML()+'</div><a class="gfgame" href="/go/">🃏 '+esc(T.game)+' &rsaquo;</a></div>';
+    /* Ken, 25 Dec: a reviewer (like Gabriel) gets one link here, to the 364-word list; the server decides who may (api/word-swaps) */
+    (function(){ if(window.MFadmin&&MFadmin.owner()) return; var t=''; try{ var o=JSON.parse(localStorage.getItem('sb-oblttpxqjvaglwfdszdg-auth-token')||'null'); t=o&&o.access_token||''; }catch(e){} if(!t||d.querySelector('#gfRv')) return;
+      fetch('/api/word-swaps',{headers:{authorization:'Bearer '+t},cache:'no-store'}).then(function(r){ if(!r.ok) return; var n=d.querySelector('.gfn'); if(!n||d.querySelector('#gfRv')) return; var q=document.createElement('p'); q.id='gfRv'; q.className='gfn';
+        q.innerHTML='<a href="/edit/words/" style="background:#c0392b;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;font-size:.95rem;text-decoration:none;display:inline-block">📋 Review the 364 words</a>'; n.parentNode.insertBefore(q,n.nextSibling); }).catch(function(){}); })();
     d.hidden=false; document.documentElement.style.overflow='hidden';
     Promise.all([gfPool(),netLoad()]).then(function(){ d._deal=gfDeck(); gfCards(d); }); }
   function spkLangUI(){ var e=$('spkLang'); if(e) e.innerHTML=fishLang(MF.lang); }
