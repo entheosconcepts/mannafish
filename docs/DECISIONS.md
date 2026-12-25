@@ -675,6 +675,7 @@ docs/LAUNCH.md. Ken's full words are in the transcript at `/root/.claude/project
 
 ## F. ENVIRONMENT
 - `MF_ADMIN_EMAILS` (optional, a comma list of the owner account addresses that get admin automatically; unset = the business address in netlify/functions/admin-auto.mjs).
+- `MF_REVIEWER_EMAILS` (optional, comma list of people who may use only the 364-word review page; unset = gabriel@entheosconcepts.com).
 
 Names only. Never write the values. All are Netlify environment variables. A key missing means that part is off.
 
@@ -1245,3 +1246,4 @@ Ken (same night): "just when they sign up ... not every time somebody signs in .
 - 2026-12-24: Ken: 'show me all 364 verses combined, a check mark to swap, no duplicates.' New page /edit/words/ lists 364 different words (223 now in use + 141 new, incl. Distribute), each with its verse; a check mark saves to the server (new function word-swaps, store mannafish-wordswaps, admin key; Ken's signed-in account unlocks it). Tested with stand-in server in a desktop browser only. Nothing redrawn yet.
 - 2026-12-24: Ken: red Admin button and the 364-word list inside Go Fish. Done: owner-only red '🛠 Admin' and '📋 List view' buttons at the top of the Go Fish sheet; '📋 364 daily words' also in the Admin list. Tested in desktop browser with stand-in server.
 - 2026-12-25: Ken said yes: Rebuild (Acts 15:16, 'build again', since the KJV has no 'rebuild') replaces Buy in the 364 list. The word is not inside the verse, so the fish will need the word set by hand or a different version.
+- 2026-12-25: Ken: let Gabriel review the 364 words. Done: gabriel@entheosconcepts.com can sign in the normal way and use ONLY /edit/words/ (tick words, suggest new words); approved list is setting MF_REVIEWER_EMAILS (default gabriel@entheosconcepts.com). Ken sees Gabriel's ticks next to each word and can remove suggestions. word-swaps keeps marks per person. Because manna-fish.com is still gated, Gabriel uses the test site address. Tested with stand-ins only.
