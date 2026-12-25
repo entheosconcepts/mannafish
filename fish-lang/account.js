@@ -113,7 +113,10 @@
     send:function(email,back,noNew){ return load().then(function(){ return sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:!noNew,emailRedirectTo:MFacct.linkBack(back)}}); }).then(function(r){ if(r.error) throw r.error; }); },
     // Ken, 16 Dec: a password is another way in (sign in, make one with a new account, or add one once signed in)
     pwIn:function(email,pw){ return load().then(function(){ return sb.auth.signInWithPassword({email:email,password:pw}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
-    pwUp:function(email,pw){ return load().then(function(){ return sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:MFacct.linkBack()}}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); },
+    /* Ken, 25 Dec: a new account with a password signs in at once (no email to confirm); addresses on Ken's lists still confirm by email */
+    pwUp:function(email,pw){ var classic=function(){ return load().then(function(){ return sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:MFacct.linkBack()}}); }).then(function(r){ if(r.error) throw r.error; return r.data; }); };
+      return fetch('/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:email,password:pw})}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {st:r.status,j:j}; }); }).catch(function(){ return {st:0,j:{}}; })
+        .then(function(x){ if(x.j&&x.j.ok) return MFacct.pwIn(email,pw); if(x.j&&x.j.error==='exists') throw new Error('already registered'); if(x.j&&x.j.error&&x.st>=400&&x.st<500) throw new Error(x.j.error); return classic(); }); },
     pwSet:function(pw){ return load().then(function(){ return sb.auth.updateUser({password:pw}); }).then(function(r){ if(r.error) throw r.error; }); },
     verify:function(email,code){ return load().then(function(){ return sb.auth.verifyOtp({email:email,token:code,type:'email'}); }).then(function(r){ if(r.error) throw r.error; }); },
     out:function(){ return sb?sb.auth.signOut():Promise.resolve(); },
