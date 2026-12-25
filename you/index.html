@@ -94,11 +94,13 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   <p style="text-align:center;margin:-4px 0 14px"><button type="button" id="fbOpen" onclick="window.MFfeedback&&MFfeedback.open()" style="border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:8px 16px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer">&#128172;&#xFE0E; Tell us what you think</button></p>
   <div id="acJoin" hidden></div>
   <div class="acct" id="acct">
-    <div id="acOut"><h2>Sign in</h2><p>Type your email, then choose: sign in with a password, or have us email you a link. New here? Choose “Create account”. It is free.</p>
+    <div id="acOut"><div id="acTabs" style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="b p" id="acTIn" style="flex:1;justify-content:center;padding:10px 8px">I have an account</button><button type="button" class="b" id="acTUp" style="flex:1;justify-content:center;padding:10px 8px">I’m new: create my account</button></div>
+      <h2 id="acH">Sign in</h2><p id="acHp">Type your email and password. It is free.</p>
       <input id="acE" type="email" autocomplete="email" placeholder="Your email" style="width:100%;box-sizing:border-box;font-size:1rem">
-      <form id="acP" style="margin-top:8px"><input id="acW" type="password" autocomplete="current-password" minlength="8" placeholder="Password (8 or more characters)"><button type="submit" class="b p" id="acPin">Sign in</button><button type="button" class="b" id="acPup">Create account</button></form>
-      <p style="margin:10px 0 4px;opacity:.7;font-size:.85rem">or, with no password:</p>
-      <form id="acF"><button type="submit" class="b">Email me a link</button></form>
+      <form id="acP" style="margin-top:8px"><input id="acW" type="password" autocomplete="current-password" minlength="8" placeholder="Password (8 or more characters)"><button type="submit" class="b p" id="acPin">Sign in</button><button type="button" class="b" id="acPup" hidden style="background:#c9a24a;border-color:#c9a24a;color:#111;padding:10px 16px">Create my account</button></form>
+      <p id="acUpNote" hidden style="margin:8px 0 0;opacity:.8;font-size:.85rem">We’ll email you a link. Tap it to finish, then sign in.</p>
+      <div id="acInX"><p style="margin:10px 0 4px;opacity:.7;font-size:.85rem">Forgot your password?</p>
+      <form id="acF"><button type="submit" class="b">Email me a sign-in link</button></form></div>
       <button type="button" id="acAlt" hidden style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer;padding:6px 0">Link didn’t work? Type the code instead.</button>
       <form id="acC" hidden style="margin-top:8px"><input id="acK" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email"><button type="submit" class="b p">Confirm code</button></form>
       <p class="msg" id="acM" aria-live="polite"></p></div>
@@ -365,6 +367,11 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   // ── the free account ──
   function acctUI(){ var u=window.MFacct&&MFacct.me(); $('acOut').hidden=!!u; $('acIn').hidden=!u; if(u){ $('acWho').textContent=(SET('name','')?SET('name','')+' · ':'')+(u.email||'Signed in'); var t=+raw('mf-synced',0); $('acS').textContent=t?'Synced '+new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Syncing…'; }
     $('foot').textContent=u?'Kept on this device and in your account; it comes back on any phone or computer when you sign in there.':'Kept on this device. With a free account (at the top), it goes to your account too, and comes back on any phone or computer.'; }
+  /* Ken, 26 Dec: two clear choices: "I have an account" and "I'm new: create my account" */
+  function acMode(up){ $('acTIn').classList.toggle('p',!up); $('acTUp').classList.toggle('p',up); $('acH').textContent=up?'Create your free account':'Sign in';
+    $('acHp').textContent=up?'Type your email, then choose a password of 8 or more characters.':'Type your email and password. It is free.'; $('acPin').hidden=up; $('acPup').hidden=!up; $('acUpNote').hidden=!up; $('acInX').hidden=up;
+    $('acW').autocomplete=up?'new-password':'current-password'; $('acW').placeholder=up?'Choose a password (8 or more characters)':'Password (8 or more characters)'; $('acM').textContent=''; }
+  $('acTIn').addEventListener('click',function(){ acMode(false); }); $('acTUp').addEventListener('click',function(){ acMode(true); });
   $('acF').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acE').value.trim(); if(!em){ $('acM').textContent='Type your email above first.'; $('acE').focus(); return; } $('acM').textContent='Sending…';
     if(!window.MFacct){ $('acM').textContent='Still opening. Try again in a moment.'; return; }
     MFacct.send(em).then(function(){ $('acAlt').hidden=true; $('acC').hidden=false; $('acM').textContent='Check your email. Tap the link, or paste the code into the box below and press Confirm code.'; })
@@ -377,9 +384,9 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   function goHome(){ setTimeout(function(){ location.href='/'; },1400); }
   function pwDone(){ $('acM').textContent=''; $('acW').value=''; toast('Signed in · your things are coming across'); try{ acctUI(); }catch(er){} goHome(); }
   $('acP').addEventListener('submit',function(e){ e.preventDefault(); var em=$('acE').value.trim(),pw=$('acW').value; if(!em||pw.length<8){ $('acM').textContent='Type your email above and a password of 8 or more characters.'; return; } $('acM').textContent='Signing in…';
-    MFacct.pwIn(em,pw).then(pwDone).catch(function(){ $('acM').textContent='That email and password did not match. If you have no password yet, use the email link, or make an account with this password.'; }); });
-  $('acPup').addEventListener('click',function(){ var em=$('acE').value.trim(),pw=$('acW').value; if(!em||pw.length<8){ $('acM').textContent='Type your email above and a password of 8 or more characters.'; return; } $('acM').textContent='Making your account…';
-    MFacct.pwUp(em,pw).then(function(d){ if(d&&d.session) pwDone(); else $('acM').textContent='Almost done. We sent a confirm link to your email. Tap it, then you can sign in with your password.'; }).catch(function(er){ $('acM').textContent='Could not make it'+(er&&er.message?': '+er.message:'')+'.'; }); });
+    MFacct.pwIn(em,pw).then(pwDone).catch(function(){ $('acM').textContent='That email and password did not match. If you are new, tap “I’m new: create my account” above. If you forgot your password, email yourself a sign-in link.'; }); });
+  $('acPup').addEventListener('click',function(){ var em=$('acE').value.trim(),pw=$('acW').value; if(!em||pw.length<8){ $('acM').textContent='Type your email above and a password of 8 or more characters.'; return; } $('acM').textContent='Creating your account…';
+    MFacct.pwUp(em,pw).then(function(d){ if(d&&d.session) pwDone(); else { $('acM').innerHTML='<b style="display:block;border:1px solid #c9a24a;border-radius:12px;padding:10px 12px;margin-top:6px">Check your email. We sent a link to '+$('acE').value.trim().replace(/[<>&"]/g,'')+'. Tap it, then come back and sign in.</b>'; } }).catch(function(er){ var m=er&&er.message||''; $('acM').textContent=/after \d+ seconds|rate/i.test(m)?'Please wait 1 minute and try again.':/already/i.test(m)?'That address already has an account. Tap “I have an account”.':'Could not create it'+(m?': '+m:'')+'.'; }); });
   $('pwForm').addEventListener('submit',function(e){ e.preventDefault(); var pw=$('pwNew').value; if(pw.length<8){ $('pwM').textContent='Use 8 or more characters.'; return; } MFacct.pwSet(pw).then(function(){ $('pwNew').value=''; $('pwM').textContent='Password saved. You can use it to sign in.'; }).catch(function(er){ $('pwM').textContent='Could not save it'+(er&&er.message?': '+er.message:'')+'.'; }); });
   function onLink(d){ d=d||{}; if(!d.ok){ $('acM').textContent='That sign-in link has expired or was already used. Enter your email to get a new one.'; return; }
     $('acM').textContent=''; if(d.email&&!raw('mf-sub','')) (function w(n){ if(window.MFjoin) MFjoin.show($('acJoin'),d.email,{}); else if(n<40) setTimeout(function(){ w(n+1); },150); })(0); try{ acctUI(); }catch(er){} toast('Signed in · your things are coming across'); }
