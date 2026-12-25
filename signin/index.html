@@ -22,7 +22,7 @@ $('f').onsubmit=function(ev){ ev.preventDefault(); em=$('e').value.trim(); m.tex
   window.MFacct.send(em,location.origin+'/signin/',true).then(function(){ m.textContent='Sent. Tap the link in the email, or paste the code in the box below.'; $('cf').hidden=false; })
   .catch(function(){ m.textContent='No account found for that email, or it could not send. Try again.'; }); };
 $('cf').onsubmit=function(ev){ ev.preventDefault(); window.MFacct.verify(em,$('c').value.trim()).then(pass).catch(function(){ m.textContent='That code did not work.'; }); };
-$('pf').onsubmit=function(ev){ ev.preventDefault(); em=$('e').value.trim(); if(!em){ m.textContent='Type your email at the top first.'; return; } m.textContent='Signing in...'; window.MFacct.pwIn(em,$('pw').value).then(pass).catch(function(){ m.textContent='That email and password did not match. No password yet? Use the email link above.'; }); };
+$('pf').onsubmit=function(ev){ ev.preventDefault(); em=$('e').value.trim(); if(!em){ m.textContent='Type your email at the top first.'; return; } m.textContent='Signing in...'; window.MFacct.pwIn(em,$('pw').value).then(pass).catch(function(er){ var x=(er&&er.message||'').toLowerCase(); m.textContent=/confirm/.test(x)?'Your email is not confirmed yet. Open the email we sent, tap its link, then try again. Or tap Send my link above to sign in without a password.':'That email and password did not match. If you just created the account, tap Send my link above to sign in and confirm your email.'; }); };
 window.addEventListener('mf-link',function(e){ if(e.detail&&e.detail.ok) pass(); else m.textContent='That link did not work. Send a new one.'; });
 window.addEventListener('load',function(){ setTimeout(when,600); });
 })();
