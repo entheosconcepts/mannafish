@@ -286,7 +286,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   try { window.stop(); } catch (e) {}   /* the rest of the page is never read, so nothing can start behind the sign-in screen */
 })();
 </script>
-<canvas id="steam" aria-hidden="true"></canvas><header><h1>Jehovah <span>Java</span></h1><p>Scripture and testimony</p></header>
+<canvas id="steam" aria-hidden="true"></canvas><header><h1>Jehovah <span>Java</span></h1><p>Scripture and testimony</p><p id="jjWho" style="font-size:12px;opacity:.85;margin-top:2px" hidden></p></header>
 <button id="clear" title="Clear every cup off the screen">Clear</button>
 <button id="gear" title="Settings: the reading voice, the time between cups and the background music" aria-label="Settings">⚙</button>
 <button id="mus" title="Background music: tap to turn it on or off (volume is in Settings)" aria-label="Background music">♪</button>
@@ -1200,7 +1200,8 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       if (s && edOk !== false && !edEmail) { if (localStorage.getItem("jj_editor")) h += '<div class="opts"><button type="button" id="edOut">Sign out of editing</button></div>'; }
       else h += edEmail ? '<input id="edCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" style="' + EDS + '"><div class="opts"><button type="button" id="edGo">Sign in</button></div>'
         : '<input id="edMail" type="email" autocomplete="email" placeholder="Editor email" style="' + EDS + '"><div class="opts"><button type="button" id="edSend">Email me a code</button></div>';
-      edBox.innerHTML = h; }
+      edBox.innerHTML = h;
+      var w = document.getElementById("jjWho"); if (w) { if (s) { w.textContent = "\u2713 Signed in as " + (s.email || "this account") + (edOk === true ? " \u00b7 editor" : ""); w.hidden = false; } else w.hidden = true; } }
     function edPost(path, body) { return fetch(SBU + path, { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.error || "failed"); return j; }); }); }
     edBox.addEventListener("click", function (e) {
       var id = e.target.closest("button") && e.target.closest("button").id;
