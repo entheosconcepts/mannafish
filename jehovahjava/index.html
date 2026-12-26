@@ -74,6 +74,7 @@ html[data-heard] .dots{display:flex}
   box-shadow:0 8px 22px rgba(0,0,0,.45);touch-action:manipulation}
 #pop:active{transform:scale(.94)}
 .hint{font-size:13px;opacity:.85;text-align:center}
+#jjWho.out{width:auto;border-radius:999px;padding:0 13px;font-size:13px;background:rgba(0,0,0,.45)}
 #jjWho{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:8;width:34px;height:34px;border:2px solid rgba(255,255,255,.85);border-radius:50%;background:#1f8a4c;color:#fff;font:800 16px system-ui,sans-serif;padding:0;line-height:30px;text-align:center}#jjWho.ed{background:#c0392b}
 #clear{position:fixed;top:calc(env(safe-area-inset-top) + 54px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
   background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px;display:none}
@@ -1202,7 +1203,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       else h += edEmail ? '<input id="edCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" style="' + EDS + '"><div class="opts"><button type="button" id="edGo">Sign in</button></div>'
         : '<input id="edMail" type="email" autocomplete="email" placeholder="Editor email" style="' + EDS + '"><div class="opts"><button type="button" id="edSend">Email me a code</button></div>';
       edBox.innerHTML = h;
-      var w = document.getElementById("jjWho"); if (w) { if (s) { var em = s.email || "?"; w.textContent = em.charAt(0).toUpperCase(); w.title = "Signed in as " + em + (edOk === true ? " (editor)" : ""); w.className = edOk === true ? "ed" : ""; w.hidden = false; } else w.hidden = true; } }
+      var w = document.getElementById("jjWho"); if (w) { if (s) { var em = s.email || "?"; w.textContent = em.charAt(0).toUpperCase(); w.title = "Signed in as " + em + (edOk === true ? " (editor)" : ""); w.className = edOk === true ? "ed" : ""; w.hidden = false; } else { w.textContent = "Sign in"; w.title = "Sign in to edit"; w.className = "out"; w.hidden = false; } } }
     function edPost(path, body) { return fetch(SBU + path, { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.error || "failed"); return j; }); }); }
     edBox.addEventListener("click", function (e) {
       var id = e.target.closest("button") && e.target.closest("button").id;
