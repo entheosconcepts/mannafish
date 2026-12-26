@@ -1263,3 +1263,4 @@ Ken (same night): "just when they sign up ... not every time somebody signs in .
 - 2026-12-26: Jehovah Java: tapping Sign in now scrolls Settings straight to the email and password boxes and puts the cursor in the email box (before it only opened the top of Settings).
 - 2026-12-26: Jehovah Java: Sign in now opens its own small Sign in window (email, password, or emailed code) instead of Settings; it closes itself after a good sign-in. Settings shows 'App version: 26 Dec, 6' at the bottom so we can tell which copy a phone has.
 - 2026-12-26: Jehovah Java sign-in is now a real sign-in form (email + password fields marked for the phone's password saver, Enter works) so iPhone can offer to save and fill the password. Version line now 26 Dec, 7. Whether iPhone offers to save was not tested.
+- 2026-12-26: Jehovah Java: version line moved under Done and made bigger (version 26 Dec, 8).
