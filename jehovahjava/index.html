@@ -331,7 +331,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <div class="opts" id="setMusKind" style="margin-top:8px"></div>
   <div class="vol"><span>Volume</span><input type="range" id="musVol" min="5" max="100" step="5" title="Background music volume" aria-label="Background music volume"><span id="musPct"></span></div>
   <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a cup is being read. The ♪ button at the top turns it on and off.</div>
-  <div class="note" id="jjVer" style="opacity:.6;font-size:12px">App version: 26 Dec, 6</div>
+  <div class="note" id="jjVer" style="opacity:.6;font-size:12px">App version: 26 Dec, 7</div>
   <button class="done" id="setsDone" title="Close settings">Done</button>
 </div></div>
 <div id="mine" role="dialog" aria-label="Create your own"><div class="card">
@@ -1204,10 +1204,11 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       if (msg) h += '<div class="note">' + esc(msg) + "</div>";
       if (s && edOk !== false && !edEmail) { if (localStorage.getItem("jj_editor")) h += '<div class="opts"><button type="button" id="edOut">Sign out of editing</button></div>'; }
       else h += edEmail ? '<input id="edCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" style="' + EDS + '"><div class="opts"><button type="button" id="edGo">Sign in</button></div>'
-        : '<input id="edMail" type="email" autocomplete="username" placeholder="Email" style="' + EDS + '"><input id="edPass" type="password" autocomplete="current-password" placeholder="Password (the same as MannaFish)" style="' + EDS + '"><div class="opts"><button type="button" id="edPw">Sign in</button><button type="button" id="edSend">Email me a code instead</button></div>';
+        : '<form id="edForm" method="post" action="#" autocomplete="on"><input id="edMail" name="username" type="email" autocomplete="username" autocapitalize="none" placeholder="Email" style="' + EDS + '"><input id="edPass" name="password" type="password" autocomplete="current-password" placeholder="Password (the same as MannaFish)" style="' + EDS + '"><div class="opts"><button type="submit" id="edPw">Sign in</button><button type="button" id="edSend">Email me a code instead</button></div></form>';
       edBox.innerHTML = h;
       var w = document.getElementById("jjWho"); if (w) { if (s) { var em = s.email || "?"; w.textContent = em.charAt(0).toUpperCase(); w.title = "Signed in as " + em + (edOk === true ? " (editor)" : ""); w.className = edOk === true ? "ed" : ""; w.hidden = false; } else { w.textContent = "Sign in"; w.title = "Sign in to edit"; w.className = "out"; w.hidden = false; } } }
     function edPost(path, body) { return fetch(SBU + path, { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.error || "failed"); return j; }); }); }
+    edBox.addEventListener("submit", function (e) { e.preventDefault(); });
     edBox.addEventListener("click", function (e) {
       var id = e.target.closest("button") && e.target.closest("button").id;
       if (id === "edPw") { var m0 = document.getElementById("edMail").value.trim().toLowerCase(), pw = document.getElementById("edPass").value; if (!m0 || !pw) { edRender("Type your email and password."); return; }
