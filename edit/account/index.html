@@ -8,4 +8,5 @@ function go(a){var em=document.getElementById('e').value.trim(),pw=document.getE
  fetch('/api/acct-admin',{method:'POST',headers:{'content-type':'application/json','x-mf-key':K},body:JSON.stringify({action:a,email:em,password:pw})}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
  .then(function(x){if(!x.ok){o.textContent=x.j.error||'Failed.';return;}if(a==='check'){var j=x.j;o.textContent=j.exists?('Account exists. Email confirmed: '+(j.confirmed?'yes':'NO')+'\\nSign-in methods: '+(j.providers.join(', ')||'none')+'\\nLast sign-in: '+(j.lastSignIn||'never')+'\\nMade: '+(j.createdAt||'?')):'No account with that email.';}else{o.textContent=(x.j.made?'Account made. ':'Password saved. ')+'Email is confirmed. Now try signing in with the password.';document.getElementById('p').value='';}})
  .catch(function(){o.textContent='Could not reach the server.';});}
-document.getElementById('c').onclick=function(){go('check');};document.getElementById('s').onclick=function(){go('set');};})();</script></body></html>
+document.getElementById('c').onclick=function(){go('check');};document.getElementById('s').onclick=function(){go('set');};})();</script><script src="/fish-lang/adminback.js" defer></script>
+</body></html>

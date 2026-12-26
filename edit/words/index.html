@@ -28,4 +28,5 @@ function getKey(){if(K)return Promise.resolve();var t='';try{var o=JSON.parse(lo
  if(!t)return Promise.resolve();return fetch('/api/admin-auto',{headers:{authorization:'Bearer '+t},cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.key){K=j.key;try{localStorage.setItem('mf-admin-key',K);}catch(e){}}}).catch(function(){});}
 getKey().then(function(){return Promise.all([fetch('data.json').then(function(r){return r.json();}),(K||tok())?srv().catch(function(er){G.textContent=er.message;return {marks:{}};}):Promise.resolve({marks:{}})]).then(function(a){D=a[0];M=(a[1]&&a[1].marks)||{};O=(a[1]&&a[1].others)||{};SG=(a[1]&&a[1].suggestions)||[];ME=a[1]||{};if(!K&&!tok())G.innerHTML='Please <a href="/signin/" style="color:#8fb6ff">sign in</a> with your approved email first.';draw();});});
 })();
-</script></body></html>
+</script><script src="/fish-lang/adminback.js" defer></script>
+</body></html>
