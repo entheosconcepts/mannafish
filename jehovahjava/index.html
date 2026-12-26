@@ -74,7 +74,9 @@ html[data-heard] .dots{display:flex}
   box-shadow:0 8px 22px rgba(0,0,0,.45);touch-action:manipulation}
 #pop:active{transform:scale(.94)}
 .hint{font-size:13px;opacity:.85;text-align:center}
-#clear{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
+#jjWho.out{width:auto;border-radius:999px;padding:0 13px;font-size:13px;background:rgba(0,0,0,.45)}
+#jjWho{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:26;width:34px;height:34px;border:2px solid rgba(255,255,255,.85);border-radius:50%;background:#1f8a4c;color:#fff;font:800 16px system-ui,sans-serif;padding:0;line-height:30px;text-align:center}#jjWho.ed{background:#c0392b}
+#clear{position:fixed;top:calc(env(safe-area-inset-top) + 54px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
   background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px;display:none}
 #install{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 96px);z-index:8;background:#fff8e6;color:#3a1d00;border-radius:14px;
   padding:12px 40px 12px 14px;font-size:15px;line-height:1.35;box-shadow:0 8px 22px rgba(0,0,0,.4);display:none}
@@ -142,7 +144,7 @@ html[data-heard] .dots{display:flex}
 #mine .it textarea{width:100%;box-sizing:border-box;font:17px/1.4 Georgia,serif;min-height:90px;margin:6px 0;border:2px solid #1d5fa8;border-radius:10px;padding:8px}
 #mine .priv{font-size:13px;opacity:.8;margin-top:10px}
 /* Ken, 9 Dec: "for both apps, provide a share this app button so I can copy and text it to anybody" */
-#share{position:fixed;top:calc(env(safe-area-inset-top) + 54px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
+#share{position:fixed;top:calc(env(safe-area-inset-top) + 96px);right:12px;z-index:7;border:0;border-radius:999px;padding:6px 12px;
   background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 100px);transform:translateX(-50%);z-index:30;background:#fff;color:#3a1d00;
   border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.4);display:none;max-width:90%;text-align:center}
@@ -286,11 +288,11 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   try { window.stop(); } catch (e) {}   /* the rest of the page is never read, so nothing can start behind the sign-in screen */
 })();
 </script>
-<canvas id="steam" aria-hidden="true"></canvas><header><h1>Jehovah <span>Java</span></h1><p>Scripture and testimony</p><p id="jjWho" style="font-size:12px;opacity:.85;margin-top:2px" hidden></p></header>
+<canvas id="steam" aria-hidden="true"></canvas><header><h1>Jehovah <span>Java</span></h1><p>Scripture and testimony</p></header>
 <button id="clear" title="Clear every cup off the screen">Clear</button>
 <button id="gear" title="Settings: the reading voice, the time between cups and the background music" aria-label="Settings">⚙</button>
 <button id="mus" title="Background music: tap to turn it on or off (volume is in Settings)" aria-label="Background music">♪</button>
-<button id="share" title="Share this app: send the link to anyone in a text">Share</button>
+<button id="jjWho" type="button" hidden translate="no"></button><button id="share" title="Share this app: send the link to anyone in a text">Share</button>
 <div id="toast"></div>
 <div id="sets"><div class="card">
   <h2>Settings</h2>
@@ -1199,18 +1201,21 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       if (msg) h += '<div class="note">' + esc(msg) + "</div>";
       if (s && edOk !== false && !edEmail) { if (localStorage.getItem("jj_editor")) h += '<div class="opts"><button type="button" id="edOut">Sign out of editing</button></div>'; }
       else h += edEmail ? '<input id="edCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" style="' + EDS + '"><div class="opts"><button type="button" id="edGo">Sign in</button></div>'
-        : '<input id="edMail" type="email" autocomplete="email" placeholder="Editor email" style="' + EDS + '"><div class="opts"><button type="button" id="edSend">Email me a code</button></div>';
+        : '<input id="edMail" type="email" autocomplete="username" placeholder="Email" style="' + EDS + '"><input id="edPass" type="password" autocomplete="current-password" placeholder="Password (the same as MannaFish)" style="' + EDS + '"><div class="opts"><button type="button" id="edPw">Sign in</button><button type="button" id="edSend">Email me a code instead</button></div>';
       edBox.innerHTML = h;
-      var w = document.getElementById("jjWho"); if (w) { if (s) { w.textContent = "\u2713 Signed in as " + (s.email || "this account") + (edOk === true ? " \u00b7 editor" : ""); w.hidden = false; } else w.hidden = true; } }
+      var w = document.getElementById("jjWho"); if (w) { if (s) { var em = s.email || "?"; w.textContent = em.charAt(0).toUpperCase(); w.title = "Signed in as " + em + (edOk === true ? " (editor)" : ""); w.className = edOk === true ? "ed" : ""; w.hidden = false; } else { w.textContent = "Sign in"; w.title = "Sign in to edit"; w.className = "out"; w.hidden = false; } } }
     function edPost(path, body) { return fetch(SBU + path, { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.error || "failed"); return j; }); }); }
     edBox.addEventListener("click", function (e) {
       var id = e.target.closest("button") && e.target.closest("button").id;
-      if (id === "edSend") { var m = document.getElementById("edMail").value.trim().toLowerCase(); if (!m) return; edBox.querySelector("button").disabled = true;
+      if (id === "edPw") { var m0 = document.getElementById("edMail").value.trim().toLowerCase(), pw = document.getElementById("edPass").value; if (!m0 || !pw) { edRender("Type your email and password."); return; }
+        edPost("/auth/v1/token?grant_type=password", { email: m0, password: pw }).then(function (j) { jjSave(j, m0); edCheck(); }).catch(function (er) { edRender("That email and password did not match (" + er.message + "). You can tap Email me a code instead."); }); }
+      else if (id === "edSend") { var m = document.getElementById("edMail").value.trim().toLowerCase(); if (!m) return; edBox.querySelector("button").disabled = true;
         edPost("/auth/v1/otp", { email: m, create_user: false }).then(function () { edEmail = m; edRender("We emailed a code to " + m + ". Type it here."); }).catch(function (er) { edRender(/rate|seconds/i.test(er.message) ? "Please wait a minute and try again." : "That didn't work: " + er.message); }); }
       else if (id === "edGo") { var c = document.getElementById("edCode").value.trim(); if (!c) return;
         edPost("/auth/v1/verify", { type: "email", email: edEmail, token: c }).then(function (j) { jjSave(j, edEmail); edEmail = ""; edCheck(); })
           .catch(function (er) { edRender("That code didn't work: " + er.message); }); }
       else if (id === "edOut") { try { localStorage.removeItem("jj_editor"); } catch (x) {} edEmail = ""; edCheck(); } });
+    var jw = document.getElementById("jjWho"); if (jw) jw.addEventListener("click", function () { var ps = document.getElementById("ppStart"); if (ps) ps.classList.remove("on"); var g = document.getElementById("gear"); if (g) g.click(); });
     edRender(); edCheck();
     window.__openBlend = openBlend;
     Q.addEventListener("input", draw);
