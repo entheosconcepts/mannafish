@@ -8,5 +8,6 @@
     back.addEventListener('click',function(){ var same=false; try{ same=document.referrer&&new URL(document.referrer).origin===location.origin; }catch(e){} if(same&&history.length>1) history.back(); else location.href=home?'/':'/admin/'; });
     b.appendChild(back);
     if(!home){ var h=document.createElement('a'); h.href='/admin/'; h.textContent='🏠 Admin home'; h.style.cssText=st+';background:#2a3340'; b.appendChild(h); }
+    var lg=document.createElement('a'); lg.href='/'; lg.setAttribute('aria-label','MannaFish home'); lg.style.cssText='margin-left:auto;display:flex;align-items:center'; lg.innerHTML='<img src="/brand/mannafish-wordmark-fish.webp" alt="MannaFish" style="height:28px;width:auto">'; b.appendChild(lg);
     document.body.insertBefore(b,document.body.firstChild); }
   if(document.body) go(); else document.addEventListener('DOMContentLoaded',go); })();
