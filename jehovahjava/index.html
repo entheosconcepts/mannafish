@@ -1215,7 +1215,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
         edPost("/auth/v1/verify", { type: "email", email: edEmail, token: c }).then(function (j) { jjSave(j, edEmail); edEmail = ""; edCheck(); })
           .catch(function (er) { edRender("That code didn't work: " + er.message); }); }
       else if (id === "edOut") { try { localStorage.removeItem("jj_editor"); } catch (x) {} edEmail = ""; edCheck(); } });
-    var jw = document.getElementById("jjWho"); if (jw) jw.addEventListener("click", function () { var ps = document.getElementById("ppStart"); if (ps) ps.classList.remove("on"); var g = document.getElementById("gear"); if (g) g.click(); });
+    var jw = document.getElementById("jjWho"); if (jw) jw.addEventListener("click", function () { var ps = document.getElementById("ppStart"); if (ps) ps.classList.remove("on"); var g = document.getElementById("gear"); if (g) g.click(); setTimeout(function () { try { edBox.scrollIntoView({ block: "start" }); var m = document.getElementById("edMail"); if (m) m.focus({ preventScroll: true }); } catch (e) {} }, 250); });
     edRender(); edCheck();
     window.__openBlend = openBlend;
     Q.addEventListener("input", draw);
