@@ -306,6 +306,12 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <h3>Save for offline</h3>
   <div class="opts" id="setOff"></div>
   <div class="note" id="setOffNote"></div>
+  <h3>Updates</h3>
+  <div class="opts"><button type="button" id="setUpd">Download updates from the server<small>Saves the newest prayers, scriptures and quotes on this phone</small></button></div>
+  <div class="note" id="setUpdNote"></div>
+  <h3>Editors</h3>
+  <div id="edBox"></div>
+  <div class="note">For the people who add to or change the prayers, scriptures and quotes. Everyone else can skip this.</div>
   <h3>Start when I open it</h3>
   <div class="opts" id="setAuto"></div>
   <div class="note">Off: it waits for you to tap Play. On: it starts reading by itself when you open the app.</div>
@@ -336,7 +342,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 </div></div>
 <div id="blend" role="dialog" aria-label="Blend list"><div class="card"><h2 id="blendH"></h2><p id="blendP"></p>
   <div class="row2"><button class="btn" id="blendOwn" type="button">Write your own</button><button class="btn o" id="blendClose" type="button">Close</button></div>
-  <div id="blendAdd" hidden><textarea id="blendAddT" maxlength="600" placeholder="Add a quote to the Overcomer's Blend" style="width:100%;min-height:70px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00"></textarea><div class="row2"><button class="btn" id="blendAddB" type="button">Add quote</button><span id="blendMsg" class="rnote" style="font-size:13px"></span></div></div>
+  <div id="blendAdd" hidden><textarea id="blendAddT" maxlength="600" placeholder="Add a quote to the Overcomer's Blend" style="width:100%;min-height:70px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00"></textarea><input id="blendAddR" hidden maxlength="60" placeholder="Where it is found, like John 3:16" style="width:100%;margin-top:8px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00"><div class="row2"><button class="btn" id="blendAddB" type="button">Add</button><span id="blendMsg" class="rnote" style="font-size:13px"></span></div></div>
   <input type="search" id="blendQ" placeholder="Search this blend" aria-label="Search this blend"><div id="blendL"></div></div></div>
 <script>
 /* Ken, 18 Dec: "I want an x at top right to close windows like this in the app" */
@@ -1124,8 +1130,8 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     }, true);
     var sheet = document.getElementById("blend"), L = document.getElementById("blendL"), Q = document.getElementById("blendQ"), cur = null;
     function itemsOf(k) {
-      if (k === "r") return (D.prayers || []).map(function (q) { return { kind: "r", text: q.text }; });
-      if (k === "s") { var seen = {}; return scripts().filter(function (v) { var q = sameKey(v.text); if (seen[q]) return false; seen[q] = 1; return true; }).map(function (v) { return { kind: "s", text: v.text, ref: v.ref }; }); }
+      if (k === "r") return (D.prayers || []).map(function (q) { return { kind: "r", text: q.text, id: q.id }; });
+      if (k === "s") { var seen = {}; return scripts().filter(function (v) { var q = sameKey(v.text); if (seen[q]) return false; seen[q] = 1; return true; }).map(function (v) { return { kind: "s", text: v.text, ref: v.ref, id: v.id }; }); }
       return (D.testimonies || []).map(function (t) { return { kind: "t", text: t.text, id: t.id }; });
     }
     function draw() {
@@ -1139,27 +1145,72 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       if (k === "r" && !(D.prayers || []).length) { tabNote("Prayers are being added. Check back soon."); return; }
       cur = { k: k, items: itemsOf(k) }; document.getElementById("blendH").textContent = BRAND[k][0] + " (" + cur.items.length + ")";
       document.getElementById("blendP").textContent = "Tap Keep to put one in your Signature Blend. Your own words live there too, and you can change them.";
-      Q.value = ""; cur.admin = false; document.getElementById("blendAdd").hidden = true; draw(); sheet.classList.add("on");
-      if (k === "t") ocAdmin();
+      Q.value = ""; cur.admin = false; document.getElementById("blendAdd").hidden = true; document.getElementById("blendAddR").hidden = true; draw(); sheet.classList.add("on");
+      ocAdmin(k);
     }
-    /* Ken only: the Overcomer's Blend can be added to and edited by the owner (the server checks the admin key; nobody else sees the buttons) */
-    var ocKey = "", ocMsg = document.getElementById("blendMsg");
-    function ocFetch(opt) { return fetch("/api/overcomer", { method: opt ? "POST" : "GET", headers: { "content-type": "application/json", "x-mf-key": ocKey }, body: opt ? JSON.stringify(opt) : undefined }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || "failed"); return j; }); }); }
-    function ocApply(list) { D.testimonies = list.map(function (q) { return { text: q.text, id: q.id }; }); var em = document.querySelector("#popT .cnt"); if (em) em.textContent = D.testimonies.length + " quotes";
-      if (cur && cur.k === "t") { cur.items = itemsOf("t"); document.getElementById("blendH").textContent = BRAND.t[0] + " (" + cur.items.length + ")"; draw(); } }
-    function ocAdmin() {
+    /* Ken, 26 Dec: the editors (Ken and Gabriel) can add to, change and delete the Prayers, Scriptures and Quotes. They sign in once under Settings with an emailed code;
+       the server checks the email (nobody else sees the buttons, and the server refuses everyone else). The lists are saved on the phone too, so they work with no internet. */
+    var SBU = "https://oblttpxqjvaglwfdszdg.supabase.co", SBK = "sb_publishable_Nl4EDkBHlrnEqFVcL_oGvQ_J-X-t3Wc";
+    var ocKey = "", ocMsg = document.getElementById("blendMsg"), PH = { t: "Add a quote to the Overcomer's Blend", r: "Add a prayer", s: "Add a scripture (write the words here)" };
+    /* the phone is already signed in to the free account to open the app (the sb-... key), so that sign-in is used first; the code box in Settings is for a different editor address */
+    function jjSess() { try { var j = JSON.parse(localStorage.getItem("jj_editor") || "null"); if (j && j.access_token) return j;
+      var o = JSON.parse(localStorage.getItem("sb-oblttpxqjvaglwfdszdg-auth-token") || "null"); if (o && o.access_token) return { access_token: o.access_token, refresh_token: o.refresh_token, expires_at: o.expires_at, email: (o.user && o.user.email) || "" }; } catch (e) {} return null; }
+    function jjSave(j, em) { var o = jjSess() || {}; try { localStorage.setItem("jj_editor", JSON.stringify({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || em || o.email || "" })); } catch (e) {} }
+    function jjTok() {
+      var s = jjSess(); if (!s) return Promise.resolve("");
+      if (s.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(s.access_token);
+      return fetch(SBU + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.access_token) return s.access_token; jjSave(j, s.email); return j.access_token; }).catch(function () { return s.access_token; });
+    }
+    function jjHdr() { return jjTok().then(function (t) { var h = { "content-type": "application/json" }; if (ocKey) h["x-mf-key"] = ocKey; if (t) h.authorization = "Bearer " + t; return h; }); }
+    function ocFetch(opt) { return jjHdr().then(function (h) { return fetch("/api/overcomer", { method: "POST", headers: h, body: JSON.stringify(opt) }); }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || "failed"); return j; }); }); }
+    function ocApply(k, list) {
+      if (k === "t") D.testimonies = list.map(function (q) { return { text: q.text, id: q.id }; });
+      else if (k === "r") D.prayers = list.map(function (q) { return { text: q.text, id: q.id }; });
+      else { D.verses = list.map(function (q) { return { ref: q.ref || "", text: q.text, id: q.id }; }); D.prophecies = []; }
+      try { store.set("jj_srv_" + k, JSON.stringify(list)); } catch (e) {}
+      var em = document.querySelector("#" + TABS[k] + " .cnt"), n = (k === "s" ? scripts() : k === "r" ? D.prayers : D.testimonies).length; if (em) em.textContent = n + " " + { t: "quotes", r: "prayers", s: "scriptures" }[k];
+      if (cur && cur.k === k) { cur.items = itemsOf(k); document.getElementById("blendH").textContent = BRAND[k][0] + " (" + cur.items.length + ")"; draw(); } }
+    function ocAdmin(k) {
       try { ocKey = localStorage.getItem("mf-admin-key") || localStorage.getItem("mf-admin-k") || ""; } catch (e) { ocKey = ""; }
-      /* Ken, 24 Dec: signed in as Ken, no admin password to type: ask the server (it only says yes to his account) */
-      if (!ocKey) { var tk = ""; try { var o = JSON.parse(localStorage.getItem("sb-oblttpxqjvaglwfdszdg-auth-token") || "null"); tk = o && o.access_token || ""; } catch (e) {}
-        if (!tk) return; fetch("/api/admin-auto", { headers: { authorization: "Bearer " + tk }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (j) { if (!j || !j.key) return; ocKey = j.key; try { localStorage.setItem("mf-admin-key", j.key); localStorage.setItem("mf-admin-auto", "1"); } catch (e) {} ocAdmin(); }).catch(function () {}); return; }
-      fetch("/api/overcomer?admin=1", { headers: { "x-mf-key": ocKey } }).then(function (r) { if (!r.ok) throw 0; return fetch("/api/overcomer").then(function (x) { return x.json(); }); })
-        .then(function (j) { if (j && j.quotes) return j.quotes; return ocFetch({ action: "seed", texts: (D.testimonies || []).map(function (t) { return t.text; }) }).then(function (z) { return z.quotes; }); })
-        .then(function (list) { if (!cur || cur.k !== "t") return; cur.admin = true; document.getElementById("blendAdd").hidden = false; ocApply(list); }).catch(function () {});
+      jjHdr().then(function (h) { if (!ocKey && !h.authorization) return null;
+        return fetch("/api/overcomer?admin=1", { headers: h }).then(function (r) { if (!r.ok) throw 0; return fetch("/api/overcomer?kind=" + k).then(function (x) { return x.json(); }); }); })
+        .then(function (j) { if (!j) return null; if (j.quotes) return j.quotes; return ocFetch({ kind: k, action: "seed", items: itemsOf(k).map(function (it) { return { text: it.text, ref: it.ref }; }) }).then(function (z) { return z.quotes; }); })
+        .then(function (list) { if (!list || !cur || cur.k !== k) return; cur.admin = true; document.getElementById("blendAdd").hidden = false; document.getElementById("blendAddT").placeholder = PH[k]; document.getElementById("blendAddR").hidden = k !== "s"; ocApply(k, list); }).catch(function () {});
     }
-    document.getElementById("blendAddB").addEventListener("click", function () { var t = document.getElementById("blendAddT"); if (!t.value.trim()) return; ocMsg.textContent = "Saving…";
-      ocFetch({ action: "add", text: t.value }).then(function (z) { t.value = ""; ocMsg.textContent = "Added."; ocApply(z.quotes); }).catch(function (e) { ocMsg.textContent = e.message; }); });
-    fetch("/api/overcomer").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.quotes) && j.quotes.length) ocApply(j.quotes); }).catch(function () {});
+    document.getElementById("blendAddB").addEventListener("click", function () { var t = document.getElementById("blendAddT"), rf = document.getElementById("blendAddR"), k = cur && cur.k; if (!k || !t.value.trim()) return; ocMsg.textContent = "Saving…";
+      ocFetch({ kind: k, action: "add", text: t.value, ref: rf.value }).then(function (z) { t.value = ""; rf.value = ""; ocMsg.textContent = "Added."; ocApply(k, z.quotes); }).catch(function (e) { ocMsg.textContent = e.message; }); });
+    /* the saved copy on this phone first (so it works with no internet), then the server's newest */
+    ["t", "r", "s"].forEach(function (k) { try { var c = JSON.parse(store.get("jj_srv_" + k, "null")); if (Array.isArray(c) && c.length) ocApply(k, c); } catch (e) {} });
+    function jjSync() { return fetch("/api/overcomer?all=1", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { ["t", "r", "s"].forEach(function (k) { if (j && j.all && Array.isArray(j.all[k]) && j.all[k].length) ocApply(k, j.all[k]); }); store.set("jj_srv_at", String(Date.now())); return true; }); }
+    jjSync().catch(function () {});
+    window.__jjSync = jjSync; window.__jjSess = jjSess;
+    /* Settings: Updates and Editors */
+    var upBtn = document.getElementById("setUpd"), upNote = document.getElementById("setUpdNote"), edBox = document.getElementById("edBox");
+    function upShow() { var t = +store.get("jj_srv_at", "0"); upNote.textContent = t ? "Last updated " + new Date(t).toLocaleString() + ". It is saved on this phone, so it works with no internet." : "Not downloaded yet. Tap the button while you are online."; }
+    upBtn.addEventListener("click", function () { upNote.textContent = "Downloading…"; jjSync().then(upShow).catch(function () { upNote.textContent = "Can't reach the server just now. Try again when you are online."; }); });
+    upShow();
+    var EDS = "width:100%;margin:6px 0;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00", edEmail = "";
+    var edOk = null;
+    function edCheck() { var h0 = jjSess(); if (!h0) { edOk = null; edRender(); return; } jjHdr().then(function (h) { return fetch("/api/overcomer?admin=1", { headers: h }); }).then(function (r) { edOk = r.ok; edRender(); }).catch(function () { edOk = null; edRender(); }); }
+    function edRender(msg) {
+      var s = jjSess(), h = "";
+      if (s) h += '<div class="note">Signed in as <b>' + esc(s.email || "this account") + "</b>. " + (edOk === true ? "You can edit. Double-tap Prayers, Scriptures or Overcomer's Blend to add, change or delete." : edOk === false ? "This address is not on the editors list, so it can't edit. Use another address below." : "") + "</div>";
+      if (msg) h += '<div class="note">' + esc(msg) + "</div>";
+      if (s && edOk !== false && !edEmail) { if (localStorage.getItem("jj_editor")) h += '<div class="opts"><button type="button" id="edOut">Sign out of editing</button></div>'; }
+      else h += edEmail ? '<input id="edCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" style="' + EDS + '"><div class="opts"><button type="button" id="edGo">Sign in</button></div>'
+        : '<input id="edMail" type="email" autocomplete="email" placeholder="Editor email" style="' + EDS + '"><div class="opts"><button type="button" id="edSend">Email me a code</button></div>';
+      edBox.innerHTML = h; }
+    function edPost(path, body) { return fetch(SBU + path, { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.error || "failed"); return j; }); }); }
+    edBox.addEventListener("click", function (e) {
+      var id = e.target.closest("button") && e.target.closest("button").id;
+      if (id === "edSend") { var m = document.getElementById("edMail").value.trim().toLowerCase(); if (!m) return; edBox.querySelector("button").disabled = true;
+        edPost("/auth/v1/otp", { email: m, create_user: false }).then(function () { edEmail = m; edRender("We emailed a code to " + m + ". Type it here."); }).catch(function (er) { edRender(/rate|seconds/i.test(er.message) ? "Please wait a minute and try again." : "That didn't work: " + er.message); }); }
+      else if (id === "edGo") { var c = document.getElementById("edCode").value.trim(); if (!c) return;
+        edPost("/auth/v1/verify", { type: "email", email: edEmail, token: c }).then(function (j) { jjSave(j, edEmail); edEmail = ""; edCheck(); })
+          .catch(function (er) { edRender("That code didn't work: " + er.message); }); }
+      else if (id === "edOut") { try { localStorage.removeItem("jj_editor"); } catch (x) {} edEmail = ""; edCheck(); } });
+    edRender(); edCheck();
     window.__openBlend = openBlend;
     Q.addEventListener("input", draw);
     document.getElementById("blendClose").addEventListener("click", function () { sheet.classList.remove("on"); });
@@ -1170,10 +1221,10 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       if (r != null && cur.items[r]) { var it = cur.items[r]; sheet.classList.remove("on"); reader.run([{ label: label(it), text: speech(it), show: show(it) }]); }
       if (h != null && cur.items[h] && window.__heartTog) { window.__heartTog(cur.items[h]); draw(); }
       var ed = e.target.getAttribute && e.target.getAttribute("data-e"), dl = e.target.getAttribute && e.target.getAttribute("data-d"), sv = e.target.getAttribute && e.target.getAttribute("data-sv");
-      if (ed != null && cur.items[ed]) { var row = e.target.closest(".it"), q = cur.items[ed]; row.innerHTML = '<textarea style="width:100%;min-height:90px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:17px Georgia,serif;background:#fff;color:#3a1d00" maxlength="600">' + esc(q.text) + '</textarea><div class="row2"><button class="btn" data-sv="' + ed + '" type="button">Save</button><button class="btn o" data-cx="1" type="button">Cancel</button></div>'; }
+      if (ed != null && cur.items[ed]) { var row = e.target.closest(".it"), q = cur.items[ed]; row.innerHTML = '<textarea style="width:100%;min-height:90px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:17px Georgia,serif;background:#fff;color:#3a1d00" maxlength="600">' + esc(q.text) + '</textarea>' + (cur.k === "s" ? '<input class="edref" maxlength="60" value="' + esc(q.ref || "") + '" placeholder="Where it is found" style="width:100%;margin-top:8px;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00">' : "") + '<div class="row2"><button class="btn" data-sv="' + ed + '" type="button">Save</button><button class="btn o" data-cx="1" type="button">Cancel</button></div>'; }
       if (e.target.getAttribute && e.target.getAttribute("data-cx")) draw();
-      if (sv != null && cur.items[sv]) { var ta = e.target.closest(".it").querySelector("textarea"); ocFetch({ action: "edit", id: cur.items[sv].id, text: ta.value }).then(function (z) { ocApply(z.quotes); }).catch(function (er) { ocMsg.textContent = er.message; }); }
-      if (dl != null && cur.items[dl] && confirm("Delete this quote?")) ocFetch({ action: "delete", id: cur.items[dl].id }).then(function (z) { ocApply(z.quotes); }).catch(function (er) { ocMsg.textContent = er.message; });
+      if (sv != null && cur.items[sv]) { var ta = e.target.closest(".it").querySelector("textarea"); var rr = e.target.closest(".it").querySelector(".edref"), k = cur.k; ocFetch({ kind: k, action: "edit", id: cur.items[sv].id, text: ta.value, ref: rr ? rr.value : "" }).then(function (z) { ocApply(k, z.quotes); }).catch(function (er) { ocMsg.textContent = er.message; }); }
+      if (dl != null && cur.items[dl] && confirm("Delete this one?")) { var k2 = cur.k; ocFetch({ kind: k2, action: "delete", id: cur.items[dl].id }).then(function (z) { ocApply(k2, z.quotes); }).catch(function (er) { ocMsg.textContent = er.message; }); }
     });
   })();
   function wholeList() {
