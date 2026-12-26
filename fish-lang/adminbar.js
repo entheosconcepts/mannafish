@@ -16,13 +16,13 @@
       +'.mfadm .p{position:absolute;left:0;bottom:44px;width:min(290px,86vw);max-height:70vh;overflow:auto;background:#15191f;color:#eaf0f0;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px;box-shadow:0 20px 50px -10px #000}'
       +'.mfadm.hd>button{display:none}.mfadm.hd .p{position:fixed;left:auto;right:12px;bottom:auto}.mfadm .p[hidden]{display:none}.mfadm .p a,.mfadm .p button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;text-decoration:none;padding:9px 10px;border-radius:10px;font:700 .9rem Archivo,system-ui,sans-serif;cursor:pointer}'
       +'.mfadm .p a:hover,.mfadm .p button:hover{background:rgba(255,255,255,.08)}.mfadm .p small{display:block;color:#9fb2b6;font-weight:400;font-size:.76rem}.mfadm .p hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:6px 0}'
-      +'.mfadm .p .u{color:#f5d76e}';
+      +'.mfadm .p .u{color:#f5d76e}.mfadm .p .hdr{position:sticky;top:-8px;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#15191f;margin:-8px -8px 4px;padding:10px 10px 8px;border-bottom:1px solid rgba(255,255,255,.15)}.mfadm .p .hdr button{width:auto;background:#c0392b;color:#fff;padding:7px 13px;border-radius:999px}';
     document.head.appendChild(s); }
   var EL=null;
   function dots(){ return document.getElementById('dots')||document.getElementById('mfDots'); }
   /* Ken, 23 Dec: "move the admin button to go underneath the 3 dots": on pages that have the ••• button, Admin is a line in its menu and opens the list right under the dots */
   function panel(){ if(!ls('mf-admin-key')) return toggle(); if(!on()){ ls('mf-admin-on','1'); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }
-    if(!EL) return; var p=EL.querySelector('.p'), d=dots(); fill(p); p.hidden=false; EL.classList.toggle('hd',!!d);
+    if(!EL) return; var p=EL.querySelector('.p'), d=dots(); if(!p.hidden&&!window.__mfAdmJust){ p.hidden=true; return; } fill(p); p.hidden=false; EL.classList.toggle('hd',!!d);
     if(d){ var r=d.getBoundingClientRect(); p.style.top=Math.max(8,Math.round(r.bottom+6))+'px'; p.style.maxHeight='calc(100vh - '+(Math.round(r.bottom)+20)+'px)'; }
     setTimeout(function(){ document.addEventListener('click',function c(e){ if(!e.target.closest('.mfadm')){ p.hidden=true; document.removeEventListener('click',c); } }); },0); }
   function owner(){ return on()||ls('mf-admin-auto')==='1'; }
@@ -49,13 +49,14 @@
     EL.innerHTML='<button type="button" data-a="tog" aria-expanded="false">🛠 Admin</button><div class="p" hidden></div>'; document.body.appendChild(EL);
     EL.addEventListener('click',function(e){ var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, p=EL.querySelector('.p');
       if(a==='tog'){ var open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',String(open)); if(open) fill(p); }
+      else if(a==='close'){ p.hidden=true; var tb=EL.querySelector('[data-a=tog]'); if(tb) tb.setAttribute('aria-expanded','false'); }
       else if(a==='user'){ toggle(); }
       else if(a==='out'){ logout(); }
       else if(a==='fb'&&window.MFfeedback){ p.hidden=true; MFfeedback.open(); } }); }
   function fill(p){ var f=window.MFadminFish?window.MFadminFish():null, ed='';
     if(f&&f.word){ var k=String(f.key||''), set=/^D\d/.test(k)?'daily':/^[WX]\d/.test(k)?'new':'';
       ed='<a href="/edit/?find='+encodeURIComponent(f.word)+(set?'&set='+set:'&code=en')+'">✏️ Edit this fish: '+esc(f.word)+'<small>Word size, place, lines, on the edit sheet</small></a><hr>'; }
-    p.innerHTML=ed
+    p.innerHTML='<div class="hdr"><b>🛠 Admin</b><button type="button" data-a="close">✕ Hide</button></div>'+ed
       +'<a href="/admin/">🏠 MannaFish dashboard<small>Everything in one place</small></a><hr>'
       +'<a href="/edit/">✏️ Edit sheet<small>Every fish; templates for word size and place</small></a><a href="/infra/">📊 Infrastructure<small>Sign-ups, running costs, sponsors</small></a><a href="/edit/rule/">⚙️ Fish rule tool<small>Word size by letters, live samples, save</small></a>'
       +'<a href="/fish/review/">✅ Review all fish<small>Tick Edit or Remove on every fish</small></a>'
