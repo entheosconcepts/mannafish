@@ -110,6 +110,7 @@ html[data-heard] .dots{display:flex}
 #sets h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
 #sets .opts{display:flex;flex-wrap:wrap;gap:8px}
 #sets .opts button{border:1.5px solid #c9a24a;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;background:#fff;color:#3a1d00;text-align:left}
+#jjSign .opts{display:flex;flex-wrap:wrap;gap:8px}#jjSign .opts button{border:1.5px solid #c9a24a;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;background:#fff;color:#3a1d00;text-align:left}#jjSign .note{font-size:14px;margin:6px 0}
 #sets .opts button small{display:block;font-weight:500;font-size:12px;opacity:.75}
 #sets .opts button.on{background:#f6dfb8;border-color:#c27c38}
 #sets .note{font-size:13px;opacity:.8;margin-top:6px}
@@ -294,6 +295,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 <button id="mus" title="Background music: tap to turn it on or off (volume is in Settings)" aria-label="Background music">♪</button>
 <button id="jjWho" type="button" hidden translate="no"></button><button id="share" title="Share this app: send the link to anyone in a text">Share</button>
 <div id="toast"></div>
+<div id="jjSign" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(10,6,4,.72);align-items:center;justify-content:center;padding:16px"><div style="background:#fffaf0;color:#2b1a0e;border-radius:22px;padding:20px;width:100%;max-width:360px;max-height:90vh;overflow:auto"><h2 style="margin:0 0 6px;font:800 22px Georgia,serif">Sign in</h2><div id="jjSignBox"></div><button type="button" id="jjSignX" style="margin-top:10px;border:0;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;background:#6b4226;color:#fff">Close</button></div></div>
 <div id="sets"><div class="card">
   <h2>Settings</h2>
   <h3>Scene</h3>
@@ -329,6 +331,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <div class="opts" id="setMusKind" style="margin-top:8px"></div>
   <div class="vol"><span>Volume</span><input type="range" id="musVol" min="5" max="100" step="5" title="Background music volume" aria-label="Background music volume"><span id="musPct"></span></div>
   <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a cup is being read. The ♪ button at the top turns it on and off.</div>
+  <div class="note" id="jjVer" style="opacity:.6;font-size:12px">App version: 26 Dec, 6</div>
   <button class="done" id="setsDone" title="Close settings">Done</button>
 </div></div>
 <div id="mine" role="dialog" aria-label="Create your own"><div class="card">
@@ -1193,8 +1196,8 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
     upBtn.addEventListener("click", function () { upNote.textContent = "Downloading…"; jjSync().then(upShow).catch(function () { upNote.textContent = "Can't reach the server just now. Try again when you are online."; }); });
     upShow();
     var EDS = "width:100%;margin:6px 0;border:1.5px solid #c9a24a;border-radius:12px;padding:10px;font:16px Georgia,serif;background:#fff;color:#3a1d00", edEmail = "";
-    var edOk = null;
-    function edCheck() { var h0 = jjSess(); if (!h0) { edOk = null; edRender(); return; } jjHdr().then(function (h) { return fetch("/api/overcomer?admin=1", { headers: h }); }).then(function (r) { edOk = r.ok; edRender(); }).catch(function () { edOk = null; edRender(); }); }
+    var edOk = null; function jS_open() { var q = document.getElementById("jjSign"); return q && q.style.display === "flex"; }
+    function edCheck() { var h0 = jjSess(); if (!h0) { edOk = null; edRender(); return; } jjHdr().then(function (h) { return fetch("/api/overcomer?admin=1", { headers: h }); }).then(function (r) { edOk = r.ok; edRender(); if (r.ok && jS_open()) setTimeout(function () { jjSignClose(); }, 1400); }).catch(function () { edOk = null; edRender(); }); }
     function edRender(msg) {
       var s = jjSess(), h = "";
       if (s) h += '<div class="note">Signed in as <b>' + esc(s.email || "this account") + "</b>. " + (edOk === true ? "You can edit. Double-tap Prayers, Scriptures or Overcomer's Blend to add, change or delete." : edOk === false ? "This address is not on the editors list, so it can't edit. Use another address below." : "") + "</div>";
@@ -1215,7 +1218,10 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
         edPost("/auth/v1/verify", { type: "email", email: edEmail, token: c }).then(function (j) { jjSave(j, edEmail); edEmail = ""; edCheck(); })
           .catch(function (er) { edRender("That code didn't work: " + er.message); }); }
       else if (id === "edOut") { try { localStorage.removeItem("jj_editor"); } catch (x) {} edEmail = ""; edCheck(); } });
-    var jw = document.getElementById("jjWho"); if (jw) jw.addEventListener("click", function () { var ps = document.getElementById("ppStart"); if (ps) ps.classList.remove("on"); var g = document.getElementById("gear"); if (g) g.click(); setTimeout(function () { try { edBox.scrollIntoView({ block: "start" }); var m = document.getElementById("edMail"); if (m) m.focus({ preventScroll: true }); } catch (e) {} }, 250); });
+    var jw = document.getElementById("jjWho"), jS = document.getElementById("jjSign"), jB = document.getElementById("jjSignBox"), edHome = edBox.parentNode, edNext = edBox.nextSibling;
+    function jjSignClose() { jS.style.display = "none"; edHome.insertBefore(edBox, edNext); }
+    document.getElementById("jjSignX").addEventListener("click", jjSignClose);
+    if (jw) jw.addEventListener("click", function () { var ps = document.getElementById("ppStart"); if (ps) ps.classList.remove("on"); jB.appendChild(edBox); jS.style.display = "flex"; edRender(); edCheck(); setTimeout(function () { var m = document.getElementById("edMail"); if (m) try { m.focus(); } catch (e) {} }, 200); });
     edRender(); edCheck();
     window.__openBlend = openBlend;
     Q.addEventListener("input", draw);
