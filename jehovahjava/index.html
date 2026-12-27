@@ -277,7 +277,9 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 #ppMid.has{opacity:0}
 
 /* Ken, 18 Dec: an X at the top right to close these windows */
-#setsBack{position:sticky;top:0;float:left;z-index:3;height:38px;margin:-4px 10px 0 -4px;border:0;border-radius:999px;padding:0 16px;background:#6b4226;color:#fff;font:800 16px system-ui,sans-serif}
+#sets .card,#blend .card,#mine .card{max-height:86vh;max-height:86dvh}
+body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
+.sheetBack{position:sticky;top:0;float:left;z-index:3;height:38px;margin:-4px 10px 0 -4px;border:0;border-radius:999px;padding:0 16px;background:#6b4226;color:#fff;font:800 16px system-ui,sans-serif}
 .xclose{position:sticky;top:0;float:right;z-index:3;width:38px;height:38px;margin:-4px -4px 0 8px;border:0;border-radius:50%;background:rgba(58,29,0,.12);color:#3a1d00;font-size:20px;font-weight:800;line-height:38px;padding:0;cursor:pointer}
 </style>
 </head>
@@ -298,7 +300,6 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
 <div id="toast"></div>
 <div id="jjSign" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(10,6,4,.72);align-items:center;justify-content:center;padding:16px"><div style="background:#fffaf0;color:#2b1a0e;border-radius:22px;padding:20px;width:100%;max-width:360px;max-height:90vh;overflow:auto"><h2 style="margin:0 0 6px;font:800 22px Georgia,serif">Sign in</h2><div id="jjSignBox"></div><button type="button" id="jjSignX" style="margin-top:10px;border:0;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;background:#6b4226;color:#fff">Close</button></div></div>
 <div id="sets"><div class="card">
-  <button type="button" id="setsBack" aria-label="Back to the app">&#8249; Back</button>
   <h2>Settings</h2>
   <h3>Scene</h3>
   <div class="opts" id="setScene"></div>
@@ -334,7 +335,7 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   <div class="vol"><span>Volume</span><input type="range" id="musVol" min="5" max="100" step="5" title="Background music volume" aria-label="Background music volume"><span id="musPct"></span></div>
   <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a cup is being read. The ♪ button at the top turns it on and off.</div>
   <button class="done" id="setsDone" title="Close settings">Done</button>
-  <div id="jjVer" style="text-align:center;font:700 17px system-ui,sans-serif;margin-top:14px;opacity:.85">App version: 26 Dec, 10</div>
+  <div id="jjVer" style="text-align:center;font:700 17px system-ui,sans-serif;margin-top:14px;opacity:.85">App version: 26 Dec, 11</div>
 </div></div>
 <div id="mine" role="dialog" aria-label="Create your own"><div class="card">
   <h2>Create your own</h2>
@@ -357,7 +358,10 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
   var sh = document.getElementById(p[0]), card = sh && sh.querySelector(".card"); if (!card) return;
   var b = document.createElement("button"); b.type = "button"; b.className = "xclose"; b.setAttribute("aria-label", "Close"); b.title = "Close"; b.textContent = "\u2715";
   b.addEventListener("click", function () { var c = document.getElementById(p[1]); if (c) c.click(); else sh.classList.remove("on"); });
-  card.insertBefore(b, card.firstChild); }); })();
+  card.insertBefore(b, card.firstChild);
+  var bk = document.createElement("button"); bk.type = "button"; bk.className = "sheetBack"; bk.setAttribute("aria-label", "Back to the app"); bk.textContent = "\u2039 Back";
+  bk.addEventListener("click", function () { var c = document.getElementById(p[1]); if (c) c.click(); else sh.classList.remove("on"); });
+  card.insertBefore(bk, card.firstChild); }); })();
 </script>
 <div id="install"><button title="Close this tip" aria-label="Close">✕</button>To keep Jehovah Java on your home screen, tap the Share button <b>⬆︎</b> at the bottom of Safari, then <b>Add to Home Screen</b>.</div>
 <div id="scene" aria-hidden="true"></div>
@@ -1210,7 +1214,6 @@ html[data-day] .k::before,html[data-day] .k::after{filter:blur(2.5px) drop-shado
       edBox.innerHTML = h;
       var w = document.getElementById("jjWho"); if (w) { if (s) { var em = s.email || "?"; w.textContent = em.charAt(0).toUpperCase(); w.title = "Signed in as " + em + (edOk === true ? " (editor)" : ""); w.className = edOk === true ? "ed" : ""; w.hidden = false; } else { w.textContent = "Sign in"; w.title = "Sign in to edit"; w.className = "out"; w.hidden = false; } } }
     function edPost(path, body) { return fetch(SBU + path, { method: "POST", headers: { apikey: SBK, "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.error || "failed"); return j; }); }); }
-    document.getElementById("setsBack").addEventListener("click", function () { document.getElementById("setsDone").click(); });
     edBox.addEventListener("submit", function (e) { e.preventDefault(); });
     edBox.addEventListener("click", function (e) {
       var id = e.target.closest("button") && e.target.closest("button").id;
