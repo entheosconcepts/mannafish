@@ -78,6 +78,7 @@ details>summary{cursor:pointer;color:var(--dim);font-weight:700;margin:14px 0 8p
 .tg:checked{background:var(--blue2)}.tg:checked::after{transform:translateX(20px)}
 .segs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.segs button{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 11px;font-weight:700;font-size:.84rem;cursor:pointer}
 .segs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+body.boldtxt .prev{font-weight:700}
 .prev{font-family:var(--ff,'Spectral',Georgia,serif);font-size:var(--fs,1.18rem);line-height:var(--lh,1.85);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 6px}
 .prev sup{font:700 .66rem 'Archivo',sans-serif;color:var(--dim);margin-right:3px}.novn .prev sup{display:none}
 input[type=range]{width:46%;accent-color:var(--blue2)}
@@ -297,7 +298,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
   function rawSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} touch('set'); }
   function mode(){ if(raw('mf-mode','dark')==='light') document.documentElement.setAttribute('data-mode','light'); else document.documentElement.removeAttribute('data-mode'); }
   function preview(){ var st=document.documentElement.style, z=SET('size',0); if(z) st.setProperty('--fs',z+'px'); else st.removeProperty('--fs');
-    st.setProperty('--ff',FONTS[SET('font','serif')]||FONTS.serif); st.setProperty('--lh',LH[SET('line','normal')]||1.85); document.body.classList.toggle('novn',!SET('vnum',true)); mode(); }
+    st.setProperty('--ff',FONTS[SET('font','serif')]||FONTS.serif); st.setProperty('--lh',LH[SET('line','normal')]||1.85); document.body.classList.toggle('novn',!SET('vnum',true)); document.body.classList.toggle('boldtxt',!!SET('bold',false)); mode(); }
   function tg(k,d,title,sub){ var on=k==='layout_lines'?SET('layout','para')==='lines':SET(k,d);   // "each verse on its own line" is kept as layout: "lines"
     return '<label class="opt"><span class="l"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" class="tg" data-k="'+k+'"'+(on?' checked':'')+'></label>'; }
   function seg(k,d,title,opts,sub,store){ var cur=store?raw(store,d):SET(k,d); return '<div class="opt"><span class="l"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="segs">'+opts.map(function(o){ return '<button type="button" data-seg="'+k+'" data-v="'+o[0]+'"'+(store?' data-store="'+store+'"':'')+' aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'; }).join('')+'</span></div>'; }
@@ -313,7 +314,8 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
       +'<div class="opt"><span class="l"><b>Reading voice</b><small>The voice that reads the devotional to you</small></span><select id="stVox">'+VOX.map(function(x){ return '<option value="'+x[0]+'"'+(raw('mf-voice','sage')===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select></div>'
       +seg('speed','1.25','Listening speed',[['0.75','0.75x'],['1','1x'],['1.25','1.25x'],['1.5','1.5x']],'','mf-speed')
       +'<h3>Reading</h3><div class="prev"><sup>1</sup>In the beginning was the Word, and the Word was with God, and the Word was God. <sup>2</sup>The same was in the beginning with God.</div>'
-      +'<div class="opt"><span class="l"><b>Text size</b><small id="szV">'+(SET('size',0)?z+' px':'Standard')+'</small></span><input type="range" id="sz" min="14" max="30" step="1" value="'+z+'" aria-label="Text size"></div>'
+      +'<div class="opt"><span class="l"><b>Text size</b><small id="szV">'+(SET('size',0)?z+' px':'Standard')+'</small></span><input type="range" id="sz" min="14" max="48" step="1" value="'+z+'" aria-label="Text size"></div>'
+      +tg('bold',false,'Bold text','Heavier letters for easier reading')
       +seg('font','serif','Font',[['serif','Book'],['sans','Clean'],['classic','Classic']])
       +seg('line','normal','Line spacing',[['compact','Tight'],['normal','Normal'],['roomy','Roomy']])
       +tg('vnum',true,'Verse numbers')
@@ -350,7 +352,7 @@ input[type=range]{width:46%;accent-color:var(--blue2)}
     var ic=t.closest&&t.closest('[data-ico]'); if(ic){ setV('avatar','ico:'+ic.dataset.ico); avDraw(); toast('Icon saved'); } });
   $('stBox').addEventListener('change',function(e){ if(e.target.id!=='avFile'||!e.target.files[0]) return; avSmall(e.target.files[0],function(u){ setV('avatar','img:'+u); avDraw(); toast('Picture saved'); }); });
   $('stBox').addEventListener('change',function(e){ var t=e.target;
-    if(t.classList.contains('tg')){ if(t.dataset.k==='layout_lines') setV('layout',t.checked?'lines':undefined); else setV(t.dataset.k,t.checked?undefined:false); if(t.dataset.k==='hist') drawHi(); return; }
+    if(t.classList.contains('tg')){ if(t.dataset.k==='layout_lines') setV('layout',t.checked?'lines':undefined); else if(t.dataset.k==='bold') setV('bold',t.checked?true:undefined); else setV(t.dataset.k,t.checked?undefined:false); if(t.dataset.k==='hist') drawHi(); return; }
     if(t.id==='stVer'){ rawSet('mf-bible-version',t.value); return; }
     if(t.id==='stLang'){ rawSet('mf-lang',t.value); toast('Language saved'); return; } if(t.id==='stVox'){ rawSet('mf-voice',t.value); return; }
     if(t.id==='stName'){ setV('name',t.value.trim()||undefined); acctUI(); return; } if(t.id==='stVoice'){ try{ localStorage.setItem('mf-voice',t.value); }catch(er){} touch('set'); } });
