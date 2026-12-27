@@ -243,6 +243,7 @@ body:not(.tools-open) .ht{margin:0 0 6px}#toolsRound[aria-expanded=true]{backgro
 .recent{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.recent button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.86rem;cursor:pointer}
 .acc{display:block;margin:14px 0 0;border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:12px 14px;color:var(--text);text-decoration:none;font-size:.9rem}.acc b{display:block;font-size:.98rem;margin-bottom:2px}.acc span{color:var(--dim)}
 [hidden]{display:none!important}
+body.boldtxt .txt{font-weight:700}
 @media (max-width:420px){.txt{font-size:var(--fs,1.12rem)}.embed .back .bl{display:none}.fromfish .back .bl{display:inline}}
 /* ••• (Ken, 24 Oct: "give the bible 3 dots on top right to add notes and see history, recent, highlights, my stuff") */
 .menu{position:fixed;top:calc(var(--barh,100px) - 6px);right:max(8px,calc(50% - 372px));z-index:45;width:min(350px,calc(100% - 16px));max-height:calc(100dvh - var(--barh,100px) - 10px);overflow:auto;overscroll-behavior:contain;
@@ -559,10 +560,10 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
   function SET(k,d){ var o=null; try{ o=JSON.parse(localStorage.getItem('mf-set')||'{}'); }catch(e){} return o&&o[k]!==undefined&&o[k]!==null?o[k]:d; }
   var FONTS={serif:"'Spectral',Georgia,serif",sans:"'Archivo',system-ui,sans-serif",classic:"Georgia,'Times New Roman',serif"}, LH={compact:1.6,normal:1.85,roomy:2.15};
   function applySet(){ var st=document.documentElement.style, z=SET('size',0);
-    var ez=+SET('easy',0)||0, EZ={1:[25,2.15],2:[32,2.3]}[ez]; if(EZ&&(!z||z<EZ[0])) z=EZ[0];
+    var ez=0 /* Ken, 27 Dec: Easy reading removed; Bold and the larger sizes are in Settings */, EZ={1:[25,2.15],2:[32,2.3]}[ez]; if(EZ&&(!z||z<EZ[0])) z=EZ[0];
     if(z) st.setProperty('--fs',z+'px'); else st.removeProperty('--fs'); st.setProperty('--ff',FONTS[SET('font','serif')]||FONTS.serif); st.setProperty('--lh',EZ?EZ[1]:(LH[SET('line','normal')]||1.85));
     document.body.classList.toggle('easy1',ez===1); document.body.classList.toggle('easy2',ez===2); var ec=SET('ecol',''); ['white','cream','night'].forEach(function(c){ document.documentElement.classList.toggle('ec-'+c,ec===c); });
-    document.body.classList.toggle('novn',!SET('vnum',true)); document.body.classList.toggle('lines',SET('layout','para')==='lines'); document.body.classList.toggle('nomarks',!SET('marks',true));
+    document.body.classList.toggle('boldtxt',!!SET('bold',false)); document.body.classList.toggle('novn',!SET('vnum',true)); document.body.classList.toggle('lines',SET('layout','para')==='lines'); document.body.classList.toggle('nomarks',!SET('marks',true));
     if($('aOrigT')) $('aOrigT').hidden=!SET('orig',true); }
   // change one of them (word study, side by side, text size), kept with the account like the rest of Settings
   function putSet(k,v){ var o={}; try{ o=JSON.parse(localStorage.getItem('mf-set')||'{}')||{}; }catch(e){} if(v===undefined||v===null||v==='') delete o[k]; else o[k]=v;
@@ -1623,7 +1624,7 @@ body.par .bar #where,body.par .bar #ver,body.par .bar #say{display:none}body.par
       +it('match','&#127924;&#xFE0E;','MannaFish Memory','Match a pair, then go fish')+it('translate','&#128172;&#xFE0E;','Translator','Talk with anyone')+it('java','&#9749;&#xFE0E;','Jehovah Java','Scripture and quotes over a cup of coffee')+it('popcorn','&#127871;&#xFE0E;','Prophetic Popcorn','Scripture and quotes, one kernel at a time')+it('rain','&#127783;&#xFE0E;','Refreshing Rain','Scripture and quotes, one drop at a time')+it('hubs','&#128205;&#xFE0E;','MannaFish Hubs','Pick up free, or sponsor one')+it('card','&#127924;&#xFE0E;','Make a card','Birthday, anniversary, Christmas')+it('about','&#128065;&#xFE0E;','About MannaFish','The MannaFish Bible App: all 66 books, in any translation. Read it or listen, and put two, three or four translations side by side. The vision, a video, where to start')
       +'<hr>'+it('prof','&#128100;&#xFE0E;','My stuff','Prayers, notes, highlights, orders, history')+it('set','&#9881;&#xFE0E;','Settings','Plan, language, light or dark, listening')+it('acct','&#128273;&#xFE0E;','Sign in or make a free account','Same step for both: your email, a code, no password')
       +it('fb','&#128172;&#xFE0E;','Tell us what you think','What you like, what confused you')+(window.MFadmin&&MFadmin.owner()?it('admin','&#128736;&#xFE0E;','Admin','Edit this fish, the edit sheet, admin pages'):'')
-      +'<hr>'+it('chapter','&#129520;&#xFE0E;','This chapter','Notes, recent chapters and Bible tools')+it('easy','&#128083;&#xFE0E;','Easy reading','Bigger letters, more space, clearer colours'); }
+      +'<hr>'+it('chapter','&#129520;&#xFE0E;','This chapter','Notes, recent chapters and Bible tools'); }
 
   /* Ken, 12 Dec: an "Easy reading" button for poor eyesight, at the bottom of the 3-dots menu; every choice shows a preview of how it will look */
   var EASYV='For God so loved the world, that he gave his only begotten Son.';
