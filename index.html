@@ -4228,10 +4228,7 @@ window.MF=(function(){
   var sb=$('shBtn'); if(sb) sb.addEventListener('click',function(e){ e.stopPropagation(); dvShareOpen(); });
   var dg=document.querySelector('.devogo'); if(dg){ var k=document.createElement('button'); k.type='button'; k.className='dvskip'; k.id='dgSkip'; k.textContent=shn().skip+' \u2197\uFE0E'; dg.insertAdjacentElement('afterend',k);
     k.addEventListener('click',function(){ dvHush(); dvShareOpen(); }); }
-  // the three dots on this page
-  var more=$('siteMore'), menu=$('siteMenu'); if(menu){ var it=document.createElement('button'); it.type='button'; it.className='hbtn smi'; it.id='smCatch'; it.setAttribute('role','menuitem');
-    it.innerHTML='<span class="hbi" aria-hidden="true">&#127907;&#xFE0E;</span><span class="hbt"><b>'+esc(shn().catchT)+'</b><small>'+esc(shn().catchS)+'</small></span>'; var st=$('smStories'); if(st) st.insertAdjacentElement('afterend',it); else menu.appendChild(it);
-    it.addEventListener('click',function(){ menu.hidden=true; if(more) more.setAttribute('aria-expanded','false'); window.MFcatch(); }); }
+  /* Ken, 27 Dec: 'Catch a fish and share it' is no longer in the three dots; sharing is only through Go Fish */
   var m=/[?&]do=catch\b/.exec(location.search); if(m) setTimeout(window.MFcatch,1400);
 })();
   // ── the praying hands: add a prayer (it waits for Ken to approve it; never AI)
@@ -5582,7 +5579,7 @@ window.MF=(function(){
   /* Ken, 24 Dec: Go Fish showed the same word many times (Walk three times, Look four). One card per word: the original 24 first, then one verse of each other word */
   function gfWord(x){ return String(x.k?(DATA[x.k]&&DATA[x.k].title)||x.k:x.word||'').trim().toLowerCase(); }
   function gfOne(list){ var seen={}, out=[]; list.forEach(function(x){ var w=gfWord(x); if(!w||seen[w]) return; seen[w]=1; out.push(x); }); return out; }
-  function gfDeck(){ var deal=gfOne(ORDER.filter(function(k){ return DATA[k]; }).map(function(k){ return {k:k}; }).concat(gfExtra().slice().sort(function(){ return Math.random()-.5; }))); for(var q=deal.length-1;q>0;q--){ var z=Math.floor(Math.random()*(q+1)), tmp=deal[q]; deal[q]=deal[z]; deal[z]=tmp; } return deal; }
+  function gfDeck(){ var deal=gfOne(ORDER.filter(function(k){ return DATA[k]; }).map(function(k){ return {k:k}; }).concat(gfExtra().slice().sort(function(){ return Math.random()-.5; }))); /* Ken, 27 Dec: in admin view the Go Fish cards are listed A to Z, so any fish is easy to find and edit */ var adm=false; try{ adm=localStorage.getItem('mf-admin-on')==='1'&&!!localStorage.getItem('mf-admin-key'); }catch(e){} if(adm){ return deal.slice().sort(function(a,b){ var x=gfWord(a), y=gfWord(b); return x<y?-1:x>y?1:0; }); } for(var q=deal.length-1;q>0;q--){ var z=Math.floor(Math.random()*(q+1)), tmp=deal[q]; deal[q]=deal[z]; deal[z]=tmp; } return deal; }
   function gfCards(d){ var cd=d.querySelector('#gfCards'); if(!cd) return; cd.innerHTML=(d._deal||[]).map(function(x,i){ return '<button type="button" class="gfc" data-gc="'+i+'" aria-label="Flip this fish over"><span class="gfci"><span class="gfb"><img src="/brand/mannafish-in-fish.webp" alt="" draggable="false" loading="lazy"></span><span class="gff"></span></span></button>'; }).join('');
     var h=d.querySelector('#gfN'); if(h) h.textContent=(d._deal||[]).length; var nb=d.querySelector('.gfn b'); if(nb) nb.textContent=nb.textContent.replace(/\d+/,(d._deal||[]).length); }
   function gfFlip(d,btn,up){ var it=(d._deal||[])[+btn.dataset.gc]; if(!it) return; var ff=btn.querySelector('.gff'); if(up&&ff&&!ff.firstChild) ff.innerHTML='<img loading="lazy" src="'+esc(gfObj(it).img)+'" alt="">'; btn.classList.toggle('up',up); }
