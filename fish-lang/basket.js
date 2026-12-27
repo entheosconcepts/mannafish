@@ -81,7 +81,7 @@
   /* Ken, 13 Nov: a fish made from a verse (id U:...) showed only a plain outline; it is drawn like the decal from its own words */
   function madeThumb(el,x){ function go(){ var M=window.MFmake; if(!M) return; var f=null; try{ f=(M.mine()||[]).filter(function(q){ return (q.id||('U:'+(q.word+'|'+q.ref).toLowerCase()))===x.id; })[0]; }catch(e){} f=f||x; if(!f.top&&!f.bot&&!f.verse) return; var top=f.top, bot=f.bot; if(!top&&!bot&&f.verse){ var w=String(f.verse).split(/\s+/), m=Math.ceil(w.length/2); top=w.slice(0,m).join(' '); bot=w.slice(m).join(' '); } M.render({word:f.word,top:top,bot:bot,ref:f.ref,refShort:f.refShort||f.ref,tag:f.tag}).then(function(t){ el.innerHTML=uniq(t); var sv=el.querySelector('svg'); if(sv){ sv.removeAttribute('style'); sv.setAttribute('aria-hidden','true'); } }).catch(function(){}); }
     if(window.MFmake) return go(); var sc=document.createElement('script'); sc.src='/fish-lang/makefish.js'; sc.onload=go; document.head.appendChild(sc); }
-  function thumb(el,x){ el.innerHTML=outline(x.word); var u=src(x); if(!u){ if(/^U:/.test(String(x.id||''))) madeThumb(el,x); return; } (SV[u]||(SV[u]=fetch(u).then(function(r){ if(!r.ok) throw 0; return r.text(); }))).then(function(t){ el.innerHTML=uniq(t); var s=el.querySelector('svg'); if(s){ s.removeAttribute('style'); s.setAttribute('aria-hidden','true'); } }).catch(function(){}); }
+  function thumb(el,x){ el.innerHTML=outline(x.word); var u=src(x); if(!u){ if(/^U:/.test(String(x.id||''))||x.verse) madeThumb(el,x); return; } (SV[u]||(SV[u]=fetch(u).then(function(r){ if(!r.ok) throw 0; return r.text(); }))).then(function(t){ el.innerHTML=uniq(t); var s=el.querySelector('svg'); if(s){ s.removeAttribute('style'); s.setAttribute('aria-hidden','true'); } }).catch(function(){ if(x.verse) madeThumb(el,x); }); }
 
   // ── the button ──
   var FAB=null;
@@ -94,7 +94,7 @@
     TOAST.textContent=t; TOAST.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){ TOAST.style.display='none'; },2200); }
 
   function add(f){ if(!f||!f.id) return; var a=items(), at=a.filter(function(x){ return x.id===f.id; })[0];
-    if(!at) a.push({id:f.id,word:f.word,ref:f.ref||'',svg:f.svg||'',main:!!f.main||String(f.id).indexOf('M:')===0,l:f.l||'en'});
+    if(!at) a.push({id:f.id,word:f.word,ref:f.ref||'',verse:f.verse||'',svg:f.svg||'',main:!!f.main||String(f.id).indexOf('M:')===0,l:f.l||'en'});
     save(a); bump(); toast('🧺 '+(at?f.word+' is already in my basket':'Added to my basket: '+f.word)); if(!at) track(f); }
   /* Ken, 21 Nov: Ken is told about every fish added to a favorite basket, and from where; once in a while the add is picked for free merch (server: /api/favorite) */
   function devId(){ var d=''; try{ d=localStorage.getItem('mf-device')||''; if(!d){ d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(String(Math.random()).slice(2)+Date.now()); localStorage.setItem('mf-device',d); } }catch(e){} return d; }

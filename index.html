@@ -5671,7 +5671,7 @@ window.MF=(function(){
             if(cmpShown()) $('cmpClear').click(); pick(k,false); ftUI(); var tb=$('mfToast'); if(tb){ tb.textContent='⭐ '+extra.word+' is your fish today'; tb.hidden=false; clearTimeout(tb._t); tb._t=setTimeout(function(){ tb.hidden=true; },2400); }
             $('stage').scrollIntoView({block:'center',behavior:'smooth'}); }).catch(function(){}); return; }
         if(e.target.closest('[data-gf=adm]')){ if(window.MFadmin){ MFadmin.panel(); var ma=document.querySelector('.mfadm'); if(ma) ma.style.zIndex=140; } return; }
-      if(e.target.closest('[data-gf=bk]')&&d._x){ if(window.MFbasket) MFbasket.add({id:d._x.dev||d._x.id,word:d._x.word,ref:d._x.ref,src:'Go Fish'}); return; }
+      if(e.target.closest('[data-gf=bk]')&&d._x){ if(window.MFbasket) MFbasket.add({id:d._x.dev?'M:'+d._x.dev:d._x.id,word:d._x.word,ref:d._x.ref,verse:d._x.verse||'',main:!!d._x.dev,l:d._x.dev?MF.lang:'',src:'Go Fish'}); return; }
         if(e.target.closest('[data-gf=pray]')&&d._x){ var X2=d._x, PL=[]; try{ PL=JSON.parse(localStorage.getItem('mf-prayers')||'[]')||[]; }catch(er){}
           PL.unshift({id:'p'+Date.now(),title:X2.word+' · '+X2.ref,body:'“'+X2.verse+'”',status:'open',at:Date.now()}); try{ localStorage.setItem('mf-prayers',JSON.stringify(PL)); }catch(er){} if(window.MFacct) MFacct.touch();
           toast((GFT[MF.lang]||GFT.en).prayed||GFT.en.prayed); return; }
