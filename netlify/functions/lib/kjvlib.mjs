@@ -24,6 +24,19 @@ export function search(q, max = 40) {
   const re = new RegExp("(^|[^a-z'])" + w.replace(/[-' ]+/g, "[-' ]+") + "(s|es|ed|d|ing|eth|est|th)?($|[^a-z'])", 'i');
   const all = [];
   K.forEach((b) => b.c.forEach((ch, ci) => ch.forEach((t, vi) => { if (t && t.length <= 260 && re.test(t)) all.push({ ref: `${b.n} ${ci + 1}:${vi + 1}`, text: t }); })));
+  /* Ken, 28 Dec: a phrase from memory ("bless me indeed, and enlarge my territory") found nothing, because the KJV says "coast". If the exact phrase is nowhere, find the verses that hold most of its important words. */
+  if (!all.length && /[ -]/.test(w)) {
+    const STOP = new Set('the and for you your thou thee thy thine that this with unto not shall will have has had his her him they them their who whom which was were are but from upon all our out into than then there when what me my mine of to in on at by it its is be been am as or nor so we us he she i a an'.split(' '));
+    const ws = [...new Set(w.split(/[-' ]+/).filter((x) => x.length > 2 && !STOP.has(x)))];
+    if (ws.length >= 2) {
+      const res = ws.map((x) => new RegExp("(^|[^a-z'])" + x + "(s|es|ed|d|ing|eth|est|th)?($|[^a-z'])", 'i'));
+      const need = Math.max(2, Math.ceil(ws.length * 0.6)), hits = [];
+      K.forEach((b) => b.c.forEach((ch, ci) => ch.forEach((t, vi) => { if (!t || t.length > 260) return; let n = 0; for (const r of res) if (r.test(t)) n++; if (n >= need) hits.push({ n, ref: `${b.n} ${ci + 1}:${vi + 1}`, text: t }); })));
+      hits.sort((a, b) => b.n - a.n);
+      const top = hits.slice(0, max).map(({ ref, text }) => ({ ref, text }));
+      return { total: hits.length, results: top, partial: true };
+    }
+  }
   if (all.length <= max) return { total: all.length, results: all };
   const step = all.length / max, out = []; for (let i = 0; i < max; i++) out.push(all[Math.floor(i * step)]);
   return { total: all.length, results: out };
