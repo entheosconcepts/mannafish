@@ -4153,6 +4153,12 @@ window.MF=(function(){
     try{ $('stage').scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){}
     dvLines(k).then(function(t){ if(k!==cur) return; dvLog(k); DV.on=true; DV.k=k; DV.n=0; DV.shared=false;
       openPlayer({ctx:{root:SECR,data:{l:MF.lang,t:t},box:null},src:$('dgListen'),start:1,unit:'part',title:titleIn(MF.lang,k)+' · '+((PTS[MF.lang]||PTS.en).k_welcome||'Today’s MannaFish')}); $('mfPlayer').classList.add('mini'); plStart(1); }); }
+  /* Ken, 28 Dec: "a delay in listen mode when opening from the email devotional". The voice for the first lines was only asked for when Listen was tapped.
+     Coming from the email, a text or a notification (e=1 / devo=1), ask for the first lines as soon as the page is up, so Listen starts at once. Not inside the Bible page's small card. */
+  (function(){ var q=location.search; if(/[?&]card=1\b/.test(q)||!/[?&](e|devo)=/.test(q)||window.top!==window.self) return;
+    setTimeout(function(){ try{ var vo=aiVoice(); if(!vo) return; var k=cur, L=MF.lang;
+      dvLines(k).then(function(t){ if(k!==cur||!t||!t.length) return; var one=function(x,first){ var c=first?firstChunks(x):rChunks(x); return c.slice(0,2); };
+        one(t[0],true).concat(t[1]?one(t[1],false):[]).forEach(function(part){ sayUrl(spoken(part,L),L,vo).catch(function(){}); }); }).catch(function(){}); }catch(e){} },900); })();
   // as it reads: the front for the verse, then the back, with the Scripture being read lit up; at the end, the share panel
   window.MFdvSync=function(){ var pb=$('dvPrayBtn'); if(!DV.on){ if(pb) pb.hidden=true; return; }
     if(PL.src!==$('dgListen')||$('mfPlayer').hidden){ DV.on=false; if(pb) pb.hidden=true; document.querySelectorAll('#stage .ref.saying').forEach(function(e){ e.classList.remove('saying'); }); return; }
