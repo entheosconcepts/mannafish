@@ -1167,6 +1167,9 @@ body.mftabbed .bkfab{bottom:calc(92px + env(safe-area-inset-bottom));right:12px;
 .mfplayer{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(600px,100%);z-index:75;background:#1c1c1e;color:#fff;border-radius:18px 18px 0 0;box-shadow:0 -18px 50px -10px #000;padding:6px 18px max(14px,env(safe-area-inset-bottom));font-family:'Archivo',sans-serif;animation:mpup .25s ease}
 @keyframes mpup{from{transform:translateY(100%)}to{transform:none}}
 .mfplayer[hidden]{display:none}
+/* Ken, 28 Dec: the player at the bottom hid the end of the page (the scripture references in Expand view): leave room for it while it is showing */
+body:has(.mfplayer:not([hidden])){padding-bottom:calc(240px + env(safe-area-inset-bottom)) !important}
+body:has(.mfplayer.mini:not([hidden])){padding-bottom:calc(110px + env(safe-area-inset-bottom)) !important}
 .mpgrab{display:block;margin:0 auto 4px;width:60px;height:22px;border:0;background:none;cursor:pointer;padding:0}
 .mpgrab span{display:block;width:44px;height:5px;border-radius:3px;background:#5a5a5e;margin:0 auto}
 /* Ken, 2 Nov: an arrow with the line: down to make the player smaller, up to open it again */
@@ -2664,7 +2667,7 @@ window.MF=(function(){
   function deckCardH(w){ return window.matchMedia('(max-width:640px)').matches ? Math.round((w-2)/2+92) :   /* Ken, 16 Oct: room for the Greek and Hebrew side by side on a phone */
     Math.round(Math.max(w*0.625, w*0.46+60)); }
   function noIds(e){ e.removeAttribute('id'); [].forEach.call(e.querySelectorAll('[id]'),function(x){ x.removeAttribute('id'); }); return e; }
-  var BIGBK=false;
+  var BIGBK=true; try{ if(localStorage.getItem('mf-bigbk')==='0') BIGBK=false; }catch(e){}   /* Ken, 28 Dec: Expand is the default view; Smaller/Expand is remembered */
   function buildDeck(face){ if(!face) return; var src=face.querySelector('.bsrc'), deck=face.querySelector('.deck'); if(!src||!deck) return;
     face.classList.add('decked'); if(!deck.clientHeight||!deck.clientWidth) return;
     var keep=+(deck.dataset.at||0), cards=[]; deck.innerHTML='';
@@ -2684,7 +2687,7 @@ window.MF=(function(){
     var stg=$('stage'), base=stg.offsetHeight;
     function fit(){ c1.style.bottom='auto'; var h=c1.offsetHeight+12; c1.style.bottom=''; if(h>12){ var want=Math.max(h,base); if(Math.abs(stg.offsetHeight-want)>2) stg.style.height=want+'px'; } }
     fit(); c1.addEventListener('toggle',function(){ setTimeout(fit,0); },true); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
-    var bb=document.createElement('button'); bb.type='button'; bb.className='dbig'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Bigger: one column'); bb.title=bb.getAttribute('aria-label'); bb.textContent=BIGBK?'SMALLER':'EXPAND'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Expand: one column, with the letters and numbers'); bb.title=bb.getAttribute('aria-label'); bb.addEventListener('click',function(e){ e.stopPropagation(); BIGBK=!BIGBK; sizeStage(); buildDeck(face); }); deck.appendChild(bb);   /* Ken, 1 Dec */
+    var bb=document.createElement('button'); bb.type='button'; bb.className='dbig'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Bigger: one column'); bb.title=bb.getAttribute('aria-label'); bb.textContent=BIGBK?'SMALLER':'EXPAND'; bb.setAttribute('aria-label',BIGBK?'Back to the smaller view':'Expand: one column, with the letters and numbers'); bb.title=bb.getAttribute('aria-label'); bb.addEventListener('click',function(e){ e.stopPropagation(); BIGBK=!BIGBK; try{ localStorage.setItem('mf-bigbk',BIGBK?'1':'0'); }catch(er){} sizeStage(); buildDeck(face); }); deck.appendChild(bb);   /* Ken, 1 Dec */
     // Ken, 16 Oct: on card 3 or 4 there was no sign of the way back -- a small button, bottom left, turns the fish over
     var tb=document.createElement('button'); tb.type='button'; tb.className='dturn'; tb.setAttribute('aria-label','Turn the fish over'); tb.title='Turn the fish over'; tb.innerHTML='<svg viewBox="0 0 24 20" width="20" height="17" aria-hidden="true"><path d="M10 1 1 10l9 9v-5.5h13v-7H10z" fill="currentColor"/></svg><span>FLIP</span>'; /* Ken, 12 Nov: "maybe even FLIP, with a short fat arrow" */ deck.appendChild(tb);
     var nav=document.createElement('div'); nav.className='dnav'; nav.innerHTML='<button type="button" class="dprev" aria-label="Previous card">‹</button><span class="dpos"></span><button type="button" class="dnext" aria-label="Next card">›</button>';
