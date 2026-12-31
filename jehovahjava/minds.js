@@ -65,7 +65,11 @@
     ["Corrie ten Boom", "Hid Jewish families from the Nazis", "c", [["u", "Never be afraid to trust an unknown future to a known God."]]],
     ["Jim Elliot", "Missionary to Ecuador", "c", [["q", "He is no fool who gives what he cannot keep to gain that which he cannot lose."]]]
   ];
+  // where the plain line would be too simple (checked 31 Dec)
+  var NOTE = { "Isaac Newton": "Believed in God and studied Scripture; privately rejected the Trinity",
+    "Louis Pasteur": "Believed in God; how closely he held the Catholic faith is disputed",
+    "Jordan Peterson": "Teaches often on the Bible; has not said he is a Christian" };
   var out = [];
-  P.forEach(function (p) { p[3].forEach(function (q) { out.push({ text: q[1], ref: p[0], sure: q[0], known: p[1], faith: p[2], url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(p[0].replace(/ /g, "_")) }); }); });
+  P.forEach(function (p) { p[3].forEach(function (q) { out.push({ text: q[1], ref: p[0], sure: q[0], known: p[1], faith: p[2], note: NOTE[p[0]] || "", url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(p[0].replace(/ /g, "_")) }); }); });
   window.POPCORN = window.POPCORN || {}; window.POPCORN.minds = out;
 })();

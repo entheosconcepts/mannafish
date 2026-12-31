@@ -475,7 +475,7 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
   var favIt = null;
   function favBar(it) {
     var b = document.getElementById("favBar"), m = it && mindOf(it); favIt = m ? it : null; b.classList.toggle("on", !!m); if (!m) return;
-    b.querySelector(".who").innerHTML = '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.ref) + " \u2197</a> \u00b7 " + esc(FAITH[m.faith]);
+    b.querySelector(".who").innerHTML = '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.ref) + " \u2197</a> \u00b7 " + esc(m.note || FAITH[m.faith]);
     var f = isFav(it), t = isTop(it), x = document.getElementById("favOne"), y = document.getElementById("favTop");
     x.textContent = (f ? "\u2665" : "\u2661") + " Favorite"; x.classList.toggle("on", f); x.setAttribute("aria-pressed", f);
     y.textContent = (t ? "\u2605" : "\u2606") + " Top favorite"; y.classList.toggle("on", t); y.setAttribute("aria-pressed", t);
@@ -1199,7 +1199,7 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
     function drawMinds(a) {
       BF.innerHTML = FN.map(function (f) { return '<button type="button" data-f="' + f[0] + '"' + (mindF() === f[0] ? ' class="on"' : "") + ">" + f[1] + " (" + mindsBy(f[0]).length + ")</button>"; }).join("");
       L.innerHTML = a.length ? a.map(function (it) { var m = mindOf(it), i = MI(it), f = isFav(it), t = isTop(it);
-        return '<div class="it"><div class="t">' + esc(m.sure === "p" ? it.text : "\u201C" + it.text + "\u201D") + '</div><div class="m"><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.ref) + " \u2197</a>" + (SURE[m.sure] ? " (" + SURE[m.sure] + ")" : "") + "<br>" + esc(m.known) + "<br><i>" + esc(FAITH[m.faith]) + '</i></div><div class="row2"><button class="btn" data-r="' + i + '" type="button">Read to me</button><button class="btn ' + (f ? "on" : "o") + '" data-h="' + i + '" type="button">' + (f ? "\u2665" : "\u2661") + ' Favorite</button><button class="btn ' + (t ? "on" : "o") + '" data-tp="' + i + '" type="button">' + (t ? "\u2605" : "\u2606") + " Top favorite</button></div></div>"; }).join("") : "<p>Nothing here yet.</p>";
+        return '<div class="it"><div class="t">' + esc(m.sure === "p" ? it.text : "\u201C" + it.text + "\u201D") + '</div><div class="m"><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.ref) + " \u2197</a>" + (SURE[m.sure] ? " (" + SURE[m.sure] + ")" : "") + "<br>" + esc(m.known) + "<br><i>" + esc(m.note || FAITH[m.faith]) + '</i></div><div class="row2"><button class="btn" data-r="' + i + '" type="button">Read to me</button><button class="btn ' + (f ? "on" : "o") + '" data-h="' + i + '" type="button">' + (f ? "\u2665" : "\u2661") + ' Favorite</button><button class="btn ' + (t ? "on" : "o") + '" data-tp="' + i + '" type="button">' + (t ? "\u2605" : "\u2606") + " Top favorite</button></div></div>"; }).join("") : "<p>Nothing here yet.</p>";
     }
     function MI(it) { for (var i = 0; i < cur.items.length; i++) if (cur.items[i].text === it.text) return i; return -1; }
     BF.addEventListener("click", function (e) { var f = e.target.getAttribute && e.target.getAttribute("data-f"); if (!f) return; store.set("jj_minds", f); draw(); if (readKind === "h" && reader.busy() && mindsBy(f).length) readRound(); });
