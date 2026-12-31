@@ -180,7 +180,9 @@ html[data-day] #gear,html[data-day] #mus:not(.on),html[data-day] #clear,html[dat
 #favBar button{border:1.5px solid #c9a24a;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:800;background:#fff8e6;color:#3a1d00}
 #favBar button.on{background:#c0392b;border-color:#fff;color:#fff}
 #blendF{flex-wrap:wrap;gap:8px;margin:8px 0}#blendF button,#blend .btn.on{border:1.5px solid #c9a24a;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;background:#fff;color:#3a1d00}
-#blendF button.on,#blend .btn.on{background:#6b4226;color:#fff}#blend .it .m{font-size:13px;line-height:1.4;margin:0 0 8px}#blend .it .m a{color:#6b4226;font-weight:800}
+#blendF button.on,#blend .btn.on{background:#6b4226;color:#fff}#blendF .pk{flex:0 0 100%;display:flex;gap:8px}#blend .au{border-top:1px solid rgba(0,0,0,.15);padding:8px 0}#blend .ah{display:flex;align-items:center;gap:10px}#blend .ah .t{flex:1;min-width:0}#blend .ah .t small{font:12px system-ui;opacity:.75}
+#blend .ah input{flex:none;width:26px;height:26px;margin:0;accent-color:#6b4226}#blend .an{flex:1;min-width:0;text-align:left;border:0;background:none;color:#3a1d00;font:800 17px/1.25 system-ui,sans-serif;padding:9px 0}#blend .an small{font-weight:600;font-size:12px;opacity:.7;white-space:nowrap}
+#blend .au .m,#blend .it .m{font-size:13px;line-height:1.4;margin:0 0 8px}#blend .m a{color:#6b4226;font-weight:800}
 .side.brew[data-s="5"]{background:#dff0ff;color:#0b2a4a;border-color:#5aa0d8}
 .k .hrt{position:absolute;top:2%;right:calc(4% + 38px);width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#ff9bb0;font-size:17px;line-height:30px;padding:0;display:none;pointer-events:auto}
 .k.on .hrt{display:block}
@@ -343,7 +345,7 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
   <div class="vol"><span>Volume</span><input type="range" id="musVol" min="5" max="100" step="5" title="Background music volume" aria-label="Background music volume"><span id="musPct"></span></div>
   <div class="note">Pick the sound you like. It is made right on the phone and turns itself down while a cup is being read. The ♪ button at the top turns it on and off.</div>
   <button class="done" id="setsDone" title="Close settings">Done</button>
-  <div id="jjVer" style="text-align:center;font:700 17px system-ui,sans-serif;margin-top:14px;opacity:.85">App version: 31 Dec, 1</div>
+  <div id="jjVer" style="text-align:center;font:700 17px system-ui,sans-serif;margin-top:14px;opacity:.85">App version: 31 Dec, 2</div>
 </div></div>
 <div id="mine" role="dialog" aria-label="Create your own"><div class="card">
   <h2>Create your own</h2>
@@ -461,16 +463,23 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
      all = everyone, c = those who professed faith in Christ, fav = hearted, top = starred. A favorite is the same heart as everywhere else (it is in the Signature Blend too). */
   var MIND = {}; D.minds.forEach(function (m) { MIND[sameKey(m.text)] = m; });
   var FAITH = { c: "Professed faith in Christ", n: "Said they did not believe in God", "": "No public profession of faith in Christ that we know of" };
-  var SURE = { p: "their idea, in other words", r: "common wording", u: "widely credited, not verified", q: "" };
+  var SURE = { p: "their idea, in other words", r: "as commonly quoted", u: "widely credited, not verified", q: "" };
   function mindOf(it) { return it.kind === "h" ? MIND[sameKey(it.text)] || null : null; }
   function mindItem(m) { return { kind: "h", text: m.text, ref: m.ref }; }
   function tops() { var a = loadJ("jj_top"); return Array.isArray(a) ? a : []; }
   function isFav(it) { return !!window.__heartIs && window.__heartIs(it) === 1; }
   function isTop(it) { return isFav(it) && tops().indexOf(sameKey(it.text)) >= 0; }
   function topTog(it) { var on = isTop(it), k = sameKey(it.text); if (!isFav(it)) window.__heartTog(it); var a = tops().filter(function (x) { return x !== k; }); if (!on) a.push(k); saveJ("jj_top", a); }
-  function mindF() { var f = store.get("jj_minds", "all"); return ["all", "c", "fav", "top"].indexOf(f) < 0 ? "all" : f; }
-  function mindsBy(f) { return D.minds.map(mindItem).filter(function (it) { return f === "c" ? mindOf(it).faith === "c" : f === "fav" ? isFav(it) : f === "top" ? isTop(it) : true; }); }
-  function mindList() { var a = mindsBy(mindF()); return a.length ? a : mindsBy("all"); }
+  function mindF() { var f = store.get("jj_minds", "all"); return ["all", "mine", "c", "fav", "top"].indexOf(f) < 0 ? "all" : f; }
+  /* Ken, 31 Dec: "choose or select several or omit any author or their sayings, to create their own blend, or shuffle all". The person's own pick, kept on this
+     phone: base = everything checked (all) or nothing checked (none), x = the sayings changed from that. */
+  function pick() { var p = loadJ("jj_minds_pick"); return p && p.x ? { base: p.base === "none" ? "none" : "all", x: p.x } : { base: "all", x: {} }; }
+  function isPicked(p, it) { return (p.base === "all") !== !!p.x[sameKey(it.text)]; }
+  function setPicked(p, it, on) { var k = sameKey(it.text); if ((p.base === "all") === on) delete p.x[k]; else p.x[k] = 1; }
+  function savePick(p) { saveJ("jj_minds_pick", p); store.set("jj_minds", "mine"); store.set("jj_bag_h_mine", ""); }   /* a changed blend starts a new shuffle */
+  function mindsBy(f) { var p = f === "mine" ? pick() : null; return D.minds.map(mindItem).filter(function (it) { return p ? isPicked(p, it) : f === "c" ? mindOf(it).faith === "c" : f === "fav" ? isFav(it) : f === "top" ? isTop(it) : true; }); }
+  function mindList() { return mindsBy(mindF()); }
+  function mindNone() { if (readKind !== "h" || mindList().length) return false; tabNote("Nothing is picked yet. Double tap Great Minds to choose who is read."); return true; }
   function bagOf(k) { return k === "h" ? "h_" + mindF() : k; }   /* each choice keeps its own deck */
   var favIt = null;
   function favBar(it) {
@@ -486,7 +495,7 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
   function nextItem(only) {
     var k = only ? only : kind === "mix" ? ["s", "t", "p"][Math.floor(Math.random() * 3)] : kind;
     if (k === "c" && myList().length) { var cc = draw("c", myList().map(function (m) { return { text: m.t, ref: m.ref, kind: m.kind }; })); return { kind: cc.kind || "t", text: cc.text, ref: cc.ref }; }
-    if (k === "h" && D.minds.length) return draw(bagOf("h"), mindList());
+    if (k === "h" && mindList().length) return draw(bagOf("h"), mindList());
     if (k === "r" && D.prayers && D.prayers.length) { var pq = draw("r", D.prayers); return { kind: "r", text: pq.text }; }
     if (k === "s") { var sv = draw("s", scripts()); return { kind: "s", text: sv.text, ref: sv.ref }; }
     if (k === "p" && D.prophecies && D.prophecies.length) { var pr = draw("p", D.prophecies); return { kind: "p", text: pr.text, ref: pr.ref }; }
@@ -591,7 +600,7 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
     if (it.kind === "s" || it.kind === "p") words += '<div class="r">' + esc(it.ref || "") + "</div>";
     // Ken, 7 Dec (later): "Take anonymous off of the popcorn. Just leave it in quotes. If it's a testimony, people will
     // know it's not a scripture. Because if it's a scripture, I'll have the scripture reference there." No label at all.
-    if (it.kind === "h") words += '<div class="r">' + esc(it.ref + (mi && mi.sure === "p" ? " (idea)" : mi && mi.sure === "u" ? " (unverified)" : "")) + "</div>";
+    if (it.kind === "h") words += '<div class="r">' + esc(it.ref) + "</div>";
     if (it.kind === "j") words += '<div class="p" style="visibility:hidden">' + esc(it.punch) + "</div>";
     el.innerHTML = '<img alt="" src="' + esc(ker.src) + '"><div class="w"' + (ker.taper ? ' data-taper="' + ker.taper.join(",") + '"' : "") + ' style="left:' + b[0] * 100 + "%;top:" + b[1] * 100 +
       "%;width:" + (b[2] - b[0]) * 100 + "%;height:" + (b[3] - b[1]) * 100 + '%">' + words + '</div><button class="x" title="Put this kernel away" aria-label="Close">✕</button><button class="hrt" title="Keep this in your Signature Blend" aria-label="Heart">♥</button><button class="say" title="Read this one aloud" aria-label="Read aloud">🔊</button>';
@@ -983,7 +992,7 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
   })();
   function refSpoken(ref) { return String(ref || "").replace(/\s*\b(NKJV|KJV|ESV|NIV|NLT|NASB|AMP|WEB|ASV|RV1909)\b/g, "").replace(/(\d+):(\d+)(?:\s*[-–]\s*(\d+))?/, function (m, c, a, b) { return c + ", verse" + (b ? "s " + a + " to " + b : " " + a); }); }
   function plain(t) { return String(t || "").replace(/["“”]/g, "").replace(/\s+/g, " ").trim(); }
-  function speech(it) { var mi = mindOf(it); if (it.kind === "h") return plain(it.text) + (/[.!?]$/.test(plain(it.text)) ? " " : ". ") + (mi && mi.sure === "p" ? "An idea from " : mi && mi.sure === "u" ? "Often credited to " : "") + it.ref + ".";
+  function speech(it) { if (it.kind === "h") return plain(it.text) + (/[.!?]$/.test(plain(it.text)) ? " " : ". ") + it.ref + (/\.$/.test(it.ref) ? "" : ".");   /* Ken, 31 Dec: "Don't say an idea, just quote the person's name" */;
     return it.kind === "s" || it.kind === "p" ? plain(it.text) + " " + refSpoken(it.ref) + "." : it.kind === "j" ? plain(it.text) + " ... " + plain(it.punch) : plain(it.text); }
   function label(it) { var t = it.kind === "s" || it.kind === "p" ? it.ref : plain(it.text); return t.length > 34 ? t.slice(0, 32) + "…" : t; }
   // MannaFish takes at most 300 letters a clip: cut between sentences, then between words
@@ -1189,27 +1198,50 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
       return (D.testimonies || []).map(function (t) { return { kind: "t", text: t.text, id: t.id }; });
     }
     function draw() {
-      var q = sameKey(Q.value), a = (cur.k === "h" ? mindsBy(mindF()) : cur.items).filter(function (it) { return !q || sameKey(it.text + " " + (it.ref || "")).indexOf(q) >= 0; });
+      var q = sameKey(Q.value), a = (cur.k === "h" ? mindView() : cur.items).filter(function (it) { return !q || sameKey(it.text + " " + (it.ref || "")).indexOf(q) >= 0; });
       if (cur.k === "h") { drawMinds(a); return; }
       L.innerHTML = a.length ? a.slice(0, 120).map(function (it, i) { var h = window.__heartIs ? window.__heartIs(it) : 0;
         return '<div class="it"><div class="t">' + esc(it.text) + (it.ref ? " <i>" + esc(it.ref) + "</i>" : "") + '</div><button class="btn" data-r="' + cur.items.indexOf(it) + '" type="button">Read to me</button><button class="btn o" data-h="' + cur.items.indexOf(it) + '" type="button">' + (h ? "\u2665 Kept" : "\u2661 Keep") + "</button>" + (cur.admin && it.id ? '<button class="btn o" data-e="' + cur.items.indexOf(it) + '" type="button">Edit</button><button class="btn o" data-d="' + cur.items.indexOf(it) + '" type="button">Delete</button>' : "") + "</div>"; }).join("") + (a.length > 120 ? '<p>Showing 120 of ' + a.length + ". Type in the search box to find more.</p>" : "") : "<p>Nothing matches.</p>";
     }
-    /* the Great Minds list: who said it (tap for Wikipedia), what they are known for, what they said about faith, and the two favorite buttons */
-    var BF = document.getElementById("blendF"), FN = [["all", "Everyone"], ["c", "Professed faith in Christ"], ["fav", "\u2665 Favorites"], ["top", "\u2605 Top favorites"]];
+    /* the Great Minds list, by author: check or uncheck a person or a single saying, tap the name to open their sayings, or Only to hear just that one */
+    var BF = document.getElementById("blendF"), FN = [["all", "\uD83D\uDD00 Shuffle all"], ["mine", "\u2611 My own blend"], ["c", "Professed faith in Christ"], ["fav", "\u2665 Favorites"], ["top", "\u2605 Top favorites"]], openA = {}, changed = false;
     function drawMinds(a) {
-      BF.innerHTML = FN.map(function (f) { return '<button type="button" data-f="' + f[0] + '"' + (mindF() === f[0] ? ' class="on"' : "") + ">" + f[1] + " (" + mindsBy(f[0]).length + ")</button>"; }).join("");
-      L.innerHTML = a.length ? a.map(function (it) { var m = mindOf(it), i = MI(it), f = isFav(it), t = isTop(it);
-        return '<div class="it"><div class="t">' + esc(m.sure === "p" ? it.text : "\u201C" + it.text + "\u201D") + '</div><div class="m"><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.ref) + " \u2197</a>" + (SURE[m.sure] ? " (" + SURE[m.sure] + ")" : "") + "<br>" + esc(m.known) + "<br><i>" + esc(m.note || FAITH[m.faith]) + '</i></div><div class="row2"><button class="btn" data-r="' + i + '" type="button">Read to me</button><button class="btn ' + (f ? "on" : "o") + '" data-h="' + i + '" type="button">' + (f ? "\u2665" : "\u2661") + ' Favorite</button><button class="btn ' + (t ? "on" : "o") + '" data-tp="' + i + '" type="button">' + (t ? "\u2605" : "\u2606") + " Top favorite</button></div></div>"; }).join("") : "<p>Nothing here yet.</p>";
+      var f0 = mindF(), p = pick(), by = {}, names = [], q = sameKey(Q.value);
+      BF.innerHTML = FN.map(function (f) { return '<button type="button" data-f="' + f[0] + '"' + (f0 === f[0] ? ' class="on"' : "") + ">" + f[1] + " (" + mindsBy(f[0]).length + ")</button>"; }).join("")
+        + '<div class="pk"><button type="button" data-all="1">Check all</button><button type="button" data-all="0">Uncheck all</button></div>';
+      a.forEach(function (it) { if (!by[it.ref]) { by[it.ref] = []; names.push(it.ref); } by[it.ref].push(it); });
+      var full = {}; cur.items.forEach(function (it, i) { (full[it.ref] = full[it.ref] || []).push(it); it.i = i; });
+      names.sort(function (x, y) { return x < y ? -1 : 1; });
+      L.innerHTML = names.length ? names.map(function (n) {
+        var m = mindOf(by[n][0]), all = full[n], on = all.filter(function (it) { return isPicked(p, it); }).length, op = openA[n] || (q && sameKey(n).indexOf(q) < 0);
+        return '<div class="au" data-a="' + esc(n) + '"><div class="ah"><input type="checkbox" data-ac="1"' + (on === all.length ? " checked" : "") + (on && on < all.length ? ' data-some="1"' : "") + ' aria-label="Put ' + esc(n) + ' in my own blend"><button type="button" class="an" data-ao="1" aria-expanded="' + !!op + '">' + (op ? "\u25BE " : "\u25B8 ") + esc(n) + " <small>" + on + " of " + all.length + '</small></button><button type="button" class="btn o" data-only="1" title="Hear only ' + esc(n) + '">Only</button></div>'
+          + (op ? '<div class="m"><a href="' + esc(m.url) + '" target="_blank" rel="noopener">About ' + esc(n) + " \u2197</a><br>" + esc(m.known) + "<br><i>" + esc(m.note || FAITH[m.faith]) + "</i></div>" + by[n].map(function (x) {
+            var it = cur.items[MI(x)], i = it.i, s = mindOf(it).sure, f = isFav(it), t = isTop(it);
+            return '<div class="it"><div class="ah"><input type="checkbox" data-qc="' + i + '"' + (isPicked(p, it) ? " checked" : "") + ' aria-label="Put this saying in my own blend"><div class="t">' + esc(s === "p" ? it.text : "\u201C" + it.text + "\u201D") + (SURE[s] ? ' <small>(' + SURE[s] + ")</small>" : "") + '</div></div><div class="row2"><button class="btn" data-r="' + i + '" type="button">Read to me</button><button class="btn ' + (f ? "on" : "o") + '" data-h="' + i + '" type="button">' + (f ? "\u2665" : "\u2661") + ' Favorite</button><button class="btn ' + (t ? "on" : "o") + '" data-tp="' + i + '" type="button">' + (t ? "\u2605" : "\u2606") + " Top</button></div></div>"; }).join("") : "") + "</div>"; }).join("")
+        : "<p>" + (q ? "Nothing matches." : f0 === "mine" ? "Nothing is checked. Tap Shuffle all to see everyone, then check the ones you want." : "Nothing here yet.") + "</p>";
+      [].forEach.call(L.querySelectorAll("[data-some]"), function (c) { c.indeterminate = true; });
     }
     function MI(it) { for (var i = 0; i < cur.items.length; i++) if (cur.items[i].text === it.text) return i; return -1; }
-    BF.addEventListener("click", function (e) { var f = e.target.getAttribute && e.target.getAttribute("data-f"); if (!f) return; store.set("jj_minds", f); draw(); if (readKind === "h" && reader.busy() && mindsBy(f).length) readRound(); });
+    /* the list keeps showing everyone while a blend is being made, so an unchecked person can be checked again */
+    function mindView() { var f = mindF(); return mindsBy(f === "mine" ? "all" : f); }
+    function authorOf(e) { var d = e.target.closest(".au"); return d && d.getAttribute("data-a"); }
+    function mindDone() { if (!changed) return; changed = false; if (readKind === "h" && reader.busy()) { if (mindList().length) readRound(); else { reader.stop(); mindNone(); } } }
+    BF.addEventListener("click", function (e) { var g = e.target.getAttribute && e.target.getAttribute("data-all"), f = e.target.getAttribute && e.target.getAttribute("data-f");
+      if (g != null) savePick({ base: g === "1" ? "all" : "none", x: {} }); else if (f) store.set("jj_minds", f); else return; changed = true; draw(); });
+    L.addEventListener("click", function (e) {
+      if (!cur || cur.k !== "h" || !e.target.closest) return; var n = authorOf(e), p; if (!n) return;
+      if (e.target.closest("[data-ao]")) { openA[n] = !openA[n]; draw(); return; }
+      if (e.target.closest("[data-only]")) { p = { base: "none", x: {} }; cur.items.forEach(function (it) { if (it.ref === n) setPicked(p, it, true); }); savePick(p); openA[n] = true; changed = true; draw(); return; }
+      if (e.target.hasAttribute("data-ac")) { p = pick(); var on = e.target.checked; cur.items.forEach(function (it) { if (it.ref === n) setPicked(p, it, on); }); savePick(p); changed = true; draw(); return; }
+      if (e.target.hasAttribute("data-qc")) { p = pick(); setPicked(p, cur.items[+e.target.getAttribute("data-qc")], e.target.checked); savePick(p); changed = true; draw(); }
+    });
     function openBlend(k) {
       if (k === "c") { if (window.__mineOpen) window.__mineOpen(); return; }
       if (k === "m") { tabNote("Community Blend is coming. It will hold what friends and others choose to share."); return; }
       if (k === "r" && !(D.prayers || []).length) { tabNote("Prayers are being added. Check back soon."); return; }
       cur = { k: k, items: itemsOf(k) }; document.getElementById("blendH").textContent = BRAND[k][0] + " (" + cur.items.length + ")";
       document.getElementById("blendP").textContent = "Tap Keep to put one in your Signature Blend. Your own words live there too, and you can change them.";
-      if (k === "h") document.getElementById("blendP").textContent = "Pick who is read to you. What is shown about faith is only what they said in public; only God knows the heart.";
+      if (k === "h") document.getElementById("blendP").textContent = "Check who you want in your own blend, tap a name to pick single sayings, or tap Only to hear just that person. What is shown about faith is only what they said in public; only God knows the heart.";
       BF.style.display = k === "h" ? "flex" : "none";
       Q.value = ""; cur.admin = false; document.getElementById("blendAdd").hidden = true; document.getElementById("blendAddR").hidden = true; draw(); sheet.classList.add("on");
       if (k !== "h") ocAdmin(k);   /* this list is in the app itself, not on the server */
@@ -1287,8 +1319,8 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
     edRender(); edCheck();
     window.__openBlend = openBlend;
     Q.addEventListener("input", draw);
-    document.getElementById("blendClose").addEventListener("click", function () { sheet.classList.remove("on"); });
-    sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.classList.remove("on"); });
+    document.getElementById("blendClose").addEventListener("click", function () { sheet.classList.remove("on"); mindDone(); });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) { sheet.classList.remove("on"); mindDone(); } });
     document.getElementById("blendOwn").addEventListener("click", function () { sheet.classList.remove("on"); if (window.__mineOpen) window.__mineOpen(); });
     L.addEventListener("click", function (e) {
       var r = e.target.getAttribute && e.target.getAttribute("data-r"), h = e.target.getAttribute && e.target.getAttribute("data-h");
@@ -1312,12 +1344,13 @@ body:has(#blend.on) #jjWho,body:has(#mine.on) #jjWho{display:none}
     return out;
   }
   function readList(list) { reader.run(list.map(function (it) { return { label: label(it), text: speech(it), show: show(it) }; })); }
-  document.getElementById("sayOne").addEventListener("click", function () { var it = nextItem(readKind); readList([it]); });
+  document.getElementById("sayOne").addEventListener("click", function () { if (mindNone()) return; var it = nextItem(readKind); readList([it]); });
   // Ken, 9 Dec: "even if I pause and change settings ... I don't want it to lose sequence or repeat until it's looped completely on
   // any particular device, unless the user goes backwards or goes forward." Read all (in order) and Shuffled each keep their
   // round and their place on the phone, for Scripture, Testimony and Mix apart. Pressing it again carries on where it stopped;
   // a new round (newly shuffled) starts only once every one has been read. Back and Forward move through the same round.
   function readRound() {
+    if (mindNone()) return;
     // Ken, 9 Dec: shuffled like a deck of cards, and nothing heard again until every one in that tab has been heard. One deck per tab,
     // shared with Read one: whatever is read (one, all or shuffled) is taken out of the deck. When it is empty it is shuffled again.
     var all = wholeList(), byKey = {}, key = "jj_bag_" + bagOf(readKind), st = loadJ(key) || {};
