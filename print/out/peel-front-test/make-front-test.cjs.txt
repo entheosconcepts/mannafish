@@ -1,7 +1,8 @@
 const fs=require('fs'),ot=require('/tmp/claude-0/s/309172508189/scratchpad/otx/node_modules/opentype.js');const {execSync}=require('child_process');
-const R='/home/user/mannafish/';
-const d1=fs.readFileSync(R+'fish/D001.svg','utf8');
-const inner=d1.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+const S='/tmp/claude-0/s/309172508189/scratchpad/', OUT='/home/user/mannafish/print/out/peel-front-test/';
+const BG=process.env.BG||'#9fd8a6';
+const P=JSON.parse(fs.readFileSync(S+'parts_D001_u.json','utf8'));
+const inner=`<path fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="3.2" stroke-linejoin="round" d="${P.bodyD}${P.texts.join('')}"/><path fill="#fff" stroke="#000" stroke-width="3.2" stroke-linejoin="round" d="${P.wordD}"/>`;
 const qrm=JSON.parse(execSync(`python3 -c "
 import qrcode,json
 q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H,border=0,box_size=1);q.add_data('https://manna-fish.com/');q.make(fit=True);print(json.dumps(q.get_matrix()))"`).toString());
@@ -9,20 +10,20 @@ const F=n=>{const b=fs.readFileSync('/usr/share/fonts/truetype/'+n);return ot.pa
 const serifI=F('liberation/LiberationSerif-BoldItalic.ttf'), sansB=F('dejavu/DejaVuSans-Bold.ttf');
 function txt(f,s,cx,y,size,fill,sp){ const o={letterSpacing:sp||0}; const w=f.getAdvanceWidth(s,size,o); return `<path d="${f.getPath(s,cx-w/2,y,size,o).toPathData(2)}" fill="${fill}"/>`; }
 const TR='translate(-270,-125) rotate(-40 800 760)';
-const n=qrm.length, mod=14.5;
-function qr(x0,y0,center){ let o='';const c0=Math.floor((n-center)/2), c1=c0+center;
- for(let r=0;r<n;r++)for(let c=0;c<n;c++){ if(qrm[r][c] && !(r>=c0&&r<c1&&c>=c0&&c<c1)) o+=`M${(x0+c*mod).toFixed(2)} ${(y0+r*mod).toFixed(2)}h${mod}v${mod}h-${mod}z`; }
+const n=qrm.length, mod=+process.env.MOD||12.8, CEN=+process.env.CEN||13;
+const qx=510+(520-n*mod)/2, qy=+process.env.QY||135, cx=qx+n*mod/2, cy=qy+n*mod/2;
+function qr(){ let o='';const c0=Math.floor((n-CEN)/2), c1=c0+CEN;
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){ if(qrm[r][c] && !(r>=c0&&r<c1&&c>=c0&&c<c1)) o+=`M${(qx+c*mod).toFixed(2)} ${(qy+r*mod).toFixed(2)}h${mod}v${mod}h-${mod}z`; }
  return `<path d="${o}" fill="#000"/>`; }
-const CEN=11, qx=510+(520-n*mod)/2,qy=170, cx=qx+n*mod/2, cy=qy+n*mod/2;
-const badge=txt(sansB,'JUST ADD',cx,cy-3,15,'#000',0.02)+txt(sansB,'PRAYER',cx,cy+16,17,'#000',0.02);
-const arrow2=`<path d="M958 122 C1000 110 1018 148 1000 182" fill="none" stroke="#000" stroke-width="15" stroke-linecap="round"/><path d="M1028 178 L1000 210 L976 170 Z" fill="#000"/>`;
-const tabText=txt(serifI,'Easy Peel',735,250,112,'#000')+txt(sansB,'MADE IN USA',770,370,62,'#000',0.04);
+const fs3=CEN*mod*0.24;
+const badge=txt(sansB,'JUST',cx,cy-fs3*0.60,fs3,'#000',0.02)+txt(sansB,'ADD',cx,cy+fs3*0.42,fs3,'#000',0.02)+txt(sansB,'PRAYER',cx,cy+fs3*1.44,fs3*0.86,'#000',0)
+ ;
+const HL=3.2/0.86;
+const panel=(h)=>`<rect x="510" y="70" width="520" height="${h}" rx="100" fill="#fff" stroke="#000" stroke-width="${HL}"/>`;
+const topT=txt(sansB,'MADE IN USA',770,122,44,'#000',0.04), botT=txt(sansB,'manna-fish.com',770,qy+n*mod+46,34,'#000',0.02);
 const k=0.86,tx=390,ty=110;
-const wrap=(g)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 2000"><rect width="4000" height="2000" fill="#000"/><g transform="translate(${tx},${ty}) scale(${k})">${g}</g></svg>`;
-const under=`<g transform="${TR}"><rect x="510" y="70" width="520" height="740" rx="100" fill="#fff"/>`+txt(sansB,'manna-fish.com',770,128,36,'#000',0.02)+qr(qx,qy,CEN)+badge+`</g>`;
-const before=`<g transform="${TR}"><rect x="510" y="70" width="520" height="620" rx="100" fill="#fff"/>`+tabText+`</g>`;
-fs.writeFileSync(R+'print/out/peel-front-test/front-peeled.svg',wrap(under+inner));
-fs.writeFileSync(R+'print/out/peel-front-test/front-before-peel.svg',wrap(before+inner));
-console.log('qr modules',n);
-const up=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="480 40 580 800"><rect x="480" y="40" width="580" height="800" fill="#000"/><g><rect x="510" y="70" width="520" height="740" rx="100" fill="#fff"/>`+txt(sansB,'manna-fish.com',770,128,36,'#000',0.02)+qr(qx,qy,CEN)+badge+`</g></svg>`;
-fs.writeFileSync('/tmp/claude-0/s/309172508189/scratchpad/qr-up.svg',up);
+const wrap=(g)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 2000"><rect width="4000" height="2000" fill="${BG}"/><g transform="translate(${tx},${ty}) scale(${k})">${g}</g></svg>`;
+const under=`<g transform="${TR}">${panel(740)}${topT}${qr()}${badge}${botT}</g>`;
+fs.writeFileSync(OUT+'front-peeled-green.svg',wrap(under+inner));
+const up=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="480 40 580 800"><rect x="480" y="40" width="580" height="800" fill="#000"/>${panel(740)}${topT}${qr()}${badge}${botT}</svg>`;
+fs.writeFileSync(S+'qr-up.svg',up);
