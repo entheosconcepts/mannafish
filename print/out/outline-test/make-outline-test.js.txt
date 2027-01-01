@@ -1,0 +1,28 @@
+const fs=require('fs');const ot=require('/tmp/claude-0/s/309172508189/scratchpad/otx/node_modules/opentype.js');
+const F=require('/home/user/mannafish/tools/fish-format/fishfmt.js'),{derive}=require('/home/user/mannafish/tools/fish-format/derive.js');
+const D='/home/user/mannafish/tools/fish-format/',S='/tmp/claude-0/s/309172508189/scratchpad/';
+const font=ot.parse(fs.readFileSync(S+'hobo.otf').buffer.slice(0));F.setGeo(JSON.parse(fs.readFileSync(D+'geo.json')));
+const R=derive(JSON.parse(fs.readFileSync(D+'ken24.json')),'REST,GROW,LOVE,TRUST,LISTEN,LAUGH,BELIEVE,BREATHE,REMEMBER'.split(','),F.RULE);
+const T=require(D+'templates.js'),TPL=T.load();const lines=JSON.parse(fs.readFileSync(D+'daily-lines.json'));
+const E=F.otEngine(font);
+const fmt=n=>Math.round(n*10)/10;
+function dOf(cmds,tf){let d='';for(const c of cmds){const p=(x,y)=>{const q=tf(x,y);return fmt(q[0])+' '+fmt(q[1])};
+ if(c.type==='M')d+='M'+p(c.x,c.y);else if(c.type==='L')d+='L'+p(c.x,c.y);else if(c.type==='C')d+='C'+p(c.x1,c.y1)+' '+p(c.x2,c.y2)+' '+p(c.x,c.y);else if(c.type==='Q')d+='Q'+p(c.x1,c.y1)+' '+p(c.x,c.y);else if(c.type==='Z')d+='Z';}return d;}
+function build(k,o){const f=lines.find(x=>x.k===k);const P=F.layout(font,f,R);let P2=T.apply(F,font,f,P,R,TPL);
+ if(o.wl)P2=F.applyRel(font,f,P2,{wl:o.wl});
+ let svg=F.draw(font,f,P2,R);
+ const w=P2.word, run=E.run(f.word,w.size,true); const extra=o.gaps||{}; let add=0; const tot=Object.values(extra).reduce((a,b)=>a+b,0)*w.size;
+ let cmds=[];run.glyphs.forEach((g,i)=>{ if(extra[i]) add+=extra[i]*w.size; g.cmds.forEach(c=>cmds.push(Object.assign({},c,{_dx:g.x+add})));});
+ const shiftX=-tot*w.sx/2;
+ const d=dOf(cmds.map(c=>{const o2=Object.assign({},c);['x','x1','x2'].forEach(a=>{if(o2[a]!=null)o2[a]=o2[a]+c._dx});return o2;}),(x,y)=>[w.ox+x*w.sx+shiftX,w.oy+y*(w.hh||1)]);
+ svg=svg.replace(/(<path data-part="word"[^>]*?) d="[^"]*"/,'$1 d="'+d+'"');
+ // hairline outlines
+ const strip=t=>t.replace(/\s(stroke|stroke-width|stroke-linejoin|paint-order)="[^"]*"/g,'');
+ svg=svg.replace('<path style="fill:white"','<path style="fill:white;stroke:#000;stroke-width:'+o.body+';stroke-linejoin:round"');
+ svg=svg.replace(/<path\b[^>]*>/g,t=>{ if(t.includes('data-part="word"')){t=strip(t);return t.replace('fill="#fff"','fill="none"').replace('<path','<path stroke="#000" stroke-width="'+o.word+'" stroke-linejoin="round"');}
+   if(t.includes('fill="#000"')){t=strip(t).replace('fill="#000"','fill="none"');return t.replace('<path','<path stroke="#000" stroke-width="'+o.line+'" stroke-linejoin="round" paint-order="stroke"');}
+   if(t.includes('fill:black')) return t.replace('<path','<path stroke="#000" stroke-width="'+o.line+'" stroke-linejoin="round" paint-order="stroke"').replace('fill:black','fill:none'); return t;});
+ return svg;}
+const hair={body:7,word:6,line:5};
+fs.writeFileSync(S+'h_D181.svg',build('D181',Object.assign({wl:{h:0.86},gaps:{3:0.035}},hair)));   // Lift: a little shorter; the t a little away from the f
+fs.writeFileSync(S+'h_D311.svg',build('D311',Object.assign({wl:{s:1.10}},hair)));               // Finish: bigger
