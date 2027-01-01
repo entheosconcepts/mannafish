@@ -3641,7 +3641,8 @@ window.MF=(function(){
     /* phones: sit the name in the gap between the buttons instead of the exact middle, so nothing overlaps */
     b.style.position=ph?'relative':''; b.style.left=ph?(((L+R)/2-mid)+'px'):''; }
   /* Ken, 18 Dec: tapping the MannaFish banner takes you back to the top of the home page; it never hides the banner */
-  (function(){ var a=$('brandHome'); if(a) a.addEventListener('click',function(e){ e.preventDefault(); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(er){ window.scrollTo(0,0); } }); })();
+  (function(){ var a=$('brandHome'); if(!a) return; var lite=document.documentElement.classList.contains('lite'); if(!lite) a.href='/dash/';   /* Ken, 1 Jan: MannaFish (home) goes to the dashboard; the plain public page keeps scrolling to the top */
+    a.addEventListener('click',function(e){ if(!lite) return; e.preventDefault(); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(er){ window.scrollTo(0,0); } }); })();
   window.addEventListener('resize',function(){ clearTimeout(window.__fbT); window.__fbT=setTimeout(fitBrand,120); });
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitBrand); MF.onChange(function(){ setTimeout(fitBrand,60); }); setTimeout(fitBrand,50);
   function smOpen(on){ $('siteMenu').hidden=!on; $('siteMore').setAttribute('aria-expanded',on?'true':'false'); if(on&&window.MFresumeMenu) MFresumeMenu(); }
