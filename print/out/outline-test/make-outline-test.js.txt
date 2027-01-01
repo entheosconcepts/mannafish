@@ -24,8 +24,8 @@ function build(k,o){const f=lines.find(x=>x.k===k);const P=F.layout(font,f,R);le
  const allText=texts.join('');
  const hole=(d,w)=>'<path fill="none" stroke="#000" stroke-width="'+w+'" stroke-linejoin="round" d="'+d+'"/>';
  let out=svg.replace(/<path\b[^>]*>(?:<\/path>)?/g,t=>{
-   if(t.includes('style="fill:white"')) return '<path fill="#fff" fill-rule="evenodd" d="'+eyeD+wordD+'"/>'+'<path fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="'+o.body+'" stroke-linejoin="round" d="'+bodyD+allText+'"/>';
-   if(t.includes('data-part="word"')) return hole(wordD,o.word);
+   if(t.includes('style="fill:white"')) return '<path fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="'+o.body+'" stroke-linejoin="round" d="'+bodyD+allText+'"/>';
+   if(t.includes('data-part="word"')) return '<path fill="#fff" stroke="#000" stroke-width="'+o.word+'" stroke-linejoin="round" d="'+wordD+'"/>';
    if(t.includes('fill="#000"')||t.includes('fill:black')){ const m=t.match(/ d="([^"]*)"/); return hole(m[1],o.line); }
    return t; });
  svg=out;
