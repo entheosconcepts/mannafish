@@ -84,14 +84,14 @@
   window.addEventListener('pageshow',function(){ bar(); });
   window.addEventListener('load',function(){ bar(); });
   function autoAdmin(){ var TK='sb-oblttpxqjvaglwfdszdg-auth-token', raw=ls(TK);
-    if(!raw){ if(ls('mf-admin-auto')==='1'||ls('mf-admin-auto')==='0'){ ls('mf-admin-auto',null); ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} } return; }   // signed out: the automatic admin goes too
+    if(!raw){ ls('mf-admin-no',null); ls('mf-admin-no2',null); if(ls('mf-admin-auto')==='1'||ls('mf-admin-auto')==='0'){ ls('mf-admin-auto',null); ls('mf-admin-on',null); ls('mf-admin-key',null); bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} } return; }   // signed out: the automatic admin goes too
     if(ls('mf-admin-auto')==='0') return;                                                      // logged out of admin on purpose: stays out until sign-out and sign-in
     if(ls('mf-admin-auto')==='1'&&ls('mf-admin-key')) return;                                  // already done on this device
-    var no=+ls('mf-admin-no')||0; if(Date.now()-no<864e5) return;                                // not the owner's account: ask again only after a day
+    var no=+ls('mf-admin-no2')||0; if(Date.now()-no<6e4) return;   /* Ken, 1 Jan: a 'no' used to block for a whole day (and survived sign-out), so a newly added admin never got the button; now one minute, and only for a failed ask */                                // not the owner's account: ask again only after a day
     var tok=function(){ try{ var o=JSON.parse(raw); if(o&&o.access_token&&(!o.expires_at||o.expires_at*1000>Date.now()+30000)) return Promise.resolve(o.access_token); }catch(e){}
       if(window.MFacct&&MFacct.load) return MFacct.load().then(function(){ return MFacct.token(); }).catch(function(){ return ''; }); return Promise.resolve(''); };
     tok().then(function(t){ if(!t) return; return fetch('/api/admin-auto',{headers:{authorization:'Bearer '+t},cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
-      if(!j||!j.key){ ls('mf-admin-no',String(Date.now())); return; }
+      if(!j||!j.key){ ls('mf-admin-no2',String(Date.now())); return; }
       ls('mf-admin-key',j.key); ls('mf-admin-auto','1'); if(!ls('mf-admin-seen')){ ls('mf-admin-seen','1'); ls('mf-admin-on','1'); }
       bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(e){} }); }).catch(function(){}); }
   window.MFadmin={on:on,toggle:toggle,logout:logout,refresh:bar,panel:panel,owner:owner};
