@@ -19,7 +19,7 @@ const fs3=CEN*mod*0.24;
 const badge=txt(sansB,'JUST',cx,cy-fs3*0.60,fs3,'#000',0.02)+txt(sansB,'ADD',cx,cy+fs3*0.42,fs3,'#000',0.02)+txt(sansB,'PRAYER',cx,cy+fs3*1.44,fs3*0.86,'#000',0)
  ;
 const HL=3.2/0.86;
-const panel=(h)=>`<rect x="510" y="70" width="520" height="${h}" rx="100" fill="#fff" stroke="#000" stroke-width="${HL}"/>`;
+const panel=(h)=>`<rect x="510" y="70" width="520" height="${h}" rx="100" fill="#fff"/>`;   /* Ken, 1 Jan: the peel tab needs no outline (real sample) */
 const topT=txt(sansB,'MADE IN USA',770,122,34,'#000',0.02), botT=txt(sansB,'MANNA-FISH.COM',770,qy+n*mod+46,34,'#000',0.02);
 const k=0.86,tx=390,ty=110;
 const wrap=(g)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 4240 2240"><rect x="-120" y="-120" width="4240" height="2240" fill="${BG}"/><g transform="translate(${tx},${ty}) scale(${k})">${g}</g></svg>`;
