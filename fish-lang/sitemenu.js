@@ -14,6 +14,7 @@
    +'.mfdm[hidden]{display:none}.mfdm a{display:block;padding:12px 14px;border-radius:10px;color:inherit;text-decoration:none}.mfdm a:hover,.mfdm a:focus{background:rgba(127,127,127,.18)}.mfdm small{display:block;font-weight:500;opacity:.7;margin-top:2px}.mfdm hr{border:0;border-top:1px solid #2a2f38;margin:4px 8px}';
   d.head.appendChild(st);
   /* signed-in people get the admin script too (it does nothing unless the account is the owner's), on pages that do not load basket.js */
+  if(signedIn()){ try{ var ds=d.createElement('script'); ds.src='/fish-lang/devostatus.js'; ds.defer=true; d.head.appendChild(ds); }catch(e){} }
   if(signedIn()&&!window.MFadmin){ try{ var as=d.createElement('script'); as.src='/fish-lang/adminbar.js'; as.defer=true; d.head.appendChild(as); }catch(e){} }
   function build(){
     var b=d.createElement('button'); b.type='button'; b.className='mfdots'; b.id='mfDots'; b.setAttribute('aria-haspopup','menu'); b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label',T('More','Más'));

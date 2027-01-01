@@ -5,7 +5,7 @@
 // Text sign-ups are kept here too; the texts themselves are lib/devotext.mjs (Twilio).
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { localNow, todaysManna, welcomeManna, todaysCatch, welcomeCatch, sabbathRest, SEND_HOUR, DEFAULT_TZ, validTz, monthOf, yearOf, fishInfo, isWordFish } from './manna.mjs';
+import { localNow, todaysManna, welcomeManna, todaysCatch, welcomeCatch, yearDay, yearKeys, yearFish, sabbathRest, SEND_HOUR, DEFAULT_TZ, validTz, monthOf, yearOf, fishInfo, isWordFish } from './manna.mjs';
 import WORDS from './words.json';
 import { sendMail } from './mail.mjs';
 import { e164 } from './sms.mjs';
@@ -33,7 +33,7 @@ const SITE = () => (process.env.MF_LINK_URL || LINK || process.env.URL || 'https
 export function siteOf(origin) { try { const u = new URL(origin);
   return u.protocol === 'https:' && /(^|\.)(manna-fish\.com|netlify\.app)$/.test(u.hostname) ? u.origin : null; } catch (e) { return null; } }
 const ADDRESS = () => process.env.MF_MAIL_ADDRESS || 'MannaFish · Entheos Concepts · 4563 Technology Dr, Unit 6, Wilmington, NC 28405';
-const FREQS = ['Daily', 'Weekly', 'Monthly'];
+const FREQS = ['Daily', 'Weekly', 'Monthly', 'Year'];   // Year = the Bible in a Year devotional: a morning and an evening fish (Ken, 1 Jan)
 
 async function secret() {
   const s = store(); let k = await s.get('unsub-secret');
@@ -270,6 +270,20 @@ export async function sendDue(now = new Date()) {
         await addHistory(rec.email, [{ k: w.key, d: here.date, w: 'welcome' }, w.second && { k: w.second.key, d: here.date, w: 'sabbath' }]).catch((e) => console.log('history not saved', String(e).slice(0, 120))); }
       catch (e) { failed++; console.log('held welcome failed', b.key, String(e).slice(0, 200)); }
     }
+    if (rec.freq === 'Year') {   // Ken, 1 Jan: Bible in a Year, two a day (morning from 7am, evening from 7pm), Sunday to Friday, from the person's own first day
+      if (here.dow === 6) { skipped++; continue; }
+      if (!rec.yearStart) rec.yearStart = here.date;
+      const n = yearDay(rec.yearStart, here.t), keys = n == null ? null : yearKeys(n); let did = false;
+      for (const [part, hr, k] of keys ? [['am', SEND_HOUR, keys[0]], ['pm', 19, keys[1]]] : []) {
+        if (here.hour < hr || rec['sent_' + part] === here.date) continue;
+        const ym = yearFish(k, here.t); if (!ym) continue;
+        try { await deliver(rec, ym, {}); sent++; did = true; rec['sent_' + part] = here.date; await s.setJSON(b.key, rec);
+          await addHistory(rec.email, [{ k, d: here.date, w: 'year-' + part }]).catch(() => {}); }
+        catch (e) { failed++; console.log('year email failed', b.key, String(e).slice(0, 200)); }
+      }
+      if (!did) skipped++;
+      continue;
+    }
     if (here.hour < SEND_HOUR || rec.lastSent === here.date || !dueToday(rec.freq, here)) { skipped++; continue; }
     const m = todaysCatch(now, tz, rec.lang, seenSet(await historyOf(rec.email)));   // never the same fish twice to one person
     if (!m) { skipped++; continue; }
@@ -278,4 +292,11 @@ export async function sendDue(now = new Date()) {
     catch (e) { failed++; console.log('devo email failed', b.key, String(e).slice(0, 200)); }
   }
   return { sent, failed, skipped, merged, total: blobs.length };
+}
+
+// which devotional this inbox is signed up for (Ken, 1 Jan: the menu tells a signed-in person; null = not signed up)
+export async function statusOf(email) {
+  const s = store(); let r = await s.get(idFor(email), { type: 'json' });
+  if (!r || r.unsub) { const lo = await s.get(legacyIdFor(email), { type: 'json' }); if (lo && !lo.unsub) r = lo; }
+  return r && !r.unsub && r.by === 'Email' ? { freq: r.freq, confirmed: r.confirmed !== false } : null;
 }
