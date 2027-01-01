@@ -73,12 +73,15 @@
   function box(cmds){ var b={x1:1e9,y1:1e9,x2:-1e9,y2:-1e9}; points(cmds).forEach(function(p){ if(p[0]<b.x1) b.x1=p[0]; if(p[0]>b.x2) b.x2=p[0]; if(p[1]<b.y1) b.y1=p[1]; if(p[1]>b.y2) b.y2=p[1]; });
     if(b.x1>b.x2) b={x1:0,y1:0,x2:0,y2:0}; return b; }
 
+  // Ken, 1 Jan: "what are these legs on the bottom of the words? They are supposed to be smooth." Some builds of opentype.js hand over each letter
+  // without its closing command, so the last side of every contour (the flat bottom) got no white outline and sat 14 units short of the rounded corners. Close every contour.
+  function closeAll(cmds){ var out=[], open=false; cmds.forEach(function(c){ if(c.type==='M'){ if(open) out.push({type:'Z'}); open=true; out.push(c); } else if(c.type==='Z'){ if(open) out.push(c); open=false; } else out.push(c); }); if(open) out.push({type:'Z'}); return out; }
   // opentype.js as an engine (Hobo)
   function otEngine(font,opt){ opt=opt||{}; var upm=font.unitsPerEm;
     return {name:opt.name||'hobo', hobo:opt.hobo!==false,
       capH:opt.capH||font.charToGlyph('H').getBoundingBox().y2/upm,
       run:function(text,size,tight){ var gl=[], cut=0, SP=tight?(opt.space==null?0.5:opt.space):1;   /* Ken, 13 Dec: in a two-word fish (Be Still) the gap between the words was too wide, so a space is half as wide */
-        font.forEachGlyph(text,0,0,size,{kerning:true},function(g,x){ var sp=g.unicode===32, a=g.advanceWidth*size/upm; gl.push({x:x-cut,adv:sp?a*SP:a,cmds:sp?[]:g.getPath(0,0,size).commands}); if(sp) cut+=a*(1-SP); });
+        font.forEachGlyph(text,0,0,size,{kerning:true},function(g,x){ var sp=g.unicode===32, a=g.advanceWidth*size/upm; gl.push({x:x-cut,adv:sp?a*SP:a,cmds:sp?[]:closeAll(g.getPath(0,0,size).commands)}); if(sp) cut+=a*(1-SP); });
         return {glyphs:gl,adv:font.getAdvanceWidth(text,size,{kerning:true})-cut}; },
       tall:function(ch){ return font.charToGlyph(ch).getBoundingBox().y2>750*upm/1000; }}; }
   function eng(x){ return x&&typeof x.run==='function'?x:otEngine(x); }   // a plain opentype font still works

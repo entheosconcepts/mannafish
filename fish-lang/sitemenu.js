@@ -25,10 +25,10 @@
       var who=ls('mf-who'), inn=signedIn()||!!who, x=(window.MF_MENU_EXTRA||[]), s='';
       s+=inn?'<a role="menuitem" href="/you/">'+T('Signed in','Sesión iniciada')+'<small>'+esc(who||T('Your account','Tu cuenta'))+' · '+T('My stuff','Mis cosas')+'</small></a><hr>'
             :'<a role="menuitem" href="/signin/">'+T('Sign in or sign up','Entrar o registrarse')+'<small>'+T('Free. Keeps your notes and favorites on every phone.','Gratis. Guarda tus notas y favoritos en cada teléfono.')+'</small></a><hr>';
-      s+='<a role="menuitem" href="/dash/">'+T('Home','Inicio')+'<small>'+T('Your dashboard','Tu panel')+'</small></a>'
+      s+='<a role="menuitem" href="/">'+T('Home','Inicio')+'</a>'
         +'<a role="menuitem" href="/?today=1">'+T('Today’s MannaFish devotional','Devocional MannaFish de hoy')+'</a>'
         +'<a role="menuitem" href="/bible/?books=1">'+T('Bible','Biblia')+'<small>'+T('Every book and chapter','Cada libro y capítulo')+'</small></a>'
-        ;
+        +'<a role="menuitem" href="/dash/">'+T('My dashboard','Mi panel')+'</a>';
       if(x.length){ s+='<hr>'; x.forEach(function(e){ s+='<a role="menuitem" href="'+esc(e.h)+'">'+esc(e.t)+'</a>'; }); }
       if(window.MFadmin&&MFadmin.owner()) s+='<hr><a role="menuitem" href="#" data-adm="1">🛠 Admin<small>Edit this fish, the edit sheet, admin pages</small></a>';
       m.innerHTML=s;
