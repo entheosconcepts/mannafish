@@ -20,7 +20,7 @@ const badge=txt(sansB,'JUST',cx,cy-fs3*0.60,fs3,'#000',0.02)+txt(sansB,'ADD',cx,
  ;
 const HL=3.2/0.86;
 const panel=(h)=>`<rect x="510" y="70" width="520" height="${h}" rx="100" fill="#fff" stroke="#000" stroke-width="${HL}"/>`;
-const topT=txt(sansB,'MADE IN USA',770,122,34,'#000',0.02), botT=txt(sansB,'manna-fish.com',770,qy+n*mod+46,34,'#000',0.02);
+const topT=txt(sansB,'MADE IN USA',770,122,34,'#000',0.02), botT=txt(sansB,'MANNA-FISH.COM',770,qy+n*mod+46,34,'#000',0.02);
 const k=0.86,tx=390,ty=110;
 const wrap=(g)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 2000"><rect width="4000" height="2000" fill="${BG}"/><g transform="translate(${tx},${ty}) scale(${k})">${g}</g></svg>`;
 const outer=P.bodyD.split(/[zZ]/)[0]+'z';   /* the tab is cut away under the fish so the see-through letters show the surface, not the tab */
