@@ -152,8 +152,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <a class="btn" id="normal" href="/" style="text-decoration:none;background:#f5d76e;color:#111">🏠 Back to normal</a>
   <span class="n" id="count">No changes</span>
   <button class="btn ghost" type="button" id="saveAll">💾 Save</button>
-  <button class="btn send" type="button" id="sendReady" disabled>Send ready</button>
-  <button class="btn ghost" type="button" id="send" disabled>Send all</button>
+  <button class="btn send" type="button" id="sendReady" disabled hidden>Send ready</button>   <!-- Ken, 1 Jan: no Send to email; Save puts the change on the server for everyone -->
+  <button class="btn ghost" type="button" id="send" disabled hidden>Send all</button>
   <button class="btn ghost" type="button" id="zip">⬇ Ready as PNGs</button>
   <button class="btn ghost" type="button" id="copy">Copy the list</button>
   <button class="btn ghost" type="button" id="undo">Undo all</button>
@@ -229,7 +229,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function cloud(state,info){ var c=$('cloud'); if(!c) return;
     if(state==='nokey'||state==='badkey'){ if(c.dataset.s!==state){ c.dataset.s=state; c.innerHTML='<span>☁ '+(state==='badkey'?'That password is not right. ':'Keep your edits on every device: ')+'</span><input type="password" id="ckIn" placeholder="Admin password" autocomplete="current-password"><button type="button" class="hb" id="ckGo">Connect</button>'; } return; }
     c.dataset.s=state; var t=info?new Date(info).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-    c.innerHTML=state==='waiting'?'☁ Saving to the server…':state==='ok'?'☁ On the server'+(t?' · '+t:'')+' · the same on every device':'☁ Can’t reach the server right now. Your changes are safe here and go up when it can.'; }
+    c.innerHTML=state==='waiting'?'☁ Saving to the server…':state==='ok'?'☁ Saved on the server automatically'+(t?' · '+t:'')+' · changes go live in about 5 minutes':'☁ Can’t reach the server right now. Your changes are safe here and go up when it can.'; }
   function queuePush(){ if(!CK()) return; clearTimeout(pushT); cloud('waiting'); pushT=setTimeout(push,1200); }
   function push(){ if(!CK()) return; if(pushing){ again=true; return; } pushing=true;
     fetch('/api/edit-save',{method:'POST',headers:{'content-type':'application/json','x-mf-key':CK()},body:JSON.stringify({state:strip(S),base:S.syncVer||0,by:($('who')&&$('who').value)||''})})
@@ -611,7 +611,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     $('count').textContent=n?n+' change'+(n>1?'s':''):'No changes'; $('send').disabled=!n; $('sendReady').disabled=!r; $('sendReady').textContent='Send ready'+(r?' ('+r+')':'');
     var un=Object.keys(Object.assign({},S.d,S.saved)).filter(unsaved).length; $('saveAll').textContent=un?'💾 Save ('+un+')':'💾 Saved'; }
   function msg(t,err){ var m=$('msg'); m.textContent=t; m.className='msg'+(err?' err':''); }
-  $('saveAll').addEventListener('click',function(){ Object.keys(Object.assign({},S.d,S.saved)).forEach(function(id){ if(S.d[id]) S.saved[id]=snap(id); else delete S.saved[id]; }); save(); LIST.forEach(status); msg(CK()?'Saved, on the server too: open the sheet on any device. Nothing is sent until you tap Send.':'Saved on this device. Connect with your admin password (above) to keep it on every device.'); });
+  $('saveAll').addEventListener('click',function(){ Object.keys(Object.assign({},S.d,S.saved)).forEach(function(id){ if(S.d[id]) S.saved[id]=snap(id); else delete S.saved[id]; }); save(); LIST.forEach(status); var ids=Object.keys(S.d), live=ids.filter(function(i){ return /^[WD]\d/.test(i); }).length, orig=ids.length-live; msg(CK()?'Saved on the server. Nothing is emailed. '+(live?'The '+live+' edited Bible-in-a-year / new fish change for everyone within about 5 minutes. ':'')+(orig?orig+' of the original 24 are saved too, but their pictures are redrawn separately, so they do not change for visitors yet. ':'')+'Only these fish change, not other words of the same length.':'Not saved to the server: connect with your admin password (above) first.'); });
   $('sendReady').addEventListener('click',function(){ sendSome(true,this); });
   $('send').addEventListener('click',function(){ sendSome(false,this); });
   function sendSome(onlyReady,btn){ var ch=changes(onlyReady), who=$('who').value.trim(); if(!ch.length) return; ls('mf-proof-name',who); btn.disabled=true; msg('Sending…');

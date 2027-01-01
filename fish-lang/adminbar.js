@@ -98,4 +98,6 @@
   // Ken, 17 Dec: Admin view is no longer in the menus (visitors do not see it). Open any page with ?admin=1 to turn it on (the password is asked once).
   try{ var q=new URLSearchParams(location.search); if(q.get('admin')==='1'){ q.delete('admin'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); if(!on()) setTimeout(function(){ toggle(); },600); } }catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ bar(); autoAdmin(); }); else { bar(); autoAdmin(); }
+  /* Ken, 1 Jan: the button did not show right after signing in. Try again every 3 seconds for a minute until the admin key arrives. */
+  (function(){ var n=0, iv=setInterval(function(){ if(ls('mf-admin-key')||++n>20){ clearInterval(iv); return; } autoAdmin(); },3000); })();
 })();
