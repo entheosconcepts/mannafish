@@ -16,13 +16,20 @@ function build(k,o){const f=lines.find(x=>x.k===k);const P=F.layout(font,f,R);le
  const shiftX=-tot*w.sx/2;
  const d=dOf(cmds.map(c=>{const o2=Object.assign({},c);['x','x1','x2'].forEach(a=>{if(o2[a]!=null)o2[a]=o2[a]+c._dx});return o2;}),(x,y)=>[w.ox+x*w.sx+shiftX,w.oy+y*(w.hh||1)]);
  svg=svg.replace(/(<path data-part="word"[^>]*?) d="[^"]*"/,'$1 d="'+d+'"');
- // hairline outlines
- const strip=t=>t.replace(/\s(stroke|stroke-width|stroke-linejoin|paint-order)="[^"]*"/g,'');
- svg=svg.replace('<path style="fill:white"','<path style="fill:white;stroke:#000;stroke-width:'+o.body+';stroke-linejoin:round"');
- svg=svg.replace(/<path\b[^>]*>/g,t=>{ if(t.includes('data-part="word"')){t=strip(t);return t.replace('fill="#fff"','fill="none"').replace('<path','<path stroke="#000" stroke-width="'+o.word+'" stroke-linejoin="round"');}
-   if(t.includes('fill="#000"')){t=strip(t).replace('fill="#000"','fill="none"');return t.replace('<path','<path stroke="#000" stroke-width="'+o.line+'" stroke-linejoin="round" paint-order="stroke"');}
-   if(t.includes('fill:black')) return t.replace('<path','<path stroke="#000" stroke-width="'+o.line+'" stroke-linejoin="round" paint-order="stroke"').replace('fill:black','fill:none'); return t;});
+ // hairline outlines; the fish and the eye are white, every letter is a hole (transparent) with a hairline round it
+ const strip=t=>t.replace(/\s(stroke|stroke-width|stroke-linejoin|paint-order|fill|fill-rule|style)="[^"]*"/g,'');
+ const bm=svg.match(/<path style="fill:white" d="([^"]*)"\/?>/); const bodyD=bm[1]; const eyeD=bodyD.split(/[zZ]/)[0]+'z';
+ const texts=[]; const wordD=(svg.match(/<path data-part="word"[^>]* d="([^"]*)"/)||[])[1];
+ svg.replace(/<path\b[^>]*>/g,t=>{ if(t.includes('data-part="word"')) return t; if(t.includes('fill="#000"')||t.includes('fill:black')){ const m=t.match(/ d="([^"]*)"/); if(m) texts.push(m[1]); } return t; });
+ const allText=texts.join('');
+ const hole=(d,w)=>'<path fill="none" stroke="#000" stroke-width="'+w+'" stroke-linejoin="round" d="'+d+'"/>';
+ let out=svg.replace(/<path\b[^>]*>(?:<\/path>)?/g,t=>{
+   if(t.includes('style="fill:white"')) return '<path fill="#fff" fill-rule="evenodd" d="'+eyeD+wordD+'"/>'+'<path fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="'+o.body+'" stroke-linejoin="round" d="'+bodyD+allText+'"/>';
+   if(t.includes('data-part="word"')) return hole(wordD,o.word);
+   if(t.includes('fill="#000"')||t.includes('fill:black')){ const m=t.match(/ d="([^"]*)"/); return hole(m[1],o.line); }
+   return t; });
+ svg=out;
  return svg;}
-const hair={body:7,word:6,line:5};
+const hair={body:3.2,word:3.2,line:3.2};
 fs.writeFileSync(S+'h_D181.svg',build('D181',Object.assign({wl:{h:0.86},gaps:{3:0.035}},hair)));   // Lift: a little shorter; the t a little away from the f
 fs.writeFileSync(S+'h_D311.svg',build('D311',Object.assign({wl:{s:1.10}},hair)));               // Finish: bigger
