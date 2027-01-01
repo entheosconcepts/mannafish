@@ -543,9 +543,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       var PR=/^A\+/.test(lang), odd=(PR&&lang!=='A+B')||(!PR&&lang!=='A'&&lang!=='B');
       var OPT=function(v,t){ return '<option value="'+v+'"'+(lang===v&&v!=='A+B'&&v!=='A'&&v!=='B'?' selected':'')+'>'+t+'</option>'; };
       h=LB('A+B','English beside Spanish')+LB('A','English only')+LB('B','Spanish only')+'<select id="langSel" aria-label="More languages" style="font:inherit;padding:.45em .6em;border-radius:999px;border:1px solid #8884;background:'+(odd?'#1d6b4a':'transparent')+';color:'+(odd?'#fff':'inherit')+'"><option value="">Compare or pick another language ▾</option><optgroup label="English beside…">'+D.langs.filter(function(x){ return x.l!=='A'; }).map(function(x){ return OPT('A+'+x.l,'English beside '+esc(x.name)+(x.native!==x.name?' · '+esc(x.native):'')); }).join('')+'</optgroup><optgroup label="Only one language">'+OPT('all','All languages')+D.langs.map(function(x){ return OPT(x.l,esc(x.name)+(x.native!==x.name?' · '+esc(x.native):'')); }).join('')+'</optgroup></select>'; }
-    else if(set==='daily') h=[['all','☀ Day beside 🌙 night ('+DY.fish.filter(function(f){ return f.inplan; }).length+')'],['am','☀ Day readings'],['pm','🌙 Night readings'],['year','From the year fish'],['spare','Spare fish'],['tpl','Templates'],['held','Uncategorized']].map(function(o){ return '<button type="button" data-l="d-'+o[0]+'" aria-pressed="'+(lang==='d-'+o[0])+'">'+o[1]+'</button>'; }).join('');
-    else h=[['all','All 128'],['first','My first picks (52)'],['tpl','Templates'],['held','Uncategorized']].map(function(o){ return '<button type="button" data-l="n-'+o[0]+'" aria-pressed="'+(lang==='n-'+o[0])+'">'+o[1]+'</button>'; }).join('');
-    try{ var tot=(D&&D.words?D.words.length:0)+(N&&N.fish?N.fish.length:0)+(DY&&DY.fish?DY.fish.length:0); if(tot) $('fishTotal').textContent=tot+' fish available to edit'; }catch(e){}
+    else if(set==='daily') h=[['all','☀ Day beside 🌙 night ('+DY.fish.filter(function(f){ return f.inplan&&!HOLD[f.k]; }).length+')'],['am','☀ Day readings'],['pm','🌙 Night readings'],['year','From the year fish'],['spare','Spare fish'],['tpl','Templates']].map(function(o){ return '<button type="button" data-l="d-'+o[0]+'" aria-pressed="'+(lang==='d-'+o[0])+'">'+o[1]+'</button>'; }).join('');
+    else h=[['all','All '+N.fish.filter(function(f){ return !HOLD[f.k]; }).length],['first','My first picks (52)'],['tpl','Templates']].map(function(o){ return '<button type="button" data-l="n-'+o[0]+'" aria-pressed="'+(lang==='n-'+o[0])+'">'+o[1]+'</button>'; }).join('');
+    try{ var tot=(D&&D.words?D.words.length:0)+(N&&N.fish?N.fish.filter(function(f){ return !HOLD[f.k]; }).length:0)+(DY&&DY.fish?DY.fish.filter(function(f){ return !HOLD[f.k]; }).length:0); if(tot) $('fishTotal').textContent=tot+' fish available to edit'; }catch(e){}
     $('key').innerHTML=h; [].forEach.call(document.querySelectorAll('.sets [data-set]'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.set===set)); }); }
   function wanted(X){ var st=S.st[X.id]||'';
     if(show==='changed'&&!S.d[X.id]) return false; if(show==='unsaved'&&!unsaved(X.id)) return false; if((show==='unsure'||show==='ready')&&st!==show) return false;
@@ -560,7 +560,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(set==='24') D.words.forEach(function(w){ D.langs.forEach(function(L){ if(lang!=='all'&&L.l!==lang&&!(lang.length===3&&lang[1]==='+'&&(L.l===lang[0]||L.l===lang[2]))) return; var n=w.n+L.l; LIST.push(F[n]||(F[n]=make24(n))); }); });
     else if(set==='daily') DY.fish.forEach(function(f){ LIST.push(F[f.k]||(F[f.k]=makeDaily(f))); });
     else N.fish.forEach(function(f){ LIST.push(F[f.k]||(F[f.k]=makeNew(f))); });
-    LIST=LIST.filter(wanted);
+    LIST=LIST.filter(wanted).filter(function(X){ return !HOLD[X.id]; });   /* Ken, 1 Jan: 'delete them, all action words': fish that are not action words are no longer shown */
     if(set==='daily'&&lang==='d-all') LIST.sort(function(a,b){ return (a.nf.w-b.nf.w)||(a.nf.day-b.nf.day)||(a.nf.half===b.nf.half?0:a.nf.half==='am'?-1:1); });   /* Ken, 1 Jan: the day and the night fish of the same day, side by side */
     /* Ken, 8 Nov: fish that are not action words are Uncategorized, held back, and sit at the bottom */
     LIST.forEach(function(X){ if(HOLD[X.id]&&!X.heldTag){ X.heldTag=1; X.sub+=' · Uncategorized: not in use ('+(HOLD[X.id]==='maybe'?'maybe an action word':'not an action word')+')'; } });
@@ -568,7 +568,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     var list=$('list'); list.innerHTML=''; if(io) io.disconnect(); list.classList.toggle('pair',(set==='24'&&/^.\+.$/.test(lang))||(set==='daily'&&lang==='d-all')||set==='new');   /* Ken, 1 Jan: two languages side by side */
     if(!LIST.length){ list.innerHTML='<p class="empty">No fish match.</p>'; count(); rules(); return; }
     io='IntersectionObserver' in window?new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ ensure(F[e.target.dataset.id]); io.unobserve(e.target); } }); },{rootMargin:'700px'}):null;
-    LIST.forEach(function(X){ X.built=null; X.svg=null; X.tool=null; X.E=null; card(X); list.appendChild(X.el); status(X); if(io) io.observe(X.el); else ensure(X); });
+    LIST.forEach(function(X){ X.built=null; X.svg=null; X.tool=null; X.E=null; card(X); if(set==='daily'&&lang==='d-all'&&X.nf) X.el.style.gridColumn=X.nf.half==='am'?'1':'2'; else X.el.style.gridColumn=''; list.appendChild(X.el); status(X); if(io) io.observe(X.el); else ensure(X); });
     count(); rules(); }
   document.querySelector('.sets').addEventListener('click',function(e){ var b=e.target.closest('[data-set]'); if(!b) return; set=b.dataset.set; ls('mf-edit-set',set); lang=set==='24'?(ls('mf-edit-show2')||'A+B'):set==='new'?'n-all':'d-all'; render(); window.scrollTo(0,0); });
   $('key').addEventListener('change',function(e){ if(e.target.id!=='langSel'||!e.target.value) return; lang=e.target.value; ls('mf-edit-show2',lang); render(); window.scrollTo(0,0); });
