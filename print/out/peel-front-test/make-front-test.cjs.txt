@@ -2,7 +2,7 @@ const fs=require('fs'),ot=require('/tmp/claude-0/s/309172508189/scratchpad/otx/n
 const S='/tmp/claude-0/s/309172508189/scratchpad/', OUT='/home/user/mannafish/print/out/peel-front-test/';
 const BG=process.env.BG||'#9fd8a6';
 const P=JSON.parse(fs.readFileSync(S+'parts_D001_u.json','utf8'));
-const inner=`<path fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="3.2" stroke-linejoin="round" d="${P.bodyD}${P.texts.join('')}"/><path fill="#fff" stroke="#000" stroke-width="3.2" stroke-linejoin="round" d="${P.wordD}"/>`;
+const inner=`<path fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="3.2" stroke-linejoin="round" d="${P.bodyD}${P.texts.join('')}"/><path fill="none" stroke="#000" stroke-width="${27.8+2*3.2}" stroke-linejoin="round" d="${P.wordD}"/><path fill="#fff" stroke="#fff" stroke-width="27.8" stroke-linejoin="round" d="${P.wordD}"/>`;
 const qrm=JSON.parse(execSync(`python3 -c "
 import qrcode,json
 q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H,border=0,box_size=1);q.add_data('https://manna-fish.com/');q.make(fit=True);print(json.dumps(q.get_matrix()))"`).toString());
