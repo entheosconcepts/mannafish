@@ -4,7 +4,9 @@
 // The key returned is the same admin password that is checked everywhere else (MF_ADMIN_KEY): the page keeps it on that device exactly as if it had been typed.
 const SB_URL = 'https://oblttpxqjvaglwfdszdg.supabase.co', SB_KEY = 'sb_publishable_Nl4EDkBHlrnEqFVcL_oGvQ_J-X-t3Wc';
 const J = (o, st = 200) => Response.json(o, { status: st, headers: { 'cache-control': 'no-store' } });
-const owners = () => (process.env.MF_ADMIN_EMAILS || 'ken@entheosconcepts.com').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+// Ken, 1 Jan: 'make me and Gabriel and Joel admins with the red button when they're logged in'. These three are always admins, plus anyone in MF_ADMIN_EMAILS.
+const TEAM = ['ken@entheosconcepts.com', 'gabriel@entheosconcepts.com', 'joel@entheosconcepts.com'];
+const owners = () => [...new Set([...TEAM, ...(process.env.MF_ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)])];
 export default async (req) => {
   if (req.method !== 'GET') return J({ error: 'get' }, 405);
   const key = process.env.MF_ADMIN_KEY || process.env.PROOF_KEY || '';
