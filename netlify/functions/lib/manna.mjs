@@ -6,6 +6,7 @@ import WORDS from './words.json';
 import ES from './es.json';
 import FISH from './fishlines.json';
 import CATCH from './catch.json';
+import YEARPLAN from './yearplan.json';
 import SERIES from '../../../fish/series.json' with { type: 'json' };
 
 export const START = Date.UTC(2026, 9, 11); // Sunday 11 Oct 2026 (Rest)
@@ -65,7 +66,8 @@ const USE = new Set(SERIES.use);
 export const isAction = (k) => USE.has(k);
 export const CATCHORDER = CATCH.order;
 export function fishInfo(k, lang = 'en') { if (WORDS.words[k]) { const f = FISH[lang === 'es' ? 'es' : 'en'][k]; return { title: WORDS.words[k].title, ref: f.ref, top: f.top, bottom: f.bottom }; }
-  const c = CATCH.fish[k]; return c ? { title: c.title, ref: c.ref, top: c.top, bottom: c.bottom } : null; }
+  const c = CATCH.fish[k]; if (c) return { title: c.title, ref: c.ref, top: c.top, bottom: c.bottom };
+  const y = YEARPLAN.info[k]; return y ? { title: y[0], ref: y[1], top: y[2], bottom: y[3] } : null; }
 function fishOf(k, lang = 'en') {
   const O = lang === 'es' ? WORDS.order : CATCH.order, n = O.length, key = O[((k % n) + n) % n];
   if (!WORDS.words[key]) { const c = CATCH.fish[key]; return { key, title: c.title, i: -1, ref: c.ref, snippet: c.snip, url: '/?fish=' + key + '&e=1', extra: true }; }   // Ken, 3 Nov: on the Today page
@@ -140,4 +142,17 @@ export function notificationFor(m, lang = 'en') {
     body: (m.refs || [m]).map((x) => x.ref).join(' \u00b7 ') + ' \u2014 \u201c' + m.snippet + '\u201d' + (m.friday ? '  \u00b7 A double portion: today\u2019s verse and one for the Sabbath.' : ''),
     url: m.url
   };
+}
+
+// Ken, 1 Jan: the Bible in a Year devotional: two a day, Sunday to Friday (the plan's 312 reading days, a morning and an evening fish each), from the person's own first day.
+// yearDay = how many reading days have passed since startDate ('YYYY-MM-DD', the person's first day); null once the 312 are done.
+export function yearDay(startDate, t) {
+  const t0 = Date.parse(startDate + 'T00:00:00Z'); if (!(t0 > 0) || t < t0) return 0;
+  let n = 0; for (let x = t0; x < t; x += 86400000) if (new Date(x).getUTCDay() !== 6) n++;
+  return n < YEARPLAN.days.length ? n : null;
+}
+export function yearKeys(n) { return YEARPLAN.days[n] || null; }
+export function yearFish(key, t) {
+  const y = YEARPLAN.info[key]; if (!y) return null; const url = '/?fish=' + key + '&e=1';   // the fish page (/api/fish-img draws the picture from the edit data)
+  return { key, title: y[0], i: -1, ref: y[1], snippet: y[2], url, extra: true, catch: true, t, friday: false, refs: [{ i: -1, ref: y[1], snippet: y[2], url }], second: null };
 }

@@ -19,7 +19,7 @@ def forms(w):
     if w.endswith('y'):
         for suf in ['ied','ieth','ies','iest']: s.add(w[:-1] + suf)
     return s
-inverse = lambda word, text: bool(forms(word) & set(re.findall(r"[a-z]+", text.lower())))
+inverse = lambda word, text: all(bool(forms(x) & set(re.findall(r"[a-z]+", text.lower()))) for x in word.split())   # Ken: a two or three word word (Be Still, Hold Fast) counts when every part is in the verse
 doc = open(os.path.join(ROOT, 'docs/FISH-ACTION-WORDS.md')).read()
 a, b = doc.index('## Not action words'), doc.index('## Maybe')
 def parse(sec):
