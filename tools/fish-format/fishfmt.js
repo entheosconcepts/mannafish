@@ -49,7 +49,27 @@
     return out; }
   function shift(cmds,dx){ return cmds.map(function(c){ var o={type:c.type}; ['x','x1','x2'].forEach(function(k){ if(c[k]!=null) o[k]=c[k]+dx; }); ['y','y1','y2'].forEach(function(k){ if(c[k]!=null) o[k]=c[k]; }); return o; }); }
   // a whole run as one list of commands, and its ink box
-  function runCmds(E,text,size,tight){ var r=E.run(text,size,tight), out=[]; r.glyphs.forEach(function(g){ out=out.concat(shift(g.cmds,g.x)); }); return {cmds:out,adv:r.adv,glyphs:r.glyphs}; }
+  // Ken, 1 Jan: "I don't want any letters touching each other ... separated at least by a hairline or 2, probably 2." The word in the middle is
+  // white letters with a 27.8 white outline, so two letters' outlines must stay 27.8 + 2 hairlines (2 x 3.2) apart: GAPWORD. This spreads Hobo's letters
+  // so their shapes are never closer than that (measured on the final fish, so the gap at size 100 depends on the size; gap100 = the clearance wanted at size 100).
+  var GAPWORD=27.8+6.4+1.2;   /* +1.2: a narrowed word loses a hair of the gap */
+  function flat(cmds,dx,step){ var out=[], px=0, py=0, sx=0, sy=0;
+    function seg(x0,y0,x1,y1){ var n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/step)); for(var i=1;i<=n;i++) out.push([x0+(x1-x0)*i/n+dx,y0+(y1-y0)*i/n]); }
+    cmds.forEach(function(c){ if(c.type==='M'){ px=sx=c.x; py=sy=c.y; out.push([px+dx,py]); }
+      else if(c.type==='L'){ seg(px,py,c.x,c.y); px=c.x; py=c.y; }
+      else if(c.type==='Q'){ var a=px,b=py; for(var i=1;i<=8;i++){ var t=i/8, u=1-t, x=u*u*a+2*u*t*c.x1+t*t*c.x, y=u*u*b+2*u*t*c.y1+t*t*c.y; seg(px,py,x,y); px=x; py=y; } px=c.x; py=c.y; }
+      else if(c.type==='C'){ var a2=px,b2=py; for(var j=1;j<=10;j++){ var t2=j/10, v=1-t2, x2=v*v*v*a2+3*v*v*t2*c.x1+3*v*t2*t2*c.x2+t2*t2*t2*c.x, y2=v*v*v*b2+3*v*v*t2*c.y1+3*v*t2*t2*c.y2+t2*t2*t2*c.y; seg(px,py,x2,y2); px=x2; py=y2; } px=c.x; py=c.y; }
+      else if(c.type==='Z'){ seg(px,py,sx,sy); px=sx; py=sy; } });
+    return out; }
+  function nearest2(A,B,stop){ var best=1e18, s2=stop*stop; for(var i=0;i<A.length;i++){ var a=A[i]; for(var j=0;j<B.length;j++){ var dx=a[0]-B[j][0]; if(dx*dx>best) continue; var dy=a[1]-B[j][1], d=dx*dx+dy*dy; if(d<best) best=d; } } return Math.sqrt(best); }
+  function spread(r,size,gap100){ var need=gap100*size/100, step=Math.max(2,need/6), acc=0, prev=null, added=0;
+    r.glyphs.forEach(function(g){ if(!g.cmds||!g.cmds.length) return; g.x+=acc;
+      var P=flat(g.cmds,g.x,step);
+      if(prev){ var d=nearest2(prev,P,need), guard=0;
+        while(d<need-0.05&&guard++<40){ var dx=need-d; g.x+=dx; acc+=dx; added+=dx; for(var i=0;i<P.length;i++) P[i][0]+=dx; d=nearest2(prev,P,need); } }
+      prev=P; });
+    if(added){ r.glyphs.forEach(function(g){}); r.adv+=added; } return r; }
+  function runCmds(E,text,size,tight,gap100){ var r=E.run(text,size,tight), out=[]; if(tight&&gap100&&E.hobo) spread(r,size,gap100); r.glyphs.forEach(function(g){ out=out.concat(shift(g.cmds,g.x)); }); return {cmds:out,adv:r.adv,glyphs:r.glyphs}; }
   function box(cmds){ var b={x1:1e9,y1:1e9,x2:-1e9,y2:-1e9}; points(cmds).forEach(function(p){ if(p[0]<b.x1) b.x1=p[0]; if(p[0]>b.x2) b.x2=p[0]; if(p[1]<b.y1) b.y1=p[1]; if(p[1]>b.y2) b.y2=p[1]; });
     if(b.x1>b.x2) b={x1:0,y1:0,x2:0,y2:0}; return b; }
 
@@ -98,7 +118,10 @@
     return out?-1:best; }
   // letters in a word, not counting spaces, marks above or below (Arabic vowels, Hindi signs) or punctuation
   function letterCount(word){ return Array.from(String(word).replace(/[\u202a-\u202e]/g,'')).filter(function(ch){ return /\S/.test(ch)&&!/[\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963.,;:!?'"’‘“”…-]/.test(ch); }).length; }
-  function wordLayout(E,word,R){ E=eng(E); R=R||RULE; var W=R.word, run=runCmds(E,word,100,true), b=box(run.cmds), iw=(b.x2-b.x1)/100;
+  function wordLayout(E,word,R){ var g=GAPWORD/6, L=null;   /* first guess: the word is about 6 times its size-100 drawing */
+    for(var pass=0;pass<4;pass++){ L=wordLayout1(E,word,R,g); var need=GAPWORD/((L.size/100)*(L.sx||1)); if(!E.hobo||need<=g*1.01) break; g=Math.max(need,g); L=null; }
+    if(!L) L=wordLayout1(E,word,R,g); L.gap=g; return L; }
+  function wordLayout1(E,word,R,gap100){ E=eng(E); R=R||RULE; var W=R.word, run=runCmds(E,word,100,true,gap100), b=box(run.cmds), iw=(b.x2-b.x1)/100;
     var k=HOBOCAP/E.capH;   // another script's letters are matched to Hobo's letter height
     var share=tallShare(E,word), tf=share>0.5?1-(W.tall||0)*(share-0.5)/0.5:1, min=W.min*k;
     var n=letterCount(word), step=W.steps?W.steps[Math.min(7,Math.max(3,n))]:null, top=W.size;
@@ -148,7 +171,7 @@
     return {word:wordLayout(E,f.word,R),top:lineLayout(E,f.top,'top',R),bot:lineLayout(E,f.bot,'bot',R),ref:refLayout(E,f,R)}; }
   // the word and the lines carry data-part (and each verse word its place in the line, data-s/data-e), so a page can light
   // them up while the verse is read aloud (index.html fishHi)
-  function wordPath(E,word,L,stroke){ var run=runCmds(E,word,L.size,true);
+  function wordPath(E,word,L,stroke){ var run=runCmds(E,word,L.size,true,L.gap!=null?L.gap:GAPWORD/((L.size/100)*(L.sx||1)));
     var d=pathD(run.cmds,function(x,y){ return [L.ox+x*L.sx, L.oy+y*(L.hh||1)]; });
     return '<path data-part="word" fill-rule="nonzero" fill="#fff" stroke="#fff" stroke-width="'+stroke+'" stroke-linejoin="round" d="'+d+'"/>'; }
   // the line's words, in reading order, with where each starts and ends in the text (Chinese: each character is a word)
@@ -213,6 +236,6 @@
   function f1(n){ return Math.round(n*10)/10; }
 
   var API={setGeo:setGeo,toSheet:toSheet,fromSheet:fromSheet,applyRel:applyRel,textSvg:textSvg,RULE:RULE,HOBOCAP:HOBOCAP,otEngine:otEngine,svg:svg,draw:draw,layout:layout,wordLayout:wordLayout,lineLayout:lineLayout,refLayout:refLayout,refText:refText,
-    runBox:function(E,text,size){ return box(runCmds(eng(E),text,size,true).cmds); }};
+    runBox:function(E,text,size){ return box(runCmds(eng(E),text,size,true,GAPWORD/(size/100)).cmds); }, gapWord:GAPWORD, wordGlyphs:function(E,text,size,gap100){ return runCmds(eng(E),text,size,true,gap100).glyphs; }};
   if(typeof module!=='undefined'&&module.exports) module.exports=API; else root.MFfmt=API;
 })(this);
