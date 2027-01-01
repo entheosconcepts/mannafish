@@ -28,12 +28,21 @@
   function owner(){ return on()||ls('mf-admin-auto')==='1'; }
   /* Ken, 24 Dec: "a red admin button up top of my 3 dots, only for my account": a small red Admin pill sits right beside the ••• button (owner account only) */
   var PILL=null;
+  /* Ken, 1 Jan: "the red admin button under the 3 dots. Logged in as admin up top; a button to log in as user instead. Only for people with admin access." */
   function pill(){ var d=dots(), want=!!d&&owner()&&!!ls('mf-admin-key');
     if(!want){ if(PILL){ PILL.remove(); PILL=null; } return; }
-    css(); if(!PILL){ PILL=document.createElement('button'); PILL.type='button'; PILL.className='mfpill'; PILL.setAttribute('translate','no'); PILL.textContent='🛠 Admin';
-      PILL.style.cssText='position:fixed;z-index:96;border:0;border-radius:999px;background:#c0392b;color:#fff;padding:0 12px;height:30px;font:800 .8rem Archivo,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px -6px #000';
-      PILL.addEventListener('click',function(e){ e.stopPropagation(); panel(); }); document.body.appendChild(PILL); }
-    var r=d.getBoundingClientRect(); PILL.style.top=Math.round(r.top+(r.height-30)/2)+'px'; PILL.style.right=Math.round(innerWidth-r.left+8)+'px'; PILL.style.display=(r.bottom<0||r.top>innerHeight||d.getClientRects().length===0)?'none':''; }
+    css(); var isAdmin=on();
+    if(!PILL){ PILL=document.createElement('div'); PILL.className='mfpill'; PILL.setAttribute('translate','no');
+      PILL.style.cssText='position:fixed;z-index:96;display:flex;gap:6px;align-items:center;font:800 .78rem Archivo,system-ui,sans-serif';
+      document.body.appendChild(PILL); }
+    var key=isAdmin?'a':'u';
+    if(PILL.dataset.m!==key){ PILL.dataset.m=key; var B='border:0;border-radius:999px;color:#fff;padding:0 12px;height:30px;font:inherit;cursor:pointer;box-shadow:0 6px 16px -6px #000;';
+      PILL.innerHTML='<button type="button" data-p="lbl" style="'+B+(isAdmin?'background:#c0392b':'background:#3b4a63')+'">'+(isAdmin?'🛠 Logged in as admin':'Logged in as user')+'</button>'
+        +'<button type="button" data-p="sw" style="'+B+(isAdmin?'background:#3b4a63':'background:#c0392b')+'">'+(isAdmin?'Log in as user':'🛠 Log in as admin')+'</button>';
+      PILL.onclick=function(e){ e.stopPropagation(); var b=e.target.closest('button'); if(!b) return;
+        if(b.dataset.p==='sw'){ if(on()){ ls('mf-admin-on',''); } else { ls('mf-admin-on','1'); } bar(); try{ window.dispatchEvent(new CustomEvent('mf-admin')); }catch(x){} }
+        else if(on()) panel(); }; }
+    var r=d.getBoundingClientRect(); PILL.style.top=Math.round(r.bottom+6)+'px'; PILL.style.right=Math.max(6,Math.round(innerWidth-r.right))+'px'; PILL.style.display=(r.bottom<0||r.top>innerHeight||d.getClientRects().length===0)?'none':'flex'; }
   var pt=0; function pillSoon(){ if(pt) return; pt=requestAnimationFrame(function(){ pt=0; pill(); }); }
   window.addEventListener('scroll',pillSoon,true); window.addEventListener('resize',pillSoon); setInterval(pill,1500);
   /* Ken, 23 Dec: signed in as the owner's account, the admin password comes by itself (/api/admin-auto). In user view a small chip brings Admin view back. */
